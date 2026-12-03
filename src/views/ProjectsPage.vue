@@ -1,19 +1,62 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useNavigation } from '@/app/navigation'
 import { catalog } from '@/domain/content/catalog'
 import ProjectFilters from '@/features/projects/ProjectFilters.vue'
 import ProjectModeSwitch from '@/features/projects/ProjectModeSwitch.vue'
 import ProjectGraphWorkspace from '@/features/projects/graph/ProjectGraphWorkspace.vue'
 import { useProjectQuery } from '@/features/projects/useProjectQuery'
+import { projectSearch, type SearchResponse } from '@/features/search/searchService'
 import ActionButton from '@/ui/ActionButton.vue'
 import EmptyState from '@/ui/EmptyState.vue'
+import ErrorState from '@/ui/ErrorState.vue'
+import Skeleton from '@/ui/Skeleton.vue'
 import TextLink from '@/ui/TextLink.vue'
 import ProjectRow from './ProjectRow.vue'
 
+type SearchState =
+  | { kind: 'ready'; ranking?: SearchResponse }
+  | { kind: 'pending' }
+  | { kind: 'error'; allowReload: boolean }
+
+const searchState = shallowRef<SearchState>({ kind: 'ready' })
+const searchRetry = ref(0)
 const {
   filters, draftQuery, results, options, modeLocation, changeFilter, setText, setSort, clear,
-} = useProjectQuery()
+} = useProjectQuery({
+  ranking: () => searchState.value.kind === 'ready' ? searchState.value.ranking : undefined,
+})
+
+watch(
+  [() => filters.value.query, searchRetry],
+  ([query], previous, onCleanup) => {
+    if (!query) {
+      searchState.value = { kind: 'ready' }
+      return
+    }
+
+    // Warm queries render in time for navigation to restore link focus and the graph viewport.
+    const ranking = projectSearch.searchReady(query)
+    if (ranking) {
+      searchState.value = { kind: 'ready', ranking }
+      return
+    }
+
+    const allowReload = previous[0] === query && searchState.value.kind === 'error'
+    let active = true
+    onCleanup(() => { active = false })
+    searchState.value = { kind: 'pending' }
+    void projectSearch.search(query).then(
+      (ranking) => {
+        if (active) searchState.value = { kind: 'ready', ranking }
+      },
+      () => {
+        if (active) searchState.value = { kind: 'error', allowReload }
+      },
+    )
+  },
+  { immediate: true, flush: 'sync' },
+)
 const controls = useTemplateRef<InstanceType<typeof ProjectFilters>>('controls')
 const navigation = useNavigation()
 const filtersOpen = computed(() => navigation.viewState.projectFiltersOpen ?? false)
@@ -29,6 +72,15 @@ const countLabel = computed(() => {
 function clearFilters() {
   controls.value?.focusSearch()
   clear()
+}
+
+function retrySearch() {
+  controls.value?.focusSearch()
+  searchRetry.value += 1
+}
+
+function reloadPage() {
+  window.location.reload()
 }
 
 function updateFiltersDisclosure(open: boolean) {
@@ -54,7 +106,7 @@ function updateFiltersDisclosure(open: boolean) {
         :draft-query="draftQuery"
         :options="options"
         :open="filtersOpen"
-        :show-clear="results.hasActiveFilters && results.count > 0"
+        :show-clear="searchState.kind === 'ready' && results.hasActiveFilters && results.count > 0"
         @change-text="setText"
         @change-sort="setSort"
         @toggle-filter="changeFilter"
@@ -63,10 +115,19 @@ function updateFiltersDisclosure(open: boolean) {
       />
 
       <div class="project-results">
-        <p class="project-count" role="status">{{ countLabel }}</p>
-
+        <p v-if="searchState.kind === 'ready'" class="project-count" role="status">{{ countLabel }}</p>
+        <Skeleton v-if="searchState.kind === 'pending'" label="Loading project results" layout="list" />
+        <ErrorState
+          v-else-if="searchState.kind === 'error'"
+          title="Project search could not load"
+          description="Try searching again or clear the filters to browse all projects."
+        >
+          <ActionButton variant="secondary" @click="retrySearch">Retry search</ActionButton>
+          <ActionButton variant="quiet" @click="clearFilters">Clear filters</ActionButton>
+          <ActionButton v-if="searchState.allowReload" variant="quiet" @click="reloadPage">Reload page</ActionButton>
+        </ErrorState>
         <EmptyState
-          v-if="results.hasActiveFilters && !results.count"
+          v-else-if="results.hasActiveFilters && !results.count"
           title="No matching projects"
           description="Adjust the search or clear the current filters."
         >

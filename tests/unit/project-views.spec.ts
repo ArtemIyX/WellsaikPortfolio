@@ -4,11 +4,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { useProjectQuery } from '../../src/features/projects/useProjectQuery'
+import { projectSearch, type SearchResponse } from '../../src/features/search/searchService'
 import ProjectsPage from '../../src/views/ProjectsPage.vue'
 
 vi.mock('@/features/projects/useProjectQuery', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../src/features/projects/useProjectQuery')>()
   return { ...actual, useProjectQuery: vi.fn<typeof actual.useProjectQuery>(actual.useProjectQuery) }
+})
+
+vi.mock('@/features/search/searchService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/features/search/searchService')>()
+  return {
+    ...actual,
+    projectSearch: {
+      search: vi.fn<typeof actual.projectSearch.search>(actual.projectSearch.search),
+      searchReady: vi.fn<typeof actual.projectSearch.searchReady>(actual.projectSearch.searchReady),
+    },
+  }
 })
 
 enableAutoUnmount(afterEach)
@@ -76,7 +88,7 @@ describe('Projects views', () => {
 
   it('clears a no-match state through one action while retaining sort and focusing search', async () => {
     const { wrapper, router, titles } = await projectsPage('/projects/?view=explorer&sort=title-asc&q=unmatched')
-    expect(wrapper.get('.project-count').text()).toBe('0 matching projects')
+    await vi.waitFor(() => expect(wrapper.get('.project-count').text()).toBe('0 matching projects'))
     expect(wrapper.findAll('button').filter((button) => button.text() === 'Clear filters')).toHaveLength(1)
     expect(wrapper.findAll('h2').map((heading) => heading.text())).toContain('No matching projects')
 
@@ -87,6 +99,60 @@ describe('Projects views', () => {
     expect(document.activeElement).toBe(wrapper.get('input[type="search"]').element)
     expect(titles()).toEqual(['Fixture case study', 'Fixture renderer', 'Fixture toolkit', 'Fixture visualizer'])
     expect(wrapper.findAll('button').some((button) => button.text() === 'Clear filters')).toBe(false)
+  })
+
+  it('shows pending search without a metadata fallback and ignores older full-text responses', async () => {
+    let finishFirst!: (result: SearchResponse) => void
+    let finishLatest!: (result: SearchResponse) => void
+    vi.mocked(projectSearch.searchReady).mockReturnValueOnce(undefined).mockReturnValueOnce(undefined)
+    vi.mocked(projectSearch.search)
+      .mockImplementationOnce(() => new Promise((resolve) => { finishFirst = resolve }))
+      .mockImplementationOnce(() => new Promise((resolve) => { finishLatest = resolve }))
+
+    const { wrapper, router, titles } = await projectsPage('/projects/?view=explorer&q=renderer')
+    expect(wrapper.text()).toContain('Loading project results')
+    expect(wrapper.find('.project-count').exists()).toBe(false)
+    expect(titles()).toEqual([])
+
+    await router.replace('/projects/?view=explorer&q=independently')
+    finishLatest({ query: 'independently', projectIds: ['fixture-case-study'], hits: [{ id: 'fixture-case-study' }] })
+    await flushPromises()
+    expect(titles()).toEqual(['Fixture case study'])
+    expect(wrapper.get('.project-count').text()).toBe('1 matching project')
+
+    finishFirst({ query: 'renderer', projectIds: ['fixture-renderer'], hits: [{ id: 'fixture-renderer' }] })
+    await flushPromises()
+    expect(titles()).toEqual(['Fixture case study'])
+  })
+
+  it('keeps explicit sort authoritative over the warm rank', async () => {
+    const ranking = { query: 'c++', projectIds: ['fixture-toolkit', 'fixture-renderer'], hits: [] }
+    vi.mocked(projectSearch.searchReady).mockReturnValueOnce(ranking)
+    const { wrapper, router, titles } = await projectsPage('/projects/?view=explorer&q=C%2B%2B')
+    expect(titles()).toEqual(['Fixture toolkit', 'Fixture renderer'])
+    expect(wrapper.get('option[value="featured"]').text()).toBe('Relevance')
+
+    await wrapper.get('select').setValue('title-asc')
+    await flushPromises()
+    expect(titles()).toEqual(['Fixture renderer', 'Fixture toolkit'])
+    expect(router.currentRoute.value.query).toMatchObject({ q: 'C++', sort: 'title-asc' })
+  })
+
+  it('keeps the query and allows retry after a load error', async () => {
+    vi.mocked(projectSearch.searchReady).mockReturnValueOnce(undefined).mockReturnValueOnce(undefined)
+    vi.mocked(projectSearch.search)
+      .mockRejectedValueOnce(new Error('Index unavailable'))
+      .mockResolvedValueOnce({ query: 'independently', projectIds: ['fixture-case-study'], hits: [] })
+    const { wrapper, router, titles } = await projectsPage('/projects/?view=explorer&q=independently')
+    await flushPromises()
+    expect(wrapper.get('h2').text()).toBe('Project search could not load')
+    expect(wrapper.find('.project-count').exists()).toBe(false)
+    expect(titles()).toEqual([])
+    await wrapper.findAll('button').find((button) => button.text() === 'Retry search')?.trigger('click')
+    await flushPromises()
+    expect(titles()).toEqual(['Fixture case study'])
+    expect(router.currentRoute.value.query.q).toBe('independently')
+    expect(document.activeElement).toBe(wrapper.get('input[type="search"]').element)
   })
 
   it('gives a real Explorer destination when no Showcase rank is authored', async () => {

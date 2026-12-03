@@ -2,6 +2,7 @@ import path from 'node:path'
 import type { ProjectSummary, RouteMetadata } from '../../src/domain/content/catalog-types'
 import { projectResources, type MarkdownDocument } from '../../src/domain/content/document-types'
 import type { Registry } from '../../src/domain/content/schema'
+import type { SearchDocument } from '../../src/domain/content/search-document'
 import { projectRoleIds } from '../../src/domain/content/relationships'
 import { codePointOrder, displayPath, errorMessage, inspectPath, readProjectText } from './files'
 import { compileMarkdown, searchBodyLimit } from './markdown'
@@ -9,17 +10,6 @@ import { ContentErrors } from './registry'
 
 type Project = Registry['projects'][number]
 type AssetRecord = Registry['assets'][number]
-type SearchDocument = {
-  id: string
-  title: string
-  summary: string
-  categories: string
-  technologies: string
-  tags: string
-  body: string
-  categoryIds: readonly string[]
-  technologyIds: readonly string[]
-}
 type Documents = {
   markdown: Record<string, MarkdownDocument>
   snippets: Record<string, string>

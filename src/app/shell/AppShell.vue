@@ -40,9 +40,10 @@ function openSearch(event?: MouseEvent) {
 function onSearchShortcut(event: KeyboardEvent) {
   const target = event.target
   if (
-    !searchAvailable || event.defaultPrevented || event.repeat || event.shiftKey || event.altKey ||
-    !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k' ||
-    (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))
+    !searchAvailable || searchOpen.value || event.defaultPrevented || event.repeat ||
+    event.isComposing || event.shiftKey || event.altKey ||
+    event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 'k' ||
+    (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select')))
   ) return
 
   event.preventDefault()

@@ -101,7 +101,9 @@ defineExpose({ focusSearch })
       <div class="filter-field">
         <label :for="`${id}-sort`">Sort projects</label>
         <select :id="`${id}-sort`" :value="filters.sort" @change="setSort">
-          <option v-for="sort in sorts" :key="sort.id" :value="sort.id">{{ sort.label }}</option>
+          <option v-for="sort in sorts" :key="sort.id" :value="sort.id">
+            {{ sort.id === 'featured' && filters.query ? 'Relevance' : sort.label }}
+          </option>
         </select>
       </div>
     </div>

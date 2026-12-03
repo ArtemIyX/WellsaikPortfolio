@@ -26,3 +26,8 @@ declare module '@content/markdown-loaders' {
 declare module '@content/presentation-loaders' {
   export const presentationLoaders: Readonly<Record<string, () => Promise<unknown>>>
 }
+
+declare module '@content/search-documents.json' {
+  const documents: unknown
+  export default documents
+}
