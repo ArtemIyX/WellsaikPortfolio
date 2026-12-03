@@ -4,7 +4,8 @@ async function openProjects(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
   await page.getByRole('navigation', { name: 'Workspaces' }).getByRole('link', { name: 'Projects' }).click()
-  await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeFocused()
+  await page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: 'Explorer' }).click()
 }
 
 async function openProject(page: Page, title: string) {

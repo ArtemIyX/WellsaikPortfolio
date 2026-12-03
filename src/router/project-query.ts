@@ -20,7 +20,7 @@ const statuses = [
   'maintained',
 ] as const satisfies readonly ProjectStatus[]
 
-const maxQueryLength = 120
+export const projectQueryMaxCodePoints = 120
 const maxFilters = 32
 
 export type ProjectMode = (typeof views)[number]
@@ -51,11 +51,19 @@ function choice<T extends string>(value: string | undefined, options: readonly T
   return options.find((option) => option === value) ?? fallback
 }
 
+export function limitProjectQueryInput(value: string) {
+  let codePoints = 0
+  let codeUnits = 0
+  for (const character of value) {
+    if (codePoints === projectQueryMaxCodePoints) break
+    codePoints += 1
+    codeUnits += character.length
+  }
+  return value.slice(0, codeUnits)
+}
+
 function normalizeQuery(value: string) {
-  return Array.from(value.trim().slice(0, maxQueryLength * 2))
-    .slice(0, maxQueryLength)
-    .join('')
-    .trimEnd()
+  return limitProjectQueryInput(value.trim()).trimEnd()
 }
 
 function selectedIds(value: LocationQuery[string] | undefined, known: ReadonlySet<string>) {

@@ -1,0 +1,44 @@
+.projects-page {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 80rem;
+  min-inline-size: 0;
+  box-sizing: content-box;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vi, 4.5rem) var(--gutter) clamp(3rem, 9vi, 7rem);
+  overflow-wrap: anywhere;
+}
+
+.projects-header {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: var(--reading-max);
+  padding-block-end: var(--space-2);
+}
+
+.projects-header p {
+  color: var(--color-muted);
+  font-size: clamp(var(--text-body), 0.94rem + 0.38vi, 1.25rem);
+}
+
+.project-results {
+  display: grid;
+  gap: clamp(var(--space-4), 2vi, var(--space-6));
+  min-inline-size: 0;
+}
+
+.project-count {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.result-section {
+  min-inline-size: 0;
+  padding: clamp(var(--space-3), 2.5vi, var(--space-8));
+  border-block-start: var(--border-width) solid var(--color-border);
+  background: var(--surface-panel);
+}
+
+.result-section h2 {
+  margin-block-end: var(--space-4);
+}

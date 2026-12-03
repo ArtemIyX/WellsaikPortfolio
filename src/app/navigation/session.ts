@@ -10,6 +10,7 @@ export interface SessionTab {
 
 export interface NavigationViewState {
   selectedProjectId?: string
+  projectFiltersOpen?: boolean
   graphViewport?: { x: number; y: number; zoom: number }
   selectedRoleId?: string
   timeline?: { zoom: number; scrollLeft: number }
@@ -58,6 +59,7 @@ export function normalizeView(value: unknown): NavigationViewState {
   if (!isRecord(value)) return {}
   const view: NavigationViewState = {}
   if (id(value.selectedProjectId)) view.selectedProjectId = value.selectedProjectId
+  if (typeof value.projectFiltersOpen === 'boolean') view.projectFiltersOpen = value.projectFiltersOpen
   if (id(value.selectedRoleId)) view.selectedRoleId = value.selectedRoleId
   const camera = value.graphViewport
   if (

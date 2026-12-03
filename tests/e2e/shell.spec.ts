@@ -18,8 +18,8 @@ for (const { layout, width, height } of [
 
     await workspaces.getByRole('link', { name: 'Projects' }).click()
     const list = page.getByRole('main')
-    await expect(list.getByRole('heading', { level: 1 })).toHaveText('Projects')
-    const project = list.getByRole('link').first()
+    await expect(list.getByRole('heading', { level: 1, name: 'Projects' })).toBeFocused()
+    const project = list.getByRole('link', { name: 'Fixture renderer', exact: true })
     const projectTitle = await project.innerText()
     await project.focus()
     await page.keyboard.press('Enter')
