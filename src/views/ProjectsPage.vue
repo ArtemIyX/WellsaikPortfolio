@@ -4,6 +4,7 @@ import { useNavigation } from '@/app/navigation'
 import { catalog } from '@/domain/content/catalog'
 import ProjectFilters from '@/features/projects/ProjectFilters.vue'
 import ProjectModeSwitch from '@/features/projects/ProjectModeSwitch.vue'
+import ProjectGraphWorkspace from '@/features/projects/graph/ProjectGraphWorkspace.vue'
 import { useProjectQuery } from '@/features/projects/useProjectQuery'
 import ActionButton from '@/ui/ActionButton.vue'
 import EmptyState from '@/ui/EmptyState.vue'
@@ -17,7 +18,7 @@ const controls = useTemplateRef<InstanceType<typeof ProjectFilters>>('controls')
 const navigation = useNavigation()
 const filtersOpen = computed(() => navigation.viewState.projectFiltersOpen ?? false)
 
-const displayMode = computed(() => filters.value.view === 'showcase' ? 'showcase' : 'explorer')
+const displayMode = computed(() => filters.value.view)
 const countLabel = computed(() => {
   const featuredOnly = displayMode.value === 'showcase' && !results.value.hasActiveFilters
   const count = featuredOnly ? results.value.featured.length : results.value.count
@@ -70,6 +71,7 @@ function updateFiltersDisclosure(open: boolean) {
           description="Adjust the search or clear the current filters."
         >
           <ActionButton variant="secondary" @click="clearFilters">Clear filters</ActionButton>
+          <TextLink v-if="displayMode === 'graph'" :to="modeLocation('explorer')">Open in Explorer</TextLink>
         </EmptyState>
 
         <template v-else-if="displayMode === 'showcase'">
@@ -104,6 +106,12 @@ function updateFiltersDisclosure(open: boolean) {
             />
           </section>
         </template>
+
+        <ProjectGraphWorkspace
+          v-else-if="displayMode === 'graph'"
+          :projects="results.matching"
+          :explorer-location="modeLocation('explorer')"
+        />
 
         <section v-else class="result-section" aria-labelledby="explorer-projects">
           <h2 id="explorer-projects">{{ results.hasActiveFilters ? 'Matching projects' : 'All projects' }}</h2>

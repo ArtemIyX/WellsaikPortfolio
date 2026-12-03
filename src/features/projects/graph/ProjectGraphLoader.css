@@ -1,0 +1,7 @@
+.graph-region {
+  min-inline-size: 0;
+}
+
+.graph-loading {
+  min-block-size: clamp(18rem, 55vh, 32rem);
+}

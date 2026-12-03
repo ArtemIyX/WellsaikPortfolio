@@ -23,7 +23,10 @@ async function projectsPage(path = '/projects/') {
     ],
   })
   await router.push(path)
-  const wrapper = mount(ProjectsPage, { attachTo: document.body, global: { plugins: [router, createPinia()] } })
+  const wrapper = mount(ProjectsPage, {
+    attachTo: document.body,
+    global: { plugins: [router, createPinia()], stubs: { ProjectGraphLoader: true } },
+  })
   const titles = () => wrapper.findAll('a[data-focus-key^="project:"]').map((link) => link.text())
   return { wrapper, router, titles }
 }
@@ -62,11 +65,13 @@ describe('Projects views', () => {
   })
 
   it('keeps Graph URL intent and renders the matching accessible collection', async () => {
-    const { wrapper, router, titles } = await projectsPage('/projects/?view=graph&tech=cpp')
+    const { wrapper, router } = await projectsPage('/projects/?view=graph&tech=cpp')
     expect(router.currentRoute.value.query.view).toBe('graph')
-    expect(wrapper.findAll('nav a').map((link) => link.text())).toEqual(['Showcase', 'Explorer'])
-    expect(wrapper.get('[aria-current="page"]').text()).toBe('Explorer')
-    expect(titles()).toEqual(['Fixture renderer', 'Fixture toolkit'])
+    expect(wrapper.findAll('nav a').map((link) => link.text())).toEqual(['Showcase', 'Explorer', 'Graph'])
+    expect(wrapper.get('[aria-current="page"]').text()).toBe('Graph')
+    const alternative = wrapper.get('.graph-alternative')
+    expect(alternative.findAll('li a').map((link) => link.text())).toEqual(['Fixture renderer', 'Fixture toolkit'])
+    expect(alternative.get('header a').attributes('href')).toBe('/portfolio-engine/projects/?view=explorer&tech=cpp')
   })
 
   it('clears a no-match state through one action while retaining sort and focusing search', async () => {

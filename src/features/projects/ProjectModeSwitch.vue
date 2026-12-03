@@ -3,13 +3,14 @@ import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import type { ProjectMode } from '@/router/project-query'
 
 defineProps<{
-  active: 'showcase' | 'explorer'
+  active: ProjectMode
   modeLocation: (mode: ProjectMode) => RouteLocationRaw
 }>()
 
 const modes = [
   { id: 'showcase', label: 'Showcase' },
   { id: 'explorer', label: 'Explorer' },
+  { id: 'graph', label: 'Graph' },
 ] as const
 </script>
 

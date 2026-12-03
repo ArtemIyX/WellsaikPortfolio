@@ -1,0 +1,84 @@
+<script setup lang="ts">
+import { Handle, Position } from '@xyflow/vue'
+import { RouterLink } from 'vue-router'
+import { routeForProject } from '@/router/routes'
+import type { GraphDetailLevel } from './graphPresentation'
+import type { GraphNode } from './graphTypes'
+
+const props = defineProps<{
+  item: GraphNode
+  detail: GraphDetailLevel
+  active: boolean
+  dimmed: boolean
+}>()
+const emit = defineEmits<{
+  'select-node': [item: GraphNode]
+  'focus-node': [item: GraphNode, event: FocusEvent]
+  'open-project': [item: GraphNode]
+}>()
+
+const kinds = { category: 'Category', technology: 'Technology', project: 'Project' } as const
+
+function openProject(event: MouseEvent, navigate: (event: MouseEvent) => void) {
+  if (
+    !event.defaultPrevented && event.button === 0 &&
+    !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
+  ) {
+    if (event.currentTarget instanceof HTMLAnchorElement) {
+      event.currentTarget.focus({ preventScroll: true })
+    }
+    emit('open-project', props.item)
+  }
+  navigate(event)
+}
+</script>
+
+<template>
+  <div
+    class="graph-node"
+    :data-graph-node-id="item.id"
+    :data-kind="item.kind"
+    :data-detail="detail"
+    :data-active="active"
+    :data-dimmed="dimmed"
+  >
+    <Handle id="in" type="target" :position="Position.Left" :connectable="false" aria-hidden="true" />
+    <Handle id="out" type="source" :position="Position.Right" :connectable="false" aria-hidden="true" />
+    <RouterLink v-if="item.kind === 'project'" v-slot="{ href, navigate }" :to="routeForProject(item.entityId)" custom>
+      <a
+        class="node-control nopan"
+        :href="href"
+        :title="item.label"
+        :aria-label="item.label"
+        :data-focus-key="'graph-project:' + item.entityId"
+        @focus="emit('focus-node', item, $event)"
+        @click="openProject($event, navigate)"
+      >
+        <span v-if="detail !== 'compact'" class="node-kind" aria-hidden="true">{{ kinds.project }}</span>
+        <span class="node-label">{{ detail === 'compact' ? item.displayLabel : item.label }}</span>
+        <template v-if="detail === 'detail'">
+          <span class="node-preview">{{ item.summary }}</span>
+          <span v-if="item.technologyLabels.length" class="node-preview">{{ item.technologyLabels.join(' · ') }}</span>
+        </template>
+      </a>
+    </RouterLink>
+    <button
+      v-else
+      class="node-control nopan"
+      type="button"
+      :aria-label="`${kinds[item.kind]} ${item.label}`"
+      :aria-pressed="active"
+      :title="item.label"
+      @focus="emit('focus-node', item, $event)"
+      @click="emit('select-node', item)"
+    >
+      <span v-if="detail !== 'compact'" class="node-kind" aria-hidden="true">{{ kinds[item.kind] }}</span>
+      <span class="node-label">{{ detail === 'compact' ? item.displayLabel : item.label }}</span>
+      <span v-if="item.kind === 'category'" class="node-preview">
+        {{ item.projectCount }} {{ item.projectCount === 1 ? 'project' : 'projects' }}
+      </span>
+    </button>
+  </div>
+</template>
+
+<style scoped src="./ProjectGraphNode.css"></style>

@@ -12,6 +12,7 @@ export interface NavigationViewState {
   selectedProjectId?: string
   projectFiltersOpen?: boolean
   graphViewport?: { x: number; y: number; zoom: number }
+  graphSelectedNodeId?: string
   selectedRoleId?: string
   timeline?: { zoom: number; scrollLeft: number }
 }
@@ -43,6 +44,15 @@ function id(value: unknown): value is string {
   return typeof value === 'string' && value.length <= 80 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
 }
 
+function graphNodeId(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  const separator = value.indexOf(':')
+  const kind = value.slice(0, separator)
+  return separator > 0 &&
+    (kind === 'project' || kind === 'category' || kind === 'technology') &&
+    id(value.slice(separator + 1))
+}
+
 export function validEntryKey(value: unknown): value is string {
   return typeof value === 'string' && /^[a-z0-9-]{1,96}$/.test(value)
 }
@@ -61,12 +71,13 @@ export function normalizeView(value: unknown): NavigationViewState {
   if (id(value.selectedProjectId)) view.selectedProjectId = value.selectedProjectId
   if (typeof value.projectFiltersOpen === 'boolean') view.projectFiltersOpen = value.projectFiltersOpen
   if (id(value.selectedRoleId)) view.selectedRoleId = value.selectedRoleId
+  if (graphNodeId(value.graphSelectedNodeId)) view.graphSelectedNodeId = value.graphSelectedNodeId
   const camera = value.graphViewport
   if (
     isRecord(camera) &&
     finite(camera.x, -maxValue, maxValue) &&
     finite(camera.y, -maxValue, maxValue) &&
-    finite(camera.zoom, 0.01, 100)
+    finite(camera.zoom, 0.001, 2.5)
   ) {
     view.graphViewport = { x: camera.x, y: camera.y, zoom: camera.zoom }
   }
