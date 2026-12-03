@@ -228,14 +228,9 @@ test('keeps the visible search value and URL at the same Unicode limit', async (
   }
 })
 
-test('a fresh client route opens a detail with a safe default return', async ({ page, request }) => {
-  // Boot the real built entry at a deep URL to exercise only the client router.
-  // The fixture host has no SPA rewrite and static route files land in DEV-10.
-  const entry = await request.get('./')
-  expect(entry.ok()).toBe(true)
-  const route = base + 'projects/fixture-toolkit/'
-  await page.route('**' + route, (intercepted) => intercepted.fulfill({ response: entry }))
-  await page.goto(route)
+test('a fresh static project detail opens with a safe default return', async ({ page }) => {
+  const response = await page.goto(base + 'projects/fixture-toolkit/')
+  expect(response?.status()).toBe(200)
 
   const main = page.getByRole('main')
   await expect(main.getByRole('heading', { name: 'Fixture toolkit', level: 1 })).toBeVisible()

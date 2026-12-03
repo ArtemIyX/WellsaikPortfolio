@@ -182,7 +182,7 @@ test('delays the real Graph module until the first visit and recovers a stalled 
   }
 })
 
-test('Graph skips zero matches and recovers a failed module in a fresh document', async ({ page, request }) => {
+test('Graph skips zero matches and recovers a failed module from the emitted route', async ({ page }) => {
   let requested = 0
   await page.route(graphModule, async (route) => {
     requested += 1
@@ -208,15 +208,16 @@ test('Graph skips zero matches and recovers a failed module in a fresh document'
   await expect(origin).toBeFocused()
   await expect(main.getByRole('heading', { name: 'Project graph could not load' })).toBeVisible()
 
-  // Serve the genuine built entry on this known route until DEV-10 emits route HTML.
-  const entry = await request.get('./')
-  expect(entry.ok()).toBe(true)
-  await page.route(/\/portfolio-engine\/projects\/\?view=graph$/, (route) => route.fulfill({ response: entry }))
   await page.unroute(graphModule)
-  await Promise.all([
-    page.waitForEvent('domcontentloaded'),
+  const [documentResponse] = await Promise.all([
+    page.waitForResponse((response) =>
+      response.request().isNavigationRequest() &&
+      new URL(response.url()).pathname === '/portfolio-engine/projects/',
+    ),
     main.getByRole('button', { name: 'Reload page' }).click(),
   ])
+  expect(documentResponse.status()).toBe(200)
+  expect(new URL(documentResponse.url()).searchParams.get('view')).toBe('graph')
   await expect(canvas(main)).toBeVisible()
   await expect(alternative(main).locator('li a')).toHaveCount(4)
   await expect(mode(main, 'Graph')).toHaveAttribute('aria-current', 'page')

@@ -7,6 +7,7 @@ import {
 } from 'vue-router'
 import { catalog, routeMetadata } from '@/domain/content/catalog'
 import { parseProjectQuery, serializeProjectQuery } from './project-query'
+import { updateRouteHead } from './route-head'
 import { documentFromRoute, routeForDocument, routeForWorkspace, workspaces } from './routes'
 
 const pages = {
@@ -102,10 +103,13 @@ export function createPortfolioRouter(
     if (router.resolve(target).fullPath !== to.fullPath) return target
   })
 
-  const titles = new Map(metadata.map(({ path, title }) => [path, title]))
+  const headByPath = new Map(metadata.map((entry) => [entry.path, entry]))
+  const notFoundTitle = 'Page not found | ' + content.site.siteName
+  let previousPath: string | undefined
   router.afterEach((to, _from, failure) => {
-    if (failure || typeof document === 'undefined') return
-    document.title = titles.get(to.path) ?? 'Page not found | ' + content.site.siteName
+    if (failure || typeof document === 'undefined' || to.path === previousPath) return
+    previousPath = to.path
+    updateRouteHead(document, headByPath.get(to.path), notFoundTitle)
   })
 
   return router

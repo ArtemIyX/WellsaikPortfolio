@@ -3,10 +3,12 @@ import { fileURLToPath, URL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 import { siteConfigSchema } from './src/domain/content/schema.ts'
+import { recordStaticBundle } from './scripts/static/bundle-receipt.ts'
 
 export default defineConfig(({ mode }) => {
   const profile = mode === 'fixture' ? 'fixture' : 'production'
   const generated = new URL(`./src/generated/${profile}/`, import.meta.url)
+  const output = profile === 'fixture' ? 'node_modules/.cache/portfolio-engine/fixture' : 'dist'
   let base: string
 
   try {
@@ -22,7 +24,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     base,
-    plugins: [vue()],
+    plugins: [vue(), recordStaticBundle(fileURLToPath(new URL('.', import.meta.url)), profile, base, output)],
     publicDir: profile === 'fixture' ? 'tests/fixtures/content/public' : 'public',
     resolve: {
       alias: {
@@ -31,7 +33,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      outDir: profile === 'fixture' ? 'node_modules/.cache/portfolio-engine/fixture' : 'dist',
+      outDir: output,
       emptyOutDir: true,
     },
   }

@@ -3,6 +3,7 @@ import { registrySchema, type Registry } from '../../src/domain/content/schema'
 import { validateRelationships } from '../../src/domain/content/relationships'
 import { collectMedia } from './media'
 import { requirePortfolioCopy } from './markdown'
+import { isProductionOrigin } from './site-origin'
 import {
   type ContentProfile, contentPaths, displayPath, errorMessage, excludedSourceName, listDirectory, readSource, sourceId,
 } from './files'
@@ -131,7 +132,7 @@ export async function collectRegistry(checkout: string, profile: ContentProfile)
   for (const collection of collections) {
     registry[collection].forEach((value, index) => lintCopy(value, [collection, index], files, issues))
   }
-  if (profile === 'production' && /(?:^|\.)(?:example\.(?:com|org|net)|invalid|localhost)$/i.test(new URL(registry.site.publicOrigin).hostname)) {
+  if (profile === 'production' && !isProductionOrigin(registry.site.publicOrigin)) {
     issues.push('src/content/site.json:publicOrigin: Production requires the actual HTTPS site origin')
   }
   if (issues.length) throw new ContentErrors(issues)
