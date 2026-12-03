@@ -83,6 +83,12 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
   const navigationPending = ref(false)
   const failedTarget = shallowRef<RouteLocationRaw>()
   const navigationError = computed(() => failedTarget.value !== undefined)
+  const reopenHref = computed(() => {
+    if (!failedTarget.value) return
+    const { href } = router.resolve(failedTarget.value)
+    const target = new URL(href, window.location.href)
+    if (target.origin === window.location.origin) return href
+  })
   const viewState = shallowRef<NavigationViewState>({})
   const origin = shallowRef<ReturnOrigin>()
   const tabOrigins = new Map<string, ReturnOrigin>()
@@ -390,6 +396,21 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
     if (target) await push(target)
   }
 
+  function reopenNavigation(event: MouseEvent) {
+    const href = reopenHref.value
+    if (!href || !plainClick(event)) return
+    const target = new URL(href, window.location.href)
+    if (target.pathname !== window.location.pathname || target.search !== window.location.search) return
+
+    // A native link to the current address with a fragment may only scroll.
+    // Reload on explicit activation so even that address gets a new module graph.
+    event.preventDefault()
+    if (target.hash !== window.location.hash) {
+      window.history.replaceState(window.history.state, '', target.href)
+    }
+    window.location.reload()
+  }
+
   async function openDocument(document: DocumentRef) {
     if (catalogTitles[document.kind].has(document.id)) await push(routeForDocument(document))
   }
@@ -449,6 +470,8 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
     closeDocument,
     returnLink,
     retryNavigation,
+    reopenHref,
+    reopenNavigation,
     clearNavigationError,
     start,
   }

@@ -227,20 +227,19 @@ function onSearchKey(event: KeyboardEvent) {
       {{ featured.length ? 'Featured projects' : 'Suggested projects' }}
     </h3>
     <ul v-if="results.length" ref="results" class="results">
-      <li v-for="result in results" :key="result.id">
+      <li v-for="result in results" :key="result.id" class="result-row">
         <RouterLink :to="routeForProject(result.id)" custom v-slot="{ href }">
           <a
             class="result-link"
             :href="href"
-            :aria-label="result.title"
             :aria-describedby="result.excerpt ? `${excerptId}-${result.id}` : undefined"
             :data-selected="result.id === selectedId"
             @click="followLink($event, routeForProject(result.id))"
           >
             <span class="result-title">{{ result.title }}</span>
-            <span v-if="result.excerpt" :id="`${excerptId}-${result.id}`" class="result-excerpt">{{ result.excerpt }}</span>
           </a>
         </RouterLink>
+        <span v-if="result.excerpt" :id="`${excerptId}-${result.id}`" class="result-excerpt">{{ result.excerpt }}</span>
       </li>
     </ul>
     <p v-else-if="state.kind === 'ready'" class="search-notice">No projects match your search.</p>

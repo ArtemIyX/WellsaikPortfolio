@@ -68,7 +68,7 @@ describe('Career timeline', () => {
 
     expect(scroller.attributes('aria-label')).toBe('Employment timeline chart')
     expect(scroller.attributes('tabindex')).toBe('0')
-    expect(role.attributes('aria-label')).toContain('Systems engineer, Test studio, 2020 to Nov 2022')
+    expect(role.attributes('aria-label')).toContain('Systems engineer 2020 to Nov 2022. Test studio')
     expect(role.attributes('aria-label')).toContain('Year-only dates are approximate')
     expect(project.attributes('aria-label')).toContain('Mar 2020 to Dec 2021')
     expect(project.attributes('aria-label')).not.toContain('approximate')

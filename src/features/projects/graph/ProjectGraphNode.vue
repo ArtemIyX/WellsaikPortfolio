@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Handle, Position } from '@xyflow/vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { routeForProject } from '@/router/routes'
 import type { GraphDetailLevel } from './graphPresentation'
@@ -18,6 +19,27 @@ const emit = defineEmits<{
 }>()
 
 const kinds = { category: 'Category', technology: 'Technology', project: 'Project' } as const
+const displayLabel = computed(() => props.detail === 'compact' ? props.item.displayLabel : props.item.label)
+const categoryCount = computed(() => {
+  if (props.item.kind !== 'category') return ''
+  const count = props.item.projectCount
+  return count + (count === 1 ? ' project' : ' projects')
+})
+const contextLabel = computed(() => {
+  const fullTitle = displayLabel.value === props.item.label ? '' : props.item.label
+  return [kinds[props.item.kind], displayLabel.value, categoryCount.value, fullTitle]
+    .filter(Boolean).join(' ')
+})
+const projectLabel = computed(() => {
+  const item = props.item
+  if (item.kind !== 'project') return item.label
+  if (props.detail === 'detail') {
+    return [kinds.project, item.label, item.summary, item.technologyLabels.join(' · ')]
+      .filter(Boolean).join(' ')
+  }
+  if (props.detail === 'labels') return kinds.project + ' ' + item.label
+  return displayLabel.value === item.label ? item.label : `${displayLabel.value} ${item.label}`
+})
 
 function openProject(event: MouseEvent, navigate: (event: MouseEvent) => void) {
   if (
@@ -49,16 +71,16 @@ function openProject(event: MouseEvent, navigate: (event: MouseEvent) => void) {
         class="node-control nopan"
         :href="href"
         :title="item.label"
-        :aria-label="item.label"
+        :aria-label="projectLabel"
         :data-focus-key="'graph-project:' + item.entityId"
         @focus="emit('focus-node', item, $event)"
         @click="openProject($event, navigate)"
       >
         <span v-if="detail !== 'compact'" class="node-kind" aria-hidden="true">{{ kinds.project }}</span>
-        <span class="node-label">{{ detail === 'compact' ? item.displayLabel : item.label }}</span>
+        <span class="node-label">{{ detail === 'compact' ? displayLabel : ' ' + displayLabel }}</span>
         <template v-if="detail === 'detail'">
-          <span class="node-preview">{{ item.summary }}</span>
-          <span v-if="item.technologyLabels.length" class="node-preview">{{ item.technologyLabels.join(' · ') }}</span>
+          <span class="node-preview">{{ ' ' + item.summary }}</span>
+          <span v-if="item.technologyLabels.length" class="node-preview">{{ ' ' + item.technologyLabels.join(' · ') }}</span>
         </template>
       </a>
     </RouterLink>
@@ -66,17 +88,15 @@ function openProject(event: MouseEvent, navigate: (event: MouseEvent) => void) {
       v-else
       class="node-control nopan"
       type="button"
-      :aria-label="`${kinds[item.kind]} ${item.label}`"
+      :aria-label="contextLabel"
       :aria-pressed="active"
       :title="item.label"
       @focus="emit('focus-node', item, $event)"
       @click="emit('select-node', item)"
     >
       <span v-if="detail !== 'compact'" class="node-kind" aria-hidden="true">{{ kinds[item.kind] }}</span>
-      <span class="node-label">{{ detail === 'compact' ? item.displayLabel : item.label }}</span>
-      <span v-if="item.kind === 'category'" class="node-preview">
-        {{ item.projectCount }} {{ item.projectCount === 1 ? 'project' : 'projects' }}
-      </span>
+      <span class="node-label">{{ detail === 'compact' ? displayLabel : ' ' + displayLabel }}</span>
+      <span v-if="categoryCount" class="node-preview">{{ ' ' + categoryCount }}</span>
     </button>
   </div>
 </template>

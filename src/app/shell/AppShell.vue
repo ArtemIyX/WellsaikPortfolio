@@ -6,6 +6,7 @@ import { catalog } from '@/domain/content/catalog'
 import ErrorState from '@/ui/ErrorState.vue'
 import Skeleton from '@/ui/Skeleton.vue'
 import ActionButton from '@/ui/ActionButton.vue'
+import TextLink from '@/ui/TextLink.vue'
 import AppHeader from './AppHeader.vue'
 import DocumentTabs from './DocumentTabs.vue'
 import StatusBar from './StatusBar.vue'
@@ -51,6 +52,9 @@ function onSearchShortcut(event: KeyboardEvent) {
 }
 
 watch(scrollRegion, (element) => navigation.setScroller(element ?? null))
+watch(() => navigation.navigationError, (failed) => {
+  if (failed) scrollRegion.value?.querySelector<HTMLElement>('.route-state h1')?.focus({ preventScroll: true })
+}, { flush: 'post' })
 onMounted(() => window.addEventListener('keydown', onSearchShortcut))
 onUnmounted(() => {
   window.removeEventListener('keydown', onSearchShortcut)
@@ -82,8 +86,17 @@ onUnmounted(() => {
         title="Page unavailable"
         description="Try opening this page again."
         class="route-state"
+        page-heading
       >
         <ActionButton variant="secondary" @click="navigation.retryNavigation">Retry</ActionButton>
+        <TextLink
+          v-if="navigation.reopenHref"
+          variant="quiet"
+          :href="navigation.reopenHref"
+          @click="navigation.reopenNavigation"
+        >
+          Reopen page
+        </TextLink>
       </ErrorState>
       <RouterView v-else />
     </main>

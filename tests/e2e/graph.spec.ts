@@ -112,7 +112,7 @@ test('native and explicit Back restore the camera and focus to each originating 
   await chart.focus()
   await chart.press('ArrowRight')
   await expect.poll(async () => (await viewport(chart)).x).not.toBe(zoomed.x)
-  const category = chart.getByRole('button', { name: 'Category Rendering', exact: true })
+  const category = chart.getByRole('button', { name: 'Category Rendering 2 projects', exact: true })
   const renderer = chart.locator('[data-graph-node-id="project:fixture-renderer"]')
   const toolkit = chart.locator('[data-graph-node-id="project:fixture-toolkit"]')
   await pressEnter(category)
@@ -121,7 +121,7 @@ test('native and explicit Back restore the camera and focus to each originating 
   await expect(renderer).toHaveAttribute('data-dimmed', 'false')
   await expect(toolkit).toHaveAttribute('data-dimmed', 'true')
 
-  const canvasOrigin = chart.getByRole('link', { name: 'Fixture renderer', exact: true })
+  const canvasOrigin = chart.getByRole('link', { name: /Fixture renderer/ })
   const title = main.getByRole('heading', { name: 'Fixture renderer', exact: true, level: 1 })
   await canvasOrigin.focus()
   await expect(canvasOrigin).toBeFocused()

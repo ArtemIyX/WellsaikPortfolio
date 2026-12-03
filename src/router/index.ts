@@ -10,12 +10,28 @@ import { parseProjectQuery, serializeProjectQuery } from './project-query'
 import { updateRouteHead } from './route-head'
 import { documentFromRoute, routeForDocument, routeForWorkspace, workspaces } from './routes'
 
+const routeLoadTimeoutMs = 12_000
+
+function loadView<T>(load: () => Promise<T>) {
+  return async () => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    try {
+      const deadline = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Timed out loading the requested page.')), routeLoadTimeoutMs)
+      })
+      return await Promise.race([load(), deadline])
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+}
+
 const pages = {
-  overview: () => import('@/views/OverviewPage.vue'),
-  career: () => import('@/views/CareerPage.vue'),
-  projects: () => import('@/views/ProjectsPage.vue'),
-  links: () => import('@/views/LinksPage.vue'),
-  contacts: () => import('@/views/ContactsPage.vue'),
+  overview: loadView(() => import('@/views/OverviewPage.vue')),
+  career: loadView(() => import('@/views/CareerPage.vue')),
+  projects: loadView(() => import('@/views/ProjectsPage.vue')),
+  links: loadView(() => import('@/views/LinksPage.vue')),
+  contacts: loadView(() => import('@/views/ContactsPage.vue')),
 }
 
 const routes: RouteRecordRaw[] = [
@@ -31,19 +47,19 @@ const routes: RouteRecordRaw[] = [
   {
     name: 'studio',
     path: '/career/studios/:studioId/',
-    component: () => import('@/views/StudioPage.vue'),
+    component: loadView(() => import('@/views/StudioPage.vue')),
     meta: { workspace: 'career' },
   },
   {
     name: 'project',
     path: '/projects/:projectId/',
-    component: () => import('@/views/ProjectDetailPage.vue'),
+    component: loadView(() => import('@/views/ProjectDetailPage.vue')),
     meta: { workspace: 'projects' },
   },
   {
     name: 'not-found',
     path: '/:pathMatch(.*)*',
-    component: () => import('@/views/NotFoundPage.vue'),
+    component: loadView(() => import('@/views/NotFoundPage.vue')),
   },
 ]
 

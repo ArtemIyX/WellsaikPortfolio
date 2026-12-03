@@ -40,17 +40,19 @@ function segment(item: MonthRange, range: MonthRange) {
   }
 }
 
-function markerLabel(item: TimelineItem) {
-  const title = item.kind === 'project' ? 'Project: ' : 'Role: '
+function markerLabel(item: TimelineItem, compact = false) {
+  const kind = item.kind === 'project' ? 'Project' : 'Role'
+  const detail = compact ? `${item.studioName}, ${item.periodLabel}` : item.periodLabel
+  const studio = compact ? '' : `. ${item.studioName}`
   const uncertainty = item.startUncertain || item.endUncertain ? '. Year-only dates are approximate.' : ''
-  return `${title}${item.title}, ${item.studioName}, ${item.periodLabel}${uncertainty}`
+  return `${kind}: ${item.title} ${detail}${studio}${uncertainty}`
 }
 
-function selectionControl(item: TimelineItem) {
+function selectionControl(item: TimelineItem, compact = false) {
   return {
     type: 'button' as const,
     'data-timeline-control': item.id,
-    'aria-label': markerLabel(item),
+    'aria-label': markerLabel(item, compact),
     'aria-pressed': props.selectedRoleId === item.roleId,
     onClick: () => emit('select-role', item.roleId),
   }
@@ -162,7 +164,7 @@ watch(compactIds, async (next, previous) => {
             ></span>
             <span v-if="!compactIds.has(item.id)" class="timeline-marker-label" aria-hidden="true">
               <strong>{{ item.title }}</strong>
-              <span>{{ item.periodLabel }}</span>
+              <span>{{ ' ' + item.periodLabel }}</span>
             </span>
           </component>
         </div>
@@ -173,9 +175,9 @@ watch(compactIds, async (next, previous) => {
       <h3 :id="`${id}-entries`">Timeline entries</h3>
       <ul>
         <li v-for="item in compactItems" :key="item.id">
-          <button class="timeline-entry" v-bind="selectionControl(item)">
+          <button class="timeline-entry" v-bind="selectionControl(item, true)">
             <strong>{{ item.title }}</strong>
-            <span>{{ item.studioName }}, {{ item.periodLabel }}</span>
+            <span>{{ ' ' + item.studioName }}, {{ item.periodLabel }}</span>
           </button>
         </li>
       </ul>

@@ -103,7 +103,7 @@ test('applies category scope and carries a body-only search through every Projec
   await expect(main.getByRole('heading', { name: 'More matching projects' })).toBeVisible()
   await mode(main, 'Graph').click()
   const chart = main.getByRole('region', { name: 'Project graph canvas' })
-  await expect(chart.getByRole('link', { name: studyTitle, exact: true })).toBeAttached()
+  await expect(chart.getByRole('link', { name: new RegExp(studyTitle) })).toBeAttached()
   await expect(graphList(main).locator('li a')).toHaveText([studyTitle])
   const zoomIn = main.getByRole('button', { name: 'Zoom in', exact: true })
   await expect(zoomIn).toBeEnabled()
