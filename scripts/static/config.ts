@@ -18,6 +18,7 @@ import {
   type ContentProfile,
 } from '../content/files'
 import { isProductionOrigin } from '../content/site-origin'
+import { readGeneratedSnapshot } from '../content/snapshot'
 
 export type { ContentProfile } from '../content/files'
 
@@ -52,24 +53,42 @@ const routeSchema = z.strictObject({
   imageAlt: authoredText.optional(),
 })
 
-const receiptSchema = z.strictObject({
+const digestSchema = z.string().regex(/^[a-f0-9]{64}$/)
+
+const legacyReceiptSchema = z.strictObject({
   schemaVersion: z.literal(1),
   profile: z.enum(['production', 'fixture']),
   basePath: z.string(),
   publicOrigin: z.string(),
   routeFiles: z.array(z.string()),
-  rootDigest: z.string().regex(/^[a-f0-9]{64}$/),
+  rootDigest: digestSchema,
+})
+
+const receiptSchema = legacyReceiptSchema.extend({
+  schemaVersion: z.literal(2),
+  contentDigest: digestSchema,
+})
+
+const recordedReceiptSchema = z.discriminatedUnion('schemaVersion', [legacyReceiptSchema, receiptSchema])
+
+const publicationSchema = z.strictObject({
+  receipt: recordedReceiptSchema,
+  prepared: z.boolean(),
+  routeDigests: z.record(z.string(), digestSchema),
 })
 
 export interface StaticConfig {
   profile: ContentProfile
   paths: ReturnType<typeof staticBuildPaths>
+  contentDigest: string
   catalog: z.infer<typeof catalogSchema>
   routes: readonly RouteMetadata[]
   assets: readonly AssetRecord[]
 }
 
 export type StaticReceipt = z.infer<typeof receiptSchema>
+export type RecordedStaticReceipt = z.infer<typeof recordedReceiptSchema>
+export type StaticPublication = z.infer<typeof publicationSchema>
 
 const workspacePaths = new Set<string>(workspaces.map(({ path }) => path))
 
@@ -95,6 +114,7 @@ function expectedRoutePaths(catalog: StaticConfig['catalog']) {
 export function parseStaticConfig(input: {
   checkout: string
   profile: ContentProfile
+  contentDigest: string
   catalog: unknown
   routes: unknown
   assets: unknown
@@ -139,6 +159,7 @@ export function parseStaticConfig(input: {
   return {
     profile: input.profile,
     paths: staticBuildPaths(input.checkout, input.profile),
+    contentDigest: digestSchema.parse(input.contentDigest),
     catalog,
     routes: routes.sort((a, b) => codePointOrder(a.path, b.path)),
     assets,
@@ -152,26 +173,36 @@ async function readJson(checkout: string, file: string): Promise<unknown> {
 
 export async function readStaticConfig(checkout: string, profile: ContentProfile) {
   const paths = staticBuildPaths(checkout, profile)
-  const [catalog, routes, assets] = await Promise.all([
-    readJson(paths.checkout, path.join(paths.generated, 'catalog.json')),
-    readJson(paths.checkout, path.join(paths.generated, 'route-manifest.json')),
-    readJson(paths.checkout, path.join(paths.generated, 'asset-manifest.json')),
-  ])
-  return parseStaticConfig({ checkout, profile, catalog, routes, assets })
+  const snapshot = await readGeneratedSnapshot(paths.checkout, paths.generated)
+  function readManifest(name: string): unknown {
+    const file = snapshot.files.get(name)
+    if (!file) throw new Error('Missing generated manifest: ' + name)
+    return JSON.parse(file.toString('utf8'))
+  }
+  return parseStaticConfig({
+    checkout,
+    profile,
+    contentDigest: snapshot.digest,
+    catalog: readManifest('catalog.json'),
+    routes: readManifest('route-manifest.json'),
+    assets: readManifest('asset-manifest.json'),
+  })
 }
 
-export async function readStaticReceipt(
-  paths: StaticConfig['paths'],
-): Promise<StaticReceipt | undefined> {
-  let raw: unknown
+export function staticPublicationPath(paths: StaticConfig['paths']) {
+  return paths.receipt + '.pending'
+}
+
+async function readOptionalJson(checkout: string, file: string) {
   try {
-    raw = await readJson(paths.checkout, paths.receipt)
+    return await readJson(checkout, file)
   } catch (error) {
     if (isMissing(error)) return undefined
     throw error
   }
+}
 
-  const receipt = receiptSchema.parse(raw)
+function validateReceiptRoutes(receipt: RecordedStaticReceipt) {
   if (
     !receipt.routeFiles.includes('index.html') ||
     new Set(receipt.routeFiles).size !== receipt.routeFiles.length
@@ -184,4 +215,26 @@ export async function readStaticReceipt(
     }
   }
   return receipt
+}
+
+export async function readStaticReceipt(paths: StaticConfig['paths']) {
+  const raw = await readOptionalJson(paths.checkout, paths.receipt)
+  return raw === undefined ? undefined : validateReceiptRoutes(recordedReceiptSchema.parse(raw))
+}
+
+export async function readStaticPublication(paths: StaticConfig['paths']) {
+  const raw = await readOptionalJson(paths.checkout, staticPublicationPath(paths))
+  if (raw === undefined) return undefined
+
+  const publication = publicationSchema.parse(raw)
+  validateReceiptRoutes(publication.receipt)
+  const routeFiles = publication.receipt.routeFiles
+  if (
+    Object.keys(publication.routeDigests).length !== routeFiles.length ||
+    routeFiles.some((file) => !Object.hasOwn(publication.routeDigests, file)) ||
+    publication.routeDigests['index.html'] !== publication.receipt.rootDigest
+  ) {
+    throw new Error('Invalid static publication route digests')
+  }
+  return publication
 }

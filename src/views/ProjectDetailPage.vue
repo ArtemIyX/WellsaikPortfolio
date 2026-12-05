@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useNavigation } from '@/app/navigation'
 import { assetRecord, assetUrl } from '@/domain/content/catalog'
@@ -36,6 +36,7 @@ const returnLink = computed(() =>
 )
 const { state, load } = useProjectDetail(projectId)
 const detail = useTemplateRef<HTMLElement>('detail')
+const temporaryHeading = useTemplateRef<HTMLHeadingElement>('temporaryHeading')
 const retried = ref(false)
 
 watch(projectId, () => {
@@ -43,10 +44,24 @@ watch(projectId, () => {
 })
 watch(
   [() => route.fullPath, () => state.value.status],
-  ([, status]) => {
-    if (status === 'ready') navigation.projectRendered(route.path)
+  async ([, status], _previous, onCleanup) => {
+    if (status !== 'ready') return
+    const focusedHeading = temporaryHeading.value
+    const shouldTransferFocus = focusedHeading !== null && focusedHeading === document.activeElement
+    let cancelled = false
+    onCleanup(() => { cancelled = true })
+    await nextTick()
+    if (cancelled) return
+
+    if (shouldTransferFocus && document.activeElement === document.body) {
+      const heading = detail.value?.querySelector('h1')
+      if (heading) {
+        if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1
+        heading.focus({ preventScroll: true })
+      }
+    }
+    navigation.projectRendered(route.path)
   },
-  { flush: 'post' },
 )
 
 function retry() {
@@ -97,7 +112,7 @@ function openProject(id: string) {
       :on-return="returnLink.onClick"
     />
 
-    <h1 v-else-if="state.status !== 'ready'" tabindex="-1">{{ project.title }}</h1>
+    <h1 v-else-if="state.status !== 'ready'" ref="temporaryHeading" tabindex="-1">{{ project.title }}</h1>
 
     <Skeleton
       v-if="state.status === 'loading'"

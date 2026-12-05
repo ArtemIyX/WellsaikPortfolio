@@ -55,8 +55,10 @@ describe('Projects views', () => {
         expect(tile.y + tile.height).toBeLessThanOrEqual(height + 0.001)
         expect(area(tile) / unit).toBeCloseTo(weights[index]!, 8)
         const orientation = orientations[index]
-        if (orientation === 'portrait') expect(tile.height).toBeGreaterThan(tile.width)
-        else if (orientation === 'landscape') expect(tile.width).toBeGreaterThan(tile.height)
+        const orientationMatches =
+          orientation === undefined ||
+          (orientation === 'portrait' ? tile.height > tile.width : tile.width > tile.height)
+        expect(orientationMatches).toBe(true)
 
         for (const next of rects.slice(index + 1)) {
           const overlapX = Math.min(tile.x + tile.width, next.x + next.width) - Math.max(tile.x, next.x)
@@ -66,6 +68,71 @@ describe('Projects views', () => {
       }
     },
   )
+
+  it.each([280, 1536])('normalizes large grid weights at width %i', (width) => {
+    const sizes = [
+      projectTileDimensions(Number.MAX_VALUE, 'landscape'),
+      projectTileDimensions(Number.MAX_VALUE / 2, 'portrait'),
+    ]
+    const layout = packProjectTiles(sizes, width, 136)
+    expect(layout).toBeDefined()
+    const { height, rects } = layout!
+    expect(Number.isFinite(height)).toBe(true)
+    expect(rects).toHaveLength(2)
+    for (const rect of rects) {
+      expect(Object.values(rect).every(Number.isFinite)).toBe(true)
+      expect(Math.min(rect.width, rect.height)).toBeGreaterThan(44)
+    }
+    const areas = rects.map((rect) => rect.width * rect.height)
+    expect(areas[0]! / areas[1]!).toBeCloseTo(2)
+  })
+
+  it.each([280, 1536])('rejects unusably small packed tiles at width %i', (width) => {
+    expect(packProjectTiles([
+      projectTileDimensions(1, undefined),
+      projectTileDimensions(0.0001, undefined),
+    ], width, 136)).toBeUndefined()
+    expect(packProjectTiles([
+      projectTileDimensions(Number.MAX_VALUE, undefined),
+      projectTileDimensions(Number.MIN_VALUE, undefined),
+    ], width, 136)).toBeUndefined()
+  })
+
+  it('uses the flow layout and keeps every link focusable when weights cannot be packed', async () => {
+    const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(350)
+    vi.stubGlobal('ResizeObserver', class {
+      observe = vi.fn<ResizeObserver['observe']>()
+      disconnect = vi.fn<ResizeObserver['disconnect']>()
+    })
+    const root = document.documentElement
+    const originalFontSize = root.style.fontSize
+    root.style.fontSize = '16px'
+    const actual = await vi.importActual<typeof import('../../src/features/projects/projectSort')>(
+      '../../src/features/projects/projectSort',
+    )
+    vi.mocked(orderProjects).mockImplementationOnce((projects) =>
+      actual.orderProjects(projects).map((project) => ({
+        ...project,
+        gridImportance: project.id === 'fixture-toolkit' ? 0.0001 : 1,
+      })),
+    )
+
+    try {
+      const { wrapper, titles } = await projectsPage()
+      expect(width).toHaveBeenCalled()
+      expect(wrapper.get('.project-grid').attributes('data-packed')).toBeUndefined()
+      expect(titles()).toHaveLength(4)
+      for (const link of wrapper.findAll<HTMLAnchorElement>('.tile-link')) {
+        expect(link.attributes('href')).toMatch(/^\/portfolio-engine\/projects\/.+\/$/)
+        link.element.focus()
+        expect(document.activeElement).toBe(link.element)
+      }
+    } finally {
+      root.style.fontSize = originalFontSize
+      vi.unstubAllGlobals()
+      width.mockRestore()
+    }
+  })
 
   it('opens the full weighted Grid with native project and layout links', async () => {
     const { wrapper, titles } = await projectsPage()

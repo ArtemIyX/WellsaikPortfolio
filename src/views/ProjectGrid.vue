@@ -17,9 +17,6 @@ const projectsByWeight = computed(() => [...props.projects].sort((a, b) => {
 const dimensions = computed(() => projectsByWeight.value.map((project) =>
   projectTileDimensions(project.gridImportance ?? 1, project.gridOrientation),
 ))
-const fallbackStyle = computed<CSSProperties>(() => ({
-  '--max-tile-width-factor': Math.max(1, ...dimensions.value.map(({ width }) => width)),
-}))
 const types = computed(() => new Set(props.projects.map(({ kind }) => projectTileKind[kind])))
 
 const grid = useTemplateRef<HTMLElement>('grid')
@@ -74,17 +71,14 @@ const treemap = computed(() => {
       class="project-grid"
       role="list"
       :data-packed="treemap ? '' : undefined"
-      :style="treemap?.gridStyle ?? fallbackStyle"
+      :style="treemap?.gridStyle"
     >
       <li
         v-for="(project, index) in projectsByWeight"
         :key="project.id"
         class="tile-cell"
         :data-orientation="project.gridOrientation"
-        :style="treemap?.styles[index] ?? {
-          '--tile-width-factor': dimensions[index]?.width,
-          '--tile-height-factor': dimensions[index]?.height,
-        }"
+        :style="treemap?.styles[index]"
       >
         <ProjectTile :project="project" />
       </li>

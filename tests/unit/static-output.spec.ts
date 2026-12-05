@@ -1,21 +1,39 @@
 // @vitest-environment node
-import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RouteMetadata } from '../../src/domain/content/catalog-types'
 import { isProductionOrigin } from '../../scripts/content/site-origin'
 import { routeHeadAttribute } from '../../src/domain/content/route-head'
+import { auditStaticArtifact } from '../../scripts/static/audit'
+import { bundleReceiptPath, sha256 } from '../../scripts/static/bundle-receipt'
 import {
   parseStaticConfig,
   readStaticConfig,
+  readStaticPublication,
   readStaticReceipt,
   staticBuildPaths,
 } from '../../scripts/static/config'
 import { emitStaticSite } from '../../scripts/static/emit'
 import { renderSitemap } from '../../scripts/static/html'
 
+vi.mock(import('node:fs/promises'), async (importOriginal) => {
+  const actual = await importOriginal()
+  return { ...actual, rename: vi.fn<typeof actual.rename>(actual.rename) }
+})
+
+async function failRename(target: string, message: string) {
+  const actual = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises')
+  vi.mocked(rename).mockImplementation(async (from, to) => {
+    if (to === target) throw Object.assign(new Error(message), { code: 'EIO' })
+    await actual.rename(from, to)
+  })
+}
+
 const origin = 'https://fixture.example.com'
+const fixtureContents = 'Vite artifact fixture'
+const testContentDigest = '1'.repeat(64)
 const title = 'Owner\'s <notes> & "quotes"'
 const biography = 'A <script> example can be shown as text.'
 const studioName = 'Studio & crew'
@@ -66,7 +84,7 @@ function sources(basePath: string, withProject = true) {
       height: 100,
     },
   ]
-  return { catalog, routes, assets }
+  return { catalog, routes, assets, contentDigest: testContentDigest }
 }
 
 function template(base: string, profile = 'fixture') {
@@ -103,8 +121,23 @@ describe('static output', () => {
   })
 
   afterEach(async () => {
+    vi.mocked(rename).mockReset()
     await rm(checkout, { recursive: true, force: true })
   })
+
+  async function recordBundle(basePath: string, contentDigest = testContentDigest) {
+    await writeFile(bundleReceiptPath(checkout, 'fixture'), JSON.stringify({
+      schemaVersion: 2,
+      profile: 'fixture',
+      basePath,
+      contentDigest,
+      files: [{
+        path: 'assets/entry-prebuilt.js',
+        bytes: Buffer.byteLength(fixtureContents),
+        digest: sha256(fixtureContents),
+      }],
+    }))
+  }
 
   async function seed(base: string, profile = 'fixture') {
     await mkdir(path.join(paths.output, 'assets'), { recursive: true })
@@ -116,9 +149,10 @@ describe('static output', () => {
         'index-prebuilt.css',
         'preload-prebuilt.js',
       ].map((filename) =>
-        writeFile(path.join(paths.output, 'assets', filename), 'Vite artifact fixture'),
+        writeFile(path.join(paths.output, 'assets', filename), fixtureContents),
       ),
     )
+    await recordBundle(base)
   }
 
   function read(relative: string) {
@@ -214,15 +248,128 @@ describe('static output', () => {
         writeFile(path.join(paths.generated, 'asset-manifest.json'), JSON.stringify(values.assets)),
       ])
     await writeSources(input)
-    await emitStaticSite(await readStaticConfig(checkout, 'fixture'))
+    const previous = await readStaticConfig(checkout, 'fixture')
+    await recordBundle(base, previous.contentDigest)
+    const receipt = await emitStaticSite(previous)
     const unowned = path.join(paths.output, 'projects', 'kept.txt')
     await cp(path.join(paths.output, 'assets', 'entry-prebuilt.js'), unowned)
+    const existingRoot = await read('index.html')
+    const existingPage = await read('projects/hero/index.html')
+    const existingSitemap = await read('sitemap.xml')
+
     await writeSources(sources(base, false))
-    const result = await emitStaticSite(await readStaticConfig(checkout, 'fixture'))
+    const next = await readStaticConfig(checkout, 'fixture')
+    expect(next.contentDigest).not.toBe(previous.contentDigest)
+    await expect(emitStaticSite(next)).rejects.toThrow('different generated content')
+    await expect(auditStaticArtifact(next)).rejects.toThrow('different generated content')
+    expect(await read('index.html')).toBe(existingRoot)
+    expect(await read('projects/hero/index.html')).toBe(existingPage)
+    expect(await read('sitemap.xml')).toBe(existingSitemap)
+    expect(await readStaticReceipt(paths)).toEqual(receipt)
+    expect(await readStaticPublication(paths)).toBeUndefined()
+
+    await recordBundle(base, next.contentDigest)
+    await writeFile(path.join(paths.output, 'index.html'), template(base))
+    const result = await emitStaticSite(next)
+    expect(result.contentDigest).toBe(next.contentDigest)
     expect(result.routeFiles).not.toContain('projects/hero/index.html')
     await expect(read('projects/hero/index.html')).rejects.toThrow('ENOENT')
-    expect(await read('projects/kept.txt')).toBe('Vite artifact fixture')
+    expect(await read('projects/kept.txt')).toBe(fixtureContents)
     expect(await read('sitemap.xml')).not.toContain('projects/hero/')
+  })
+
+  it('requires a rebuild for a bundle receipt without a content digest', async () => {
+    const base = '/portfolio-engine/'
+    await seed(base)
+    const file = bundleReceiptPath(checkout, 'fixture')
+    const { contentDigest: _contentDigest, ...oldBundle } = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>
+    await writeFile(file, JSON.stringify({ ...oldBundle, schemaVersion: 1 }))
+    const config = parseStaticConfig({ checkout, profile: 'fixture', ...sources(base) })
+
+    await expect(emitStaticSite(config)).rejects.toThrow('Rebuild with npm run build:fixture')
+    expect(await read('index.html')).toBe(template(base))
+    await expect(read('404.html')).rejects.toThrow('ENOENT')
+  })
+
+  it('requires a fresh Vite shell to migrate an older static receipt', async () => {
+    const base = '/portfolio-engine/'
+    await seed(base)
+    const config = parseStaticConfig({ checkout, profile: 'fixture', ...sources(base) })
+    const { contentDigest, ...receipt } = await emitStaticSite(config)
+    await writeFile(paths.receipt, JSON.stringify({ ...receipt, schemaVersion: 1 }))
+
+    await expect(emitStaticSite(config)).rejects.toThrow('Rebuild the Vite shell')
+    await expect(auditStaticArtifact(config)).rejects.toThrow('inconsistent fixture static artifact provenance')
+
+    await writeFile(path.join(paths.output, 'index.html'), template(base))
+    await expect(emitStaticSite(config)).resolves.toEqual({ ...receipt, contentDigest, schemaVersion: 2 })
+  })
+
+  it.each(['first emit', 'update'] as const)('recovers after receipt publication fails on %s', async (scenario) => {
+    const base = '/portfolio-engine/'
+    await seed(base)
+    const update = scenario === 'update'
+    const original = update
+      ? await emitStaticSite(parseStaticConfig({ checkout, profile: 'fixture', ...sources(base) }))
+      : undefined
+    const input = sources(base, !update)
+    const config = parseStaticConfig({
+      checkout,
+      profile: 'fixture',
+      ...input,
+      routes: input.routes.map((route) =>
+        route.path === '/' ? { ...route, title: 'Recovered overview' } : route,
+      ),
+    })
+    await failRename(paths.receipt, 'Receipt write interrupted')
+
+    await expect(emitStaticSite(config)).rejects.toThrow('Receipt write interrupted')
+    expect(await read('index.html')).toContain('<title>Recovered overview</title>')
+    expect(await readStaticReceipt(paths)).toEqual(original)
+    const pending = await readStaticPublication(paths)
+    expect(pending?.prepared).toBe(true)
+    expect(pending?.receipt.rootDigest).not.toBe(original?.rootDigest)
+
+    vi.mocked(rename).mockReset()
+    expect(await emitStaticSite(config)).toEqual(pending?.receipt)
+    expect(await readStaticReceipt(paths)).toEqual(pending?.receipt)
+    expect(await readStaticPublication(paths)).toBeUndefined()
+    expect(await readdir(path.join(paths.output, 'projects', 'hero'))).toEqual(update ? [] : ['index.html'])
+    expect((await read('sitemap.xml')).includes('projects/hero/')).toBe(!update)
+  })
+
+  it('cleans routes written before an interruption when the manifest changes', async () => {
+    const base = '/portfolio-engine/'
+    await seed(base)
+    const input = sources(base)
+    const route = '/projects/z-last/'
+    input.catalog.projects.push({ id: 'z-last', title: 'Last project' })
+    input.routes.push({
+      path: route,
+      title: 'Last project',
+      description: 'A project written late in emission.',
+      canonical: origin + base + route.slice(1),
+    })
+    const untouched = path.join(paths.output, route.slice(1), 'index.html')
+    await mkdir(path.dirname(untouched), { recursive: true })
+    await writeFile(untouched, 'Independent file')
+    const config = parseStaticConfig({ checkout, profile: 'fixture', ...input })
+    await failRename(untouched, 'Route write interrupted')
+
+    await expect(emitStaticSite(config)).rejects.toThrow('Route write interrupted')
+    const stagingDirectories = vi.mocked(rename).mock.calls.map(([from]) => path.dirname(String(from)))
+    expect(new Set(stagingDirectories)).toEqual(new Set([path.dirname(paths.receipt)]))
+    expect(await readStaticReceipt(paths)).toBeUndefined()
+    expect((await readStaticPublication(paths))?.prepared).toBe(false)
+    expect(await read('index.html')).toBe(template(base))
+    expect(await read('projects/hero/index.html')).toContain('<title>')
+
+    vi.mocked(rename).mockReset()
+    const result = await emitStaticSite(parseStaticConfig({ checkout, profile: 'fixture', ...sources(base, false) }))
+    expect(result.routeFiles).not.toContain('projects/hero/index.html')
+    await expect(read('projects/hero/index.html')).rejects.toMatchObject({ code: 'ENOENT' })
+    expect(await readFile(untouched, 'utf8')).toBe('Independent file')
+    expect(await readStaticPublication(paths)).toBeUndefined()
   })
 
   it('rejects generated routes with hostile paths, wrong canonicals, duplicates or unapproved share assets', () => {

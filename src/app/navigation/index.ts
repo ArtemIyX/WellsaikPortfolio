@@ -1,6 +1,8 @@
 import { computed, nextTick, onScopeDispose, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import {
+  isNavigationFailure,
+  NavigationFailureType,
   START_LOCATION,
   useRouter,
   type RouteLocationNormalized,
@@ -355,7 +357,16 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
         navigationPending.value = false
         pendingPath.value = undefined
       }
-      if (!failure) settle(to, from)
+      if (!failure) {
+        settle(to, from)
+      } else if (
+        navigationError.value &&
+        from !== START_LOCATION &&
+        isNavigationFailure(failure, NavigationFailureType.duplicated)
+      ) {
+        clearNavigationError()
+        restore(undefined, true, false, '')
+      }
     })
     const unregisterError = router.onError((_error, to) => {
       if (pendingPath.value !== to.fullPath) return

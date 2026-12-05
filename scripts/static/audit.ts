@@ -2,14 +2,13 @@ import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { lstat, readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
-import { z } from 'zod'
 import {
   approvedSegment, codePointOrder, contentPaths, inspectPath, listDirectory,
 } from '../content/files'
 import { isProductionOrigin } from '../content/site-origin'
 import { inspectSitemap, inspectStaticPage } from './audit-pages'
 import { cssResources, scriptResources } from './audit-resources'
-import { bundleReceiptPath } from './bundle-receipt'
+import { readMatchingBundleReceipt } from './bundle-provenance'
 import { readStaticReceipt, routeFilePath, staticBuildPaths, type StaticConfig } from './config'
 
 const maxTextBytes = 32 * 1024 * 1024
@@ -24,17 +23,6 @@ const githubToken = /\b(?:gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{80,9
 const mapDirective = /^\s*\/\/[#@]\s*sourceMappingURL\s*=|\/\*[#@]\s*sourceMappingURL\s*=\s*[^*]+\*\/\s*$/m
 
 type Report = (file: string, message: string) => void
-
-const bundleReceiptSchema = z.strictObject({
-  schemaVersion: z.literal(1),
-  profile: z.enum(['production', 'fixture']),
-  basePath: z.string(),
-  files: z.array(z.strictObject({
-    path: z.string(),
-    bytes: z.number().int().positive(),
-    digest: z.string().regex(/^[a-f0-9]{64}$/),
-  })).min(1),
-})
 
 function pathInside(root: string, file: string) {
   if (!file.split('/').every(approvedSegment)) throw new Error('Invalid artifact path: ' + file)
@@ -179,18 +167,13 @@ export async function auditStaticArtifact(config: StaticConfig) {
     throw new Error('Release audit requires the actual HTTPS site origin')
   }
 
+  const bundle = await readMatchingBundleReceipt(config)
   const receipt = await readStaticReceipt(paths)
-  if (!receipt || receipt.profile !== profile || receipt.basePath !== site.basePath ||
-    receipt.publicOrigin !== site.publicOrigin ||
+  if (receipt?.schemaVersion !== 2 || receipt.profile !== profile || receipt.basePath !== site.basePath ||
+    receipt.publicOrigin !== site.publicOrigin || receipt.contentDigest !== bundle.contentDigest ||
     !identicalArrays([...receipt.routeFiles].sort(codePointOrder), routeFiles)) {
-    throw new Error('Missing or inconsistent ' + profile + ' static artifact provenance')
-  }
-
-  const bundlePath = bundleReceiptPath(paths.checkout, profile)
-  await inspectPath(paths.checkout, bundlePath, 'file')
-  const bundle = bundleReceiptSchema.parse(JSON.parse(await readText(bundlePath)))
-  if (bundle.profile !== profile || bundle.basePath !== site.basePath) {
-    throw new Error('Vite bundle provenance does not match the ' + profile + ' artifact')
+    const rebuild = profile === 'fixture' ? 'npm run build:fixture.' : 'npm run build.'
+    throw new Error('Missing or inconsistent ' + profile + ' static artifact provenance. Rebuild with ' + rebuild)
   }
 
   const expected = new Set([...routeFiles, '404.html', 'sitemap.xml'])

@@ -270,6 +270,27 @@ describe('scroll session', () => {
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('project'))
   })
 
+  it('restores the current route after a failed switch without adding a history entry', async () => {
+    const { navigation, router, heading } = await setup('/')
+    const history = router.options.history
+    const entry = history.state.portfolioEntry
+    const stop = router.beforeResolve((to) => {
+      if (to.name === 'contacts') throw new Error('Fixture route error')
+    })
+    cleanup.push(stop)
+
+    await expect(router.push('/contacts/')).rejects.toThrow('Fixture route error')
+    expect(navigation.navigationError).toBe(true)
+    heading.blur()
+
+    await router.push({ name: 'overview' })
+    expect(navigation.navigationError).toBe(false)
+    expect(navigation.navigationPending).toBe(false)
+    expect(router.currentRoute.value.fullPath).toBe('/')
+    expect(history.state.portfolioEntry).toBe(entry)
+    await vi.waitFor(() => expect(document.activeElement).toBe(heading))
+  })
+
   it('exposes genuine route pending and user retry after a load error', async () => {
     const { navigation, router } = await setup('/')
     let rejectLoad: (error: Error) => void = () => {}

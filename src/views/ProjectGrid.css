@@ -28,12 +28,10 @@
 }
 
 .project-grid {
-  --tile-unit: min(8.5rem, calc(100cqi / var(--max-tile-width-factor, 1)));
   --packed-tile-min-height: 0;
 
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -56,8 +54,7 @@
 }
 
 .project-grid:not([data-packed]) .tile-cell {
-  inline-size: calc(var(--tile-unit) * var(--tile-width-factor, 1));
-  block-size: calc(var(--tile-unit) * var(--tile-height-factor, 1));
+  block-size: 8.5rem;
 }
 
 .project-grid[data-packed] {

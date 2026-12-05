@@ -128,6 +128,31 @@ test('times out a held route chunk and retries the actual in-flight download', a
   }
 })
 
+test('returns to the current workspace after a different route chunk fails', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  const overview = workspace(page).getByRole('heading', { name: 'Fixture Portfolio', level: 1 })
+  await expect(overview).toBeVisible()
+  const address = page.url()
+  const entry = await page.evaluate(() => ({
+    length: window.history.length,
+    key: window.history.state.portfolioEntry,
+  }))
+
+  await page.route(linksChunk, (route) => route.abort())
+  await page.getByRole('link', { name: 'Links', exact: true }).click()
+  await expect(errorHeading(page)).toBeFocused()
+  await page.getByRole('link', { name: 'Overview', exact: true }).click()
+
+  await expect(overview).toBeFocused()
+  await expect(errorHeading(page)).toHaveCount(0)
+  await expect(page).toHaveURL(address)
+  expect(await page.evaluate(() => ({
+    length: window.history.length,
+    key: window.history.state.portfolioEntry,
+  }))).toEqual(entry)
+})
+
 test('reopens the intended route after an import failure survives an in-app retry', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const project = await startFromExplorer(page)

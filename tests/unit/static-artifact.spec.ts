@@ -44,6 +44,7 @@ describe('static artifact audit', () => {
     const config = parseStaticConfig({
       checkout,
       profile,
+      contentDigest: 'a'.repeat(64),
       catalog: {
         site: {
           schemaVersion: 1,
@@ -97,9 +98,10 @@ describe('static artifact audit', () => {
 
     const bundleReceipt = bundleReceiptPath(checkout, profile)
     await save(path.dirname(bundleReceipt), path.basename(bundleReceipt), JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile,
       basePath: base,
+      contentDigest: config.contentDigest,
       files: Object.entries(bundleFiles).map(([file, contents]) => ({
         path: file, bytes: Buffer.byteLength(contents), digest: sha256(contents),
       })),
@@ -128,6 +130,16 @@ describe('static artifact audit', () => {
     receipt.profile = 'fixture'
     await writeFile(config.paths.receipt, JSON.stringify(receipt))
     await expect(auditStaticArtifact(config)).rejects.toThrow('inconsistent production static artifact provenance')
+  })
+
+  it('rejects static pages emitted from a different snapshot than the bundle', async () => {
+    const config = await seed()
+    const changed = { ...config, contentDigest: 'b'.repeat(64) }
+    const filename = bundleReceiptPath(config.paths.checkout, config.profile)
+    const bundle = JSON.parse(await readFile(filename, 'utf8')) as Record<string, unknown>
+    await writeFile(filename, JSON.stringify({ ...bundle, contentDigest: changed.contentDigest }))
+
+    await expect(auditStaticArtifact(changed)).rejects.toThrow('inconsistent fixture static artifact provenance')
   })
 
   it('rejects fixture identifiers embedded in a production bundle', async () => {

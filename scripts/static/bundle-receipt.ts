@@ -23,6 +23,7 @@ export function recordStaticBundle(
   profile: ContentProfile,
   basePath: string,
   outputDirectory: string,
+  contentDigest: string,
 ): Plugin {
   const receipt = bundleReceiptPath(checkout, profile)
   const expectedOutput = path.resolve(checkout, outputDirectory)
@@ -46,7 +47,7 @@ export function recordStaticBundle(
         await mkdir(path.dirname(receipt), { recursive: true })
         const temporary = `${receipt}.${randomUUID()}.tmp`
         try {
-          await writeFile(temporary, JSON.stringify({ schemaVersion: 1, profile, basePath, files }, null, 2) + '\n', {
+          await writeFile(temporary, JSON.stringify({ schemaVersion: 2, profile, basePath, contentDigest, files }, null, 2) + '\n', {
             flag: 'wx',
           })
           await rename(temporary, receipt)

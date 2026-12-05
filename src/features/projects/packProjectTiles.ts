@@ -37,10 +37,8 @@ function packStrips(
   height: number,
   orientations: readonly Orientation[] = [],
 ): Rectangle[] {
-  const largestWeight = weights.reduce((max, weight) => Math.max(max, weight), 0)
-  const normalized = weights.map((weight) => weight / largestWeight)
-  const total = normalized.reduce((sum, weight) => sum + weight, 0)
-  const areas = normalized.map((weight) => (weight / total) * width * height)
+  const total = weights.reduce((sum, weight) => sum + weight, 0)
+  const areas = weights.map((weight) => (weight / total) * width * height)
   const bounds = { x: 0, y: 0, width, height }
   const rectangles: Rectangle[] = []
   let start = 0
@@ -135,19 +133,29 @@ function packingOrders(tiles: readonly { weight: number; orientation: Orientatio
   ]
 }
 
-export function packProjectTiles(dimensions: readonly Dimensions[], width: number, preferredUnit: number) {
-  if (!dimensions.length || width <= 0) return undefined
+function positiveFinite(value: number) {
+  return Number.isFinite(value) && value > 0
+}
 
+export function packProjectTiles(dimensions: readonly Dimensions[], width: number, preferredUnit: number) {
+  if (!dimensions.length || !positiveFinite(width) || !positiveFinite(preferredUnit)) return undefined
+  if (dimensions.some((size) => !positiveFinite(size.width) || !positiveFinite(size.height))) return undefined
+
+  // Scale both dimensions before multiplying so their areas and total stay finite.
+  const scale = dimensions.reduce((largest, size) => Math.max(largest, size.width, size.height), 0)
   const tiles = dimensions.map((size, index) => {
-    const ratio = size.width / size.height
-    const orientation: Orientation = ratio > 1 ? 'landscape' : ratio < 1 ? 'portrait' : undefined
-    return { weight: size.width * size.height, orientation, index }
+    const orientation: Orientation =
+      size.width > size.height ? 'landscape' : size.width < size.height ? 'portrait' : undefined
+    return { weight: (size.width / scale) * (size.height / scale), orientation, index }
   })
+  if (tiles.some(({ weight }) => weight === 0)) return undefined
+
   const total = tiles.reduce((sum, tile) => sum + tile.weight, 0)
-  const maxWidth = Math.max(...dimensions.map((tile) => tile.width))
-  const unit = Math.min(preferredUnit, width / maxWidth)
-  const preferredHeight = total * unit * unit / width
+  const maxWidth = dimensions.reduce((largest, size) => Math.max(largest, size.width / scale), 0)
+  const unit = Math.min(preferredUnit * scale, width / maxWidth)
+  const preferredHeight = total * (unit / width) * unit
   const legibleSide = Math.min(preferredUnit * 0.52, width / 4.1)
+  const minimumSide = preferredUnit / 3
   let best: { height: number; rects: Rectangle[]; cost: number } | undefined
 
   // Try nearby board proportions so a fixed height does not force bad tile shapes.
@@ -156,18 +164,28 @@ export function packProjectTiles(dimensions: readonly Dimensions[], width: numbe
     const orientations = order.map(({ orientation }) => orientation)
     for (let step = -24; step <= 28; step++) {
       const height = preferredHeight * 1.04 ** step
+      if (!positiveFinite(height)) continue
+
       const packed = packStrips(weights, width, height, orientations)
       let cost = Math.abs(step) * 0.009
       for (const [index, rect] of packed.entries()) {
+        const shortSide = Math.min(rect.width, rect.height)
+        if (
+          shortSide < minimumSide ||
+          !Number.isFinite(rect.x + rect.width) ||
+          !Number.isFinite(rect.y + rect.height)
+        ) {
+          cost = Infinity
+          break
+        }
         const orientation = orientations[index]
         const target = orientation ? aspectRatios[orientation] : 1
         const ratio = rect.width / rect.height
         cost += Math.log(ratio / target) ** 2 / packed.length
         if (!matchesTileOrientation(rect.width, rect.height, orientation)) cost += 100
-        const shortSide = Math.min(rect.width, rect.height)
         if (shortSide < legibleSide) cost += (1 - shortSide / legibleSide) * 0.32
       }
-      if (!best || cost < best.cost) {
+      if (Number.isFinite(cost) && (!best || cost < best.cost)) {
         const rects: Rectangle[] = []
         order.forEach((tile, index) => { rects[tile.index] = packed[index]! })
         best = { height, rects, cost }
