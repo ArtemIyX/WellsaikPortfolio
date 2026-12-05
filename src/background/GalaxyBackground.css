@@ -1,0 +1,45 @@
+.galaxy {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  background: var(--color-background);
+}
+
+.fallback,
+.canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.fallback {
+  background-image: url("../assets/galaxy-fallback.webp");
+  background-position: calc(50% + min(22vi, 21rem)) center;
+  background-repeat: no-repeat;
+  background-size: auto max(100%, 38rem);
+  opacity: 0.55;
+  transition: opacity var(--duration-normal) var(--easing-standard);
+}
+
+.galaxy-prominent .fallback {
+  opacity: 1;
+}
+
+.canvas,
+.galaxy-ready .fallback {
+  visibility: hidden;
+}
+
+.galaxy-ready .canvas {
+  visibility: visible;
+}
+
+@media (orientation: portrait) {
+  .fallback {
+    background-position: calc(50% + 17vi) center;
+    background-size: auto min(100%, 48rem);
+  }
+}

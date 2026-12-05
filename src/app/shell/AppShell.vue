@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import { useNavigation } from '@/app/navigation'
 import { catalog } from '@/domain/content/catalog'
@@ -9,7 +9,8 @@ import ActionButton from '@/ui/ActionButton.vue'
 import AppHeader from './AppHeader.vue'
 import DocumentTabs from './DocumentTabs.vue'
 import StatusBar from './StatusBar.vue'
-import ShellBackdrop from './ShellBackdrop.vue'
+import GalaxyBackground from '@/background/GalaxyBackground.vue'
+import type { GalaxyState } from '@/background/GalaxyController'
 import ShellSearch from './ShellSearch.vue'
 import { documentKey, workspaces } from '@/router/routes'
 
@@ -18,6 +19,8 @@ const navigation = useNavigation()
 const stopNavigation = navigation.start()
 const scrollRegion = ref<HTMLElement>()
 const searchOpen = ref(false)
+const galaxy = useTemplateRef<InstanceType<typeof GalaxyBackground>>('galaxy')
+const galaxyState = shallowRef<Readonly<GalaxyState>>()
 
 const workspace = computed(() => workspaces.find(({ id }) => id === route.meta.workspace))
 const searchAvailable = catalog.projects.length > 0
@@ -56,7 +59,11 @@ onUnmounted(() => {
 
 <template>
   <div class="shell">
-    <ShellBackdrop :prominent="workspace?.id === 'overview'" />
+    <GalaxyBackground
+      ref="galaxy"
+      :prominent="workspace?.id === 'overview'"
+      @state-change="galaxyState = $event"
+    />
 
     <a class="skip" href="#main-content" @click.prevent="scrollRegion?.focus()">Skip to content</a>
     <AppHeader :workspace="workspace?.id" :search-available="searchAvailable" @search="openSearch" />
@@ -80,7 +87,11 @@ onUnmounted(() => {
       <RouterView v-else />
     </main>
 
-    <StatusBar :context="activeTab?.title ?? workspace?.label ?? (route.name === 'not-found' ? 'Page not found' : catalog.site.siteName)" />
+    <StatusBar
+      :context="activeTab?.title ?? workspace?.label ?? (route.name === 'not-found' ? 'Page not found' : catalog.site.siteName)"
+      :motion-paused="galaxyState?.canPause ? galaxyState.paused : undefined"
+      @toggle-motion="galaxy?.setPaused(!galaxyState?.paused)"
+    />
     <ShellSearch v-if="searchAvailable" v-model:open="searchOpen" />
   </div>
 </template>
