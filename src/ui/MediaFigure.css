@@ -1,0 +1,36 @@
+.media {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.media-surface {
+  display: grid;
+}
+
+.media-surface img,
+.media-skeleton {
+  grid-area: 1 / 1;
+}
+
+.media-surface img {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.media-surface[data-state="pending"] img {
+  visibility: hidden;
+}
+
+.media-error,
+.media figcaption {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.media-error {
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}

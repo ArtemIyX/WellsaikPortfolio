@@ -1,0 +1,48 @@
+.shell {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  scroll-margin-block: var(--space-4);
+}
+
+.route-state {
+  margin-block: clamp(2rem, 6vw, 5rem);
+  margin-inline: auto;
+  inline-size: min(calc(100% - var(--gutter) * 2), var(--reading-max));
+}
+
+.skip {
+  position: fixed;
+  inset-block-start: var(--space-4);
+  inset-inline-start: var(--space-4);
+  z-index: var(--z-popover);
+  background: var(--color-button);
+  color: var(--color-button-text);
+  padding: var(--space-2) var(--space-4);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+@media (width >= 48rem) and (orientation: landscape) {
+  .shell {
+    block-size: 100vh;
+    block-size: 100dvh;
+  }
+
+  .workspace {
+    overflow: auto;
+    scrollbar-gutter: stable both-edges;
+  }
+}

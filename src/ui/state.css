@@ -1,0 +1,26 @@
+.state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-inline-size: var(--reading-max);
+  padding-block: var(--space-5);
+}
+
+.state-message {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.state-title {
+  font-size: var(--text-h2);
+}
+
+.state-description {
+  color: var(--color-muted);
+}
+
+.state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

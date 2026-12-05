@@ -1,0 +1,109 @@
+.header {
+  position: relative;
+  container-type: inline-size;
+  z-index: var(--z-header);
+  background: var(--color-background);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.header-inner {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  max-inline-size: var(--overview-max);
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+  padding-block-start: env(safe-area-inset-top);
+  column-gap: var(--space-4);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--hit-min);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.workspaces {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  gap: var(--space-1) var(--space-2);
+}
+
+.workspaces a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit-min);
+  padding-inline: var(--space-1);
+  border-block-end: calc(var(--border-width) * 2) solid transparent;
+  color: var(--color-muted);
+  font-size: var(--text-ui);
+  text-decoration: none;
+}
+
+.workspaces a[aria-current="page"] {
+  border-block-end-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.search {
+  justify-self: end;
+}
+
+@container (width < 23rem) {
+  .search-text {
+    position: absolute;
+    inline-size: var(--border-width);
+    block-size: var(--border-width);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .search {
+    min-inline-size: var(--hit-min);
+    padding-inline: var(--space-2);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .workspaces a:hover,
+  .identity:hover {
+    color: var(--color-accent);
+  }
+}
+
+@media (width >= 56rem) {
+  .header-inner {
+    grid-template-columns: minmax(11rem, 1fr) max-content minmax(11rem, 1fr);
+  }
+
+  .workspaces {
+    grid-column: 2;
+    grid-row: 1;
+    gap: var(--space-3);
+  }
+
+  .workspaces a {
+    min-block-size: 3.625rem;
+    padding-inline: var(--space-2);
+  }
+
+  .search {
+    grid-column: 3;
+  }
+}
+
+@media (width >= 40rem) and (height >= 36rem) and (orientation: portrait) {
+  .header {
+    position: sticky;
+    inset-block-start: 0;
+  }
+}

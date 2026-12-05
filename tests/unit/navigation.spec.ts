@@ -1,0 +1,306 @@
+import { createApp, nextTick } from 'vue'
+import { createPinia, disposePinia } from 'pinia'
+import { createMemoryHistory } from 'vue-router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useNavigation } from '../../src/app/navigation'
+import {
+  readNavigationSession,
+  rememberSnapshot,
+  visitTab,
+  type ScrollSnapshot,
+  type SessionTab,
+} from '../../src/app/navigation/session'
+import { createPortfolioRouter } from '../../src/router'
+import { parseProjectQuery, serializeProjectQuery } from '../../src/router/project-query'
+import {
+  documentKey,
+  routeForProject,
+  routeForStudio,
+  routeForWorkspace,
+} from '../../src/router/routes'
+
+const renderer = { kind: 'project', id: 'fixture-renderer' } as const
+const studio = { kind: 'studio', id: 'fixture-studio' } as const
+const base = '/portfolio-engine/'
+const cleanup: Array<() => void> = []
+
+afterEach(() => {
+  cleanup
+    .splice(0)
+    .reverse()
+    .forEach((stop) => stop())
+  sessionStorage.clear()
+  document.body.replaceChildren()
+})
+
+function createTestRouter() {
+  const history = createMemoryHistory(base)
+  cleanup.push(() => history.destroy())
+  return createPortfolioRouter(history)
+}
+
+async function setup(path: string) {
+  const router = createTestRouter()
+  await router.push(path)
+  const pinia = createPinia()
+  const app = createApp({}).use(router).use(pinia)
+  const navigation = app.runWithContext(() => useNavigation())
+  cleanup.push(() => disposePinia(pinia))
+
+  const main = document.createElement('main')
+  main.style.overflowY = 'auto'
+  const heading = document.createElement('h1')
+  heading.textContent = 'Current view'
+  main.append(heading)
+  const result = document.createElement('button')
+  result.dataset.focusKey = 'project:fixture-renderer'
+  result.textContent = 'View project'
+  main.append(result)
+  document.body.append(main)
+  navigation.setScroller(main)
+  cleanup.push(navigation.start())
+  await nextTick()
+  await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
+  return { router, navigation, main, heading, result }
+}
+
+describe('project URL state', () => {
+  it('deduplicates, validates, sorts and bounds repeated values', () => {
+    const query = parseProjectQuery(
+      {
+        view: 'graph',
+        category: ['rendering', 'unknown', 'application', 'rendering', null],
+        tech: ['unsupported', 'cpp'],
+        kind: ['engine-technology', 'business'],
+        status: ['released', 'maintained'],
+        sort: 'recent',
+        q: '  ' + 'ă'.repeat(125) + '  ',
+        other: 'ignored',
+      },
+      {
+        categoryIds: new Set(['application', 'rendering']),
+        technologyIds: new Set(['cpp']),
+        statuses: new Set(['released']),
+      },
+    )
+    expect(query).toEqual({
+      categoryIds: ['application', 'rendering'],
+      technologyIds: ['cpp'],
+      kinds: ['engine-technology'],
+      statuses: ['released'],
+      view: 'graph',
+      sort: 'recent',
+      query: 'ă'.repeat(120),
+    })
+    expect(serializeProjectQuery(query)).toEqual({
+      view: 'graph',
+      category: ['application', 'rendering'],
+      tech: ['cpp'],
+      kind: ['engine-technology'],
+      status: ['released'],
+      sort: 'recent',
+      q: 'ă'.repeat(120),
+    })
+  })
+
+  it('omits defaults and discards malformed singleton options', () => {
+    const query = parseProjectQuery(
+      { view: ['showcase', 'graph'], sort: 'bad', q: null },
+      {
+        categoryIds: new Set(),
+        technologyIds: new Set(),
+      },
+    )
+    expect(serializeProjectQuery(query)).toEqual({})
+  })
+})
+
+describe('route entry', () => {
+  it('uses clean canonical paths and nested repo-base hrefs', async () => {
+    const router = createTestRouter()
+    expect(router.resolve(routeForProject(renderer.id)).href).toBe(
+      base + 'projects/fixture-renderer/',
+    )
+    expect(router.resolve(routeForStudio(studio.id)).href).toBe(
+      base + 'career/studios/fixture-studio/',
+    )
+    expect(router.resolve(routeForWorkspace('overview')).href).toBe(base)
+    await router.push('/Projects?view=graph&tech=cpp&tech=cpp&tech=unknown&tracking=discard')
+    expect(router.currentRoute.value.fullPath).toBe('/projects/?view=graph&tech=cpp')
+    expect(router.currentRoute.value.meta.workspace).toBe('projects')
+    await router.push('/career/studios/fixture-studio')
+    expect(router.currentRoute.value.path).toBe('/career/studios/fixture-studio/')
+    expect(router.currentRoute.value.meta.workspace).toBe('career')
+    expect(document.title).toContain('Fixture studio')
+  })
+
+  it('rejects unknown documents at their direct URLs', async () => {
+    const router = createTestRouter()
+    for (const path of [
+      '/projects/nonexistent/',
+      '/career/studios/nonexistent/',
+      '/unrecognized/path/',
+    ]) {
+      await router.push(path)
+      expect(router.currentRoute.value.path).toBe(path)
+      expect(router.currentRoute.value.name).toBe('not-found')
+    }
+  })
+})
+
+describe('tab and scroll session', () => {
+  it('preserves tab order, deduplicates and evicts the least recently visited inactive entry', () => {
+    let tabs: SessionTab[] = []
+    for (let index = 0; index < 8; index += 1) {
+      tabs = visitTab(tabs, { kind: 'project', id: 'test-' + index }, index)
+    }
+    tabs = visitTab(tabs, { kind: 'project', id: 'test-0' }, 8)
+    tabs = visitTab(tabs, studio, 9)
+    expect(tabs.map(({ document }) => documentKey(document))).toEqual([
+      'project:test-0',
+      'project:test-2',
+      'project:test-3',
+      'project:test-4',
+      'project:test-5',
+      'project:test-6',
+      'project:test-7',
+      'studio:fixture-studio',
+    ])
+  })
+
+  it('discards corrupted, stale, and oversized session fields', () => {
+    expect(readNavigationSession('{oops', () => true)).toEqual({ tabs: [], snapshots: [] })
+    expect(
+      readNavigationSession('{"schemaVersion":2,"tabs":[],"snapshots":[]}', () => true),
+    ).toEqual({
+      tabs: [],
+      snapshots: [],
+    })
+    const state = readNavigationSession(
+      JSON.stringify({
+        schemaVersion: 1,
+        tabs: [
+          { document: renderer, lastVisitedAt: 12 },
+          { document: studio, lastVisitedAt: 11 },
+          { document: { kind: 'project', id: 'https://example.test' }, lastVisitedAt: 10 },
+        ],
+        snapshots: [
+          {
+            entryKey: 'entry-one',
+            routePath: '/projects/',
+            scrollTop: 16,
+            focusKey: 'project:fixture-renderer',
+            view: { q: 'untrusted' },
+          },
+          { entryKey: 'entry-two', routePath: '/projects/', scrollTop: -1 },
+          { entryKey: 'entry-three', routePath: '//example.test/', scrollTop: 0 },
+        ],
+      }),
+      ({ id }) => id === renderer.id,
+    )
+    expect(state).toEqual({
+      tabs: [{ document: renderer, lastVisitedAt: 12 }],
+      snapshots: [
+        {
+          entryKey: 'entry-one',
+          routePath: '/projects/',
+          scrollTop: 16,
+          focusKey: 'project:fixture-renderer',
+          view: {},
+        },
+      ],
+    })
+  })
+
+  it('bounds snapshots to most recent entries', () => {
+    let snapshots: ScrollSnapshot[] = []
+    for (let index = 0; index < 31; index += 1) {
+      snapshots = rememberSnapshot(snapshots, {
+        entryKey: 'entry-' + index,
+        routePath: '/projects/',
+        scrollTop: index,
+        view: {},
+      })
+    }
+    expect(snapshots).toHaveLength(30)
+    expect(snapshots[0]?.entryKey).toBe('entry-1')
+  })
+
+  it('preserves initial workspace focus and focuses the heading on a route transition', async () => {
+    const { router, heading } = await setup('/')
+    expect(document.activeElement).toBe(document.body)
+    await router.push('/projects/')
+    await vi.waitFor(() => expect(document.activeElement).toBe(heading))
+  })
+
+  it('focuses a direct document heading, uses a fresh fallback and preserves modified clicks', async () => {
+    const { navigation, router, heading } = await setup('/projects/fixture-renderer/')
+    expect(document.activeElement).toBe(heading)
+    const link = navigation.returnLink(renderer)
+    expect(router.resolve(link.to).fullPath).toBe('/projects/')
+    const modifier = new MouseEvent('click', { button: 0, ctrlKey: true, cancelable: true })
+    await link.onClick(modifier)
+    expect(modifier.defaultPrevented).toBe(false)
+    expect(router.currentRoute.value.name).toBe('project')
+  })
+
+  it('restores explicit return with the project query, saved scroll, focus and graph camera', async () => {
+    const { navigation, router, main, result, heading } = await setup(
+      '/projects/?view=graph&tech=cpp',
+    )
+    main.scrollTop = 320
+    result.focus()
+    navigation.setViewState({ graphViewport: { x: 120, y: -25, zoom: 2 } })
+    await navigation.openDocument(renderer)
+    await vi.waitFor(() => expect(document.activeElement).toBe(heading))
+    expect(main.scrollTop).toBe(0)
+    const link = navigation.returnLink(renderer)
+    expect(router.resolve(link.to).fullPath).toBe('/projects/?view=graph&tech=cpp')
+    const event = new MouseEvent('click', { button: 0, cancelable: true })
+    await link.onClick(event)
+    expect(event.defaultPrevented).toBe(true)
+    await vi.waitFor(() => expect(document.activeElement).toBe(result))
+    expect(main.scrollTop).toBe(320)
+    expect(navigation.viewState.graphViewport).toEqual({ x: 120, y: -25, zoom: 2 })
+  })
+
+  it('keeps native history independent of open tabs', async () => {
+    const { navigation, router } = await setup('/career/')
+    await navigation.openDocument(studio)
+    await navigation.openDocument(renderer)
+    await navigation.closeDocument(documentKey(studio))
+    expect(router.currentRoute.value.name).toBe('project')
+    expect(navigation.tabs.map(({ key }) => key)).toEqual([documentKey(renderer)])
+    router.back()
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('studio'))
+    expect(navigation.tabs.map(({ key }) => key)).toEqual([
+      documentKey(renderer),
+      documentKey(studio),
+    ])
+    router.forward()
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('project'))
+    await navigation.closeDocument(documentKey(renderer))
+    expect(router.currentRoute.value.name).toBe('studio')
+  })
+
+  it('exposes genuine route pending and user retry after a load error', async () => {
+    const { navigation, router } = await setup('/')
+    let rejectLoad: (error: Error) => void = () => {}
+    const wait = new Promise((_, reject) => {
+      rejectLoad = reject
+    })
+    const stop = router.beforeResolve(async (to) => {
+      if (to.name === 'contacts') await wait
+    })
+    const attempted = router.push('/contacts/')
+    await vi.waitFor(() => expect(navigation.navigationPending).toBe(true))
+    rejectLoad(new Error('Fixture route error'))
+    await expect(attempted).rejects.toThrow('Fixture route error')
+    expect(navigation.navigationPending).toBe(false)
+    expect(navigation.navigationError).toBe(true)
+    stop()
+    await navigation.retryNavigation()
+    expect(navigation.navigationError).toBe(false)
+    expect(router.currentRoute.value.name).toBe('contacts')
+  })
+})

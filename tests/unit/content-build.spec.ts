@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -54,7 +54,11 @@ describe('content build', () => {
     const ids = [...caseStudy.matchAll(/"id": "(fixture-case-study-[^"]+)"/g)].map((match) => match[1])
     expect(new Set(ids).size).toBe(2)
 
+    const generatedCatalog = path.join(paths.output, 'catalog.json')
+    const timestamp = new Date('2020-01-01T00:00:00Z')
+    await utimes(generatedCatalog, timestamp, timestamp)
     await buildContent(checkout, 'fixture', 'generate')
+    expect((await stat(generatedCatalog)).mtimeMs).toBe(timestamp.getTime())
     expect(await readOutput('catalog.json')).toBe(catalog)
     expect(await readOutput('route-manifest.json')).toBe(routes)
     expect(await readOutput('project-documents/fixture-renderer.json')).toBe(docs)

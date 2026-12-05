@@ -1,0 +1,83 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  font: var(--text-body) / var(--line-body) var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-accent);
+  outline-offset: var(--focus-offset);
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 0.18em;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin-block: 0;
+  font-family: var(--font-display);
+  line-height: var(--line-heading);
+}
+
+h1 {
+  font-size: var(--text-h1);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+h2 {
+  font-size: var(--text-h2);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+p,
+figure {
+  margin-block: 0;
+}
+
+img,
+video {
+  display: block;
+  max-inline-size: 100%;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: var(--border-width);
+  block-size: var(--border-width);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

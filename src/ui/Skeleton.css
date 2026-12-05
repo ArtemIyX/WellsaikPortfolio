@@ -1,0 +1,37 @@
+.skeleton {
+  inline-size: min(100%, var(--reading-max));
+}
+
+.skeleton-geometry {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.skeleton-geometry span {
+  display: block;
+  background: var(--color-elevated);
+}
+
+.skeleton-title {
+  inline-size: min(70%, 22rem);
+  block-size: 2em;
+  margin-block-end: var(--space-3);
+}
+
+.skeleton-line {
+  block-size: 0.9em;
+}
+
+.skeleton-line-short {
+  inline-size: 67%;
+}
+
+.skeleton[data-layout="list"] .skeleton-geometry {
+  gap: var(--space-5);
+}
+
+.skeleton[data-layout="media"],
+.skeleton[data-layout="media"] :is(.skeleton-pending, .skeleton-geometry, .skeleton-block) {
+  inline-size: 100%;
+  block-size: 100%;
+}

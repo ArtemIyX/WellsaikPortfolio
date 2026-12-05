@@ -1,0 +1,40 @@
+.page {
+  max-inline-size: var(--content-max);
+  box-sizing: content-box;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 6vw, 6rem) var(--gutter) clamp(3rem, 10vw, 8rem);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.page.document {
+  max-inline-size: var(--reading-max);
+}
+
+.page-heading {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: var(--reading-max);
+  margin-block-end: clamp(1.75rem, 3.5vw, 3.25rem);
+}
+
+.page-heading h1,
+.page-heading p {
+  margin: 0;
+}
+
+.page-heading p {
+  color: var(--color-muted);
+  font-size: clamp(1.0625rem, 0.96rem + 0.37vw, 1.25rem);
+}
+
+.page-return {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--hit-min);
+  margin-block-end: var(--space-4);
+}
+
+.page-content {
+  max-inline-size: 57rem;
+}

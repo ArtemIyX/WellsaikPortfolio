@@ -1,0 +1,10 @@
+.panel {
+  min-inline-size: 0;
+  padding: clamp(var(--space-4), 2vw, var(--space-8));
+  border: var(--border-width) solid var(--color-border);
+  background: var(--surface-panel);
+}
+
+.panel[data-tone="opaque"] {
+  background: var(--color-surface);
+}

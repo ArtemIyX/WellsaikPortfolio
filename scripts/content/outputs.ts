@@ -1,4 +1,5 @@
 import path from 'node:path'
+import type { ProjectSummary, RouteMetadata } from '../../src/domain/content/catalog-types'
 import type { Registry } from '../../src/domain/content/schema'
 import { projectRoleIds } from '../../src/domain/content/relationships'
 import { codePointOrder, displayPath, errorMessage, inspectPath, readProjectText } from './files'
@@ -17,14 +18,6 @@ type SearchDocument = {
   body: string
   categoryIds: readonly string[]
   technologyIds: readonly string[]
-}
-type RouteMetadata = {
-  path: string
-  title: string
-  description: string
-  canonical: string
-  imageUrl?: string
-  imageAlt?: string
 }
 type Documents = {
   markdown: Record<string, MarkdownDocument>
@@ -70,7 +63,7 @@ function routeManifest(registry: Registry, assets: ReadonlyMap<string, AssetReco
   ].sort((a, b) => codePointOrder(a.path, b.path))
 }
 
-function projectSummary(project: Project, registry: Registry) {
+function projectSummary(project: Project, registry: Registry): ProjectSummary {
   const {
     id, title, summary, kind, disclosure, categoryIds, technologyIds, tags = [], status, period,
     featuredOrder, cover, related = [],

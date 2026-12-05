@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rename, rm, rmdir, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rename, rm, rmdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { type ContentProfile, errorMessage, inspectPath, isMissing } from './files'
 import { prepareOutputs } from './outputs'
@@ -21,6 +21,38 @@ async function createOutputDirectory(checkout: string, directory: string) {
   }
 }
 
+async function matchesOutput(
+  checkout: string,
+  directory: string,
+  files: ReadonlyMap<string, string>,
+) {
+  try {
+    await inspectPath(checkout, directory, 'directory')
+  } catch (error) {
+    if (isMissing(error)) return false
+    throw error
+  }
+
+  let remaining = files.size
+  async function matches(relative: string): Promise<boolean> {
+    const current = path.join(directory, relative)
+    for (const entry of await readdir(current, { withFileTypes: true })) {
+      const key = relative ? `${relative}/${entry.name}` : entry.name
+      if (entry.isDirectory()) {
+        if (!(await matches(key))) return false
+      } else {
+        const expected = files.get(key)
+        if (!entry.isFile() || expected === undefined) return false
+        if ((await readFile(path.join(directory, key), 'utf8')) !== expected) return false
+        remaining--
+      }
+    }
+    return true
+  }
+
+  return (await matches('')) && remaining === 0
+}
+
 async function publish(checkout: string, output: string, files: ReadonlyMap<string, string>) {
   const parent = path.dirname(output)
   await createOutputDirectory(checkout, parent)
@@ -36,6 +68,8 @@ async function publish(checkout: string, output: string, files: ReadonlyMap<stri
   }
 
   try {
+    if (await matchesOutput(checkout, output, files)) return
+
     const temporary = await mkdtemp(path.join(parent, '.content-'))
     const staged = path.join(temporary, 'staged')
     const backup = path.join(temporary, 'previous')

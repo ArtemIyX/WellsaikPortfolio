@@ -1,0 +1,63 @@
+.control:where(:not([data-variant="text"])) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-control-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--easing-standard);
+}
+
+.control[data-variant="primary"] {
+  color: var(--color-button-text);
+  background: var(--color-button);
+}
+
+.control[data-variant="quiet"] {
+  border-color: transparent;
+  background: transparent;
+}
+
+.control[data-variant="text"] {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-width);
+  text-underline-offset: 0.18em;
+}
+
+.control:not(:disabled, [aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+.control:is(:disabled, [aria-disabled="true"]) {
+  color: var(--color-muted);
+  background: var(--color-surface);
+  cursor: default;
+}
+
+.control:active:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--color-accent);
+  text-decoration: underline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .control:hover:not(:disabled, [aria-disabled="true"]) {
+    border-color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-width);
+    text-underline-offset: 0.18em;
+  }
+
+  .control[data-variant="text"]:hover {
+    text-decoration-thickness: var(--focus-width);
+  }
+}
