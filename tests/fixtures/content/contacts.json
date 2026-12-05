@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "intro": "A recruiter contact fixture.",
+  "email": "fixture@example.com",
+  "cv": {
+    "assetId": "profile/fixture-cv.pdf",
+    "label": "CV fixture"
+  },
+  "professionalLinks": [
+    {
+      "label": "Professional profile fixture",
+      "url": "https://example.com/profile"
+    }
+  ]
+}

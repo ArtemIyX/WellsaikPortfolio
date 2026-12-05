@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-studio",
+  "name": "Fixture studio",
+  "description": "A studio fixture used to test career routes.",
+  "disclosure": "anonymized",
+  "roleIds": [
+    "fixture-engineer",
+    "fixture-ongoing"
+  ]
+}

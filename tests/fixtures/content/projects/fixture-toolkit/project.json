@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-toolkit",
+  "title": "Fixture toolkit",
+  "summary": "A text-only project fixture.",
+  "kind": "library",
+  "disclosure": "public",
+  "categoryIds": [
+    "tools"
+  ],
+  "technologyIds": [
+    "cpp"
+  ],
+  "presentation": {
+    "kind": "default"
+  }
+}

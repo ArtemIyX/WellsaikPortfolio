@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-case-study",
+  "title": "Fixture case study",
+  "summary": "A Markdown presentation fixture.",
+  "kind": "research",
+  "disclosure": "restricted",
+  "categoryIds": [
+    "tools"
+  ],
+  "technologyIds": [],
+  "presentation": {
+    "kind": "markdown",
+    "documents": [
+      {
+        "path": "overview.md"
+      },
+      {
+        "path": "implementation.md",
+        "title": "Implementation"
+      }
+    ]
+  }
+}

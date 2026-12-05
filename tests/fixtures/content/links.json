@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "intro": "A link directory fixture.",
+  "groups": [
+    {
+      "id": "community",
+      "title": "Community",
+      "order": 0,
+      "links": [
+        {
+          "label": "Community profile fixture",
+          "url": "https://example.com/community"
+        }
+      ]
+    },
+    {
+      "id": "omitted",
+      "title": "Empty group",
+      "order": 1,
+      "links": []
+    }
+  ]
+}

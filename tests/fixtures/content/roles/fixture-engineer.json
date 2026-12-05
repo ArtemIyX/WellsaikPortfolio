@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-engineer",
+  "studioId": "fixture-studio",
+  "title": "Rendering fixture role",
+  "disclosure": "anonymized",
+  "period": {
+    "start": {
+      "precision": "year",
+      "value": "2019"
+    },
+    "end": {
+      "kind": "ended",
+      "date": {
+        "precision": "month",
+        "value": "2023-02"
+      }
+    }
+  },
+  "projectIds": [
+    "fixture-renderer"
+  ],
+  "technologyIds": [
+    "cpp"
+  ]
+}

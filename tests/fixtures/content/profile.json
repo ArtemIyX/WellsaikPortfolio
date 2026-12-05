@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "name": "Fixture Portfolio",
+  "title": "Engineering browser test profile",
+  "biography": "A portfolio fixture used to exercise application navigation and content rendering.",
+  "specialization": "Engineering test fixture",
+  "highlights": [
+    {
+      "label": "Rendering fixture",
+      "detail": "Verify career relationships and featured ordering.",
+      "roleId": "fixture-engineer",
+      "projectId": "fixture-renderer"
+    }
+  ],
+  "featuredProjectIds": [
+    "fixture-renderer",
+    "fixture-visualizer"
+  ]
+}

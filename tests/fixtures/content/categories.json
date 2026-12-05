@@ -1,0 +1,12 @@
+[
+  {
+    "id": "rendering",
+    "label": "Rendering",
+    "order": 0
+  },
+  {
+    "id": "tools",
+    "label": "Tools",
+    "order": 1
+  }
+]

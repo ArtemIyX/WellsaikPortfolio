@@ -1,0 +1,19 @@
+[
+  {
+    "id": "cpp",
+    "label": "C++",
+    "kind": "language",
+    "aliases": [
+      "cpp",
+      "cplusplus"
+    ]
+  },
+  {
+    "id": "webgl",
+    "label": "WebGL 2",
+    "kind": "framework",
+    "aliases": [
+      "webgl2"
+    ]
+  }
+]

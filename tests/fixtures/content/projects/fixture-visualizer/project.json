@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-visualizer",
+  "title": "Fixture visualizer",
+  "summary": "A lazy custom presentation fixture.",
+  "kind": "application",
+  "disclosure": "public",
+  "categoryIds": [
+    "rendering",
+    "tools"
+  ],
+  "technologyIds": [
+    "webgl"
+  ],
+  "featuredOrder": 1,
+  "presentation": {
+    "kind": "custom",
+    "key": "fixture-visualizer/presentation",
+    "searchText": "Visual comparison interface"
+  }
+}

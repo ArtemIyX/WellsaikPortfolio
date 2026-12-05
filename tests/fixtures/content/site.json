@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "siteName": "Portfolio Engine browser fixture",
+  "publicOrigin": "https://fixture.example.com",
+  "basePath": "/portfolio-engine/",
+  "defaultDescription": "Synthetic portfolio content for local integration tests."
+}

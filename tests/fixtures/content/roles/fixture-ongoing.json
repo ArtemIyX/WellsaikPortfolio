@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-ongoing",
+  "studioId": "fixture-studio",
+  "title": "Overlapping fixture role",
+  "disclosure": "anonymized",
+  "period": {
+    "start": {
+      "precision": "year",
+      "value": "2022"
+    },
+    "end": {
+      "kind": "ongoing"
+    }
+  },
+  "projectIds": [
+    "fixture-case-study"
+  ]
+}

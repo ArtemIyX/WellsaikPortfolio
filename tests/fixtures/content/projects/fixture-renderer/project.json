@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-renderer",
+  "title": "Fixture renderer",
+  "summary": "Rendering pipeline used to verify typed documents.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": [
+    "rendering"
+  ],
+  "technologyIds": [
+    "cpp",
+    "webgl"
+  ],
+  "tags": [
+    "rendering",
+    "pipeline"
+  ],
+  "featuredOrder": 0,
+  "cover": {
+    "assetId": "projects/fixture-renderer/diagram.svg",
+    "alt": "Two connected rendering passes"
+  },
+  "period": {
+    "start": {
+      "precision": "month",
+      "value": "2020-02"
+    },
+    "end": {
+      "kind": "ended",
+      "date": {
+        "precision": "year",
+        "value": "2022"
+      }
+    }
+  },
+  "presentation": {
+    "kind": "mixed",
+    "blocks": [
+      {
+        "type": "markdown",
+        "path": "overview.md"
+      },
+      {
+        "type": "diagram",
+        "title": "Pipeline stages",
+        "image": {
+          "assetId": "projects/fixture-renderer/diagram.svg",
+          "alt": "Two rendering stages connected in sequence"
+        }
+      },
+      {
+        "type": "gallery",
+        "images": [
+          {
+            "assetId": "projects/fixture-renderer/diagram.svg",
+            "alt": "Two rendering stages"
+          }
+        ]
+      },
+      {
+        "type": "code",
+        "path": "snippets/sort.cpp",
+        "language": "cpp",
+        "title": "Example source"
+      },
+      {
+        "type": "metrics",
+        "metrics": [
+          {
+            "label": "Passes",
+            "value": "2",
+            "context": "Pass count from this fictional test diagram."
+          }
+        ]
+      },
+      {
+        "type": "contributions",
+        "contributions": [
+          {
+            "roleId": "fixture-engineer",
+            "summary": "Constructed the fixture pipeline."
+          }
+        ]
+      },
+      {
+        "type": "links",
+        "links": [
+          {
+            "label": "Documentation fixture",
+            "url": "https://example.com/fixture"
+          }
+        ]
+      },
+      {
+        "type": "custom",
+        "key": "fixture-renderer/steps"
+      }
+    ]
+  },
+  "related": [
+    {
+      "targetProjectId": "fixture-toolkit",
+      "kind": "depends-on"
+    }
+  ],
+  "searchText": "Rendering pass test metadata"
+}
