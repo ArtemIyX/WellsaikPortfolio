@@ -19,7 +19,7 @@
     "docker"
   ],
   "featuredOrder": 2,
-  "gridImportance": 1,
+  "gridImportance": 7,
   "gridOrientation": "landscape",
   "catalogCovers": {
     "grid": "projects/coffeee-io-multiplayer-shooter/explorer-grid.webp",

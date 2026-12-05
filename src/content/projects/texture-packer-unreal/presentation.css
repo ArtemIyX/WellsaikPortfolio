@@ -1,0 +1,256 @@
+.hero h1 {
+  font-size: clamp(2.5rem, 7vw, 6.4rem);
+}
+
+.hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.25rem, 5vw, 4rem);
+}
+
+.lede {
+  max-width: 46ch;
+  margin-block-start: 0.72rem;
+  color: #bdc9d7;
+  font-size: clamp(1rem, 2vw, 1.24rem);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0.95rem 0 0;
+  list-style: none;
+}
+
+.facts li {
+  padding: 0.18rem 0.58rem;
+  border: 1px solid var(--color-border);
+  border-radius: 2rem;
+  background: var(--color-surface);
+  font-size: 0.84rem;
+}
+
+.hero-cover {
+  min-height: 5rem;
+  aspect-ratio: 3;
+  border-radius: 1rem;
+  background: var(--technical-placeholder);
+}
+
+.walkthrough {
+  display: grid;
+  gap: 1.2rem;
+  margin-block: clamp(2.2rem, 7vw, 5rem);
+}
+
+.intro {
+  max-width: 67ch;
+  margin-top: 0.55rem;
+}
+
+.workbench {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: clamp(0.85rem, 2.8vw, 1.65rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1.1rem;
+  background: #121b28;
+}
+
+.mapping {
+  display: grid;
+  align-items: start;
+  gap: clamp(0.9rem, 3vw, 2rem);
+}
+
+.inputs {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.channel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+  background: var(--color-surface);
+}
+
+.channel-r {
+  --channel: #f3a5ab;
+}
+
+.channel-g {
+  --channel: #9dddb8;
+}
+
+.channel-b {
+  --channel: #a3caff;
+}
+
+.channel h3 {
+  font-size: clamp(0.94rem, 1.8vw, 1.25rem);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.channel p {
+  margin-top: 0.2rem;
+  font-size: 0.81rem;
+}
+
+canvas {
+  display: block;
+  border-radius: 0.28rem;
+  background: #080e17;
+}
+
+.input-mask {
+  width: clamp(2.9rem, 7vw, 5.2rem);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.route {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--channel);
+  font:
+    700 0.88rem/1 ui-monospace,
+    monospace;
+}
+
+.route::before {
+  width: clamp(0.55rem, 2vw, 1.65rem);
+  height: 1px;
+  background: currentcolor;
+  content: '';
+}
+
+.packed {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.72rem;
+  background: var(--color-surface);
+}
+
+.packed-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+
+.tabs button {
+  min-width: 2.1rem;
+  min-height: 2.75rem;
+  padding-inline: 0.43rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: #e7f2ff;
+}
+
+.tabs button[aria-pressed='true'] {
+  border-color: #52779c;
+  color: #e7f2ff;
+  background: #233951;
+}
+
+.packed-view {
+  display: grid;
+  min-height: 9.25rem;
+  place-items: center;
+  padding: 0.65rem;
+  overflow: clip;
+  border-radius: 0.55rem;
+  background: #0d1724;
+}
+
+.output-mask {
+  width: min(100%, 12.75rem);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.output-caption {
+  min-height: 1.6em;
+  color: #bbd0e4;
+  font-size: 0.87rem;
+}
+
+figcaption {
+  color: var(--color-muted);
+  font-size: 0.87rem;
+}
+
+.lower {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.lower article {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.lower p {
+  margin-top: 0.45rem;
+}
+
+@media (width >= 45rem) {
+  .mapping {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  }
+
+  .lower {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 55rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .hero-cover {
+    aspect-ratio: 2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .channel {
+    transition: opacity 240ms ease;
+  }
+
+  .mapping[data-mode='r'] .channel:not(.channel-r),
+  .mapping[data-mode='g'] .channel:not(.channel-g),
+  .mapping[data-mode='b'] .channel:not(.channel-b) {
+    opacity: 0.48;
+  }
+}

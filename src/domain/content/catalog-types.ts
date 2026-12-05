@@ -18,6 +18,8 @@ export type ProjectSummary = Pick<
   | 'featuredOrder'
   | 'gridImportance'
   | 'gridOrientation'
+  | 'placeholderColor'
+  | 'detailLayout'
   | 'catalogCovers'
   | 'cover'
   | 'links'

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "native-web-unreal",
+  "title": "Native Web",
+  "summary": "An Unreal Engine plugin for player-owned HTML, CSS, and JavaScript interfaces using QuickJS and AffineUI.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": [
+    "unreal-engine-tools"
+  ],
+  "technologyIds": [
+    "unreal-engine",
+    "cpp"
+  ],
+  "gridImportance": 2.5,
+  "catalogCovers": {
+    "list": "projects/native-web-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#244e67",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/NativeWebUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "native-web-unreal/presentation",
+    "searchText": "Cookable app assets, named player-owned views, QuickJS, AffineUI, D3D11 and D3D12, GPU viewport composition and Slate."
+  }
+}

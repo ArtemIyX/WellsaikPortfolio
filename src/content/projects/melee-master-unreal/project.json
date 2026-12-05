@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "melee-master-unreal",
+  "title": "Melee Master",
+  "summary": "Author directional melee attacks for Unreal gameplay with weapon data, timing curves, and hit-path assets.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Gameplay", "Weapon data", "Animation"],
+  "gridImportance": 2.5,
+  "catalogCovers": {
+    "list": "projects/melee-master-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/MeleeMasterUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "melee-master-unreal/presentation",
+    "searchText": "Inspect a game attack’s phases Attack data defines the time before contact, the active hit phase, and the recovery. A hit-path asset supplies the trace data for the game weapon. Tune the feel of different weapons by changing their gameplay data. A designer can adjust timing and hit data for a direction without rewriting the weapon manager."
+  }
+}

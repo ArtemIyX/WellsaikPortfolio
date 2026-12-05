@@ -67,22 +67,6 @@ a.wallet-studio:focus-visible {
   font-weight: 700;
 }
 
-.wallet-gallery {
-  min-inline-size: 0;
-  inline-size: min(100%, 32rem);
-  justify-self: center;
-}
-
-@media (width >= 50rem) {
-  .wallet-hero {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  }
-
-  .wallet-gallery {
-    inline-size: 100%;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .wallet-intro {
     animation: wallet-intro-enter 680ms var(--easing-standard) both;

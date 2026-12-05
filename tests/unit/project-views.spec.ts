@@ -2,7 +2,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { packProjectTiles } from '../../src/features/projects/packProjectTiles'
+import { packProjectTiles, projectTileDimensions } from '../../src/features/projects/packProjectTiles'
 import { orderProjects } from '../../src/features/projects/projectSort'
 import ProjectsPage from '../../src/views/ProjectsPage.vue'
 
@@ -32,36 +32,40 @@ async function projectsPage(path = '/projects/') {
 }
 
 describe('Projects views', () => {
-  it('packs 36 weighted tiles without overlapping or leaving gaps', () => {
-    const weights = [4, 4, 4, 2, 2, ...Array<number>(31).fill(1)]
-    const width = 1280
-    const height = 720
-    const areaPerUnit = width * height / weights.reduce((sum, weight) => sum + weight, 0)
-    const tiles = packProjectTiles(weights, width, height)
-    expect(tiles).toHaveLength(weights.length)
-    for (const [index, tile] of tiles.entries()) {
-      expect(tile.x).toBeGreaterThanOrEqual(0)
-      expect(tile.y).toBeGreaterThanOrEqual(0)
-      expect(tile.x + tile.width).toBeLessThanOrEqual(width + 0.001)
-      expect(tile.y + tile.height).toBeLessThanOrEqual(height + 0.001)
-      expect(tile.width * tile.height).toBeCloseTo(areaPerUnit * weights[index]!, 4)
-      for (const next of tiles.slice(index + 1)) {
-        const overlapX = Math.min(tile.x + tile.width, next.x + next.width) - Math.max(tile.x, next.x)
-        const overlapY = Math.min(tile.y + tile.height, next.y + next.height) - Math.max(tile.y, next.y)
-        expect(Math.min(overlapX, overlapY)).toBeLessThanOrEqual(0.001)
+  it.each([288, 358, 518, 760, 1536])(
+    'fills the weighted Grid without holes at a width of %i',
+    (width) => {
+      const weights = [10, 10, 7, 7, 5, 2.5, 2.49, ...Array<number>(25).fill(1)]
+      const orientations = [
+        'landscape', 'landscape', 'landscape', 'landscape', 'portrait', 'landscape',
+      ] as const
+      const sizes = weights.map((weight, index) => projectTileDimensions(weight, orientations[index]))
+      const layout = packProjectTiles(sizes, width, 136)
+      expect(layout).toBeDefined()
+      const { height, rects } = layout!
+      const area = ({ width, height }: { width: number; height: number }) => width * height
+      const unit = area(rects.at(-1)!)
+
+      expect(rects).toHaveLength(weights.length)
+      expect(rects.reduce((sum, tile) => sum + area(tile), 0)).toBeCloseTo(width * height, 5)
+      for (const [index, tile] of rects.entries()) {
+        expect(tile.x).toBeGreaterThanOrEqual(0)
+        expect(tile.y).toBeGreaterThanOrEqual(0)
+        expect(tile.x + tile.width).toBeLessThanOrEqual(width + 0.001)
+        expect(tile.y + tile.height).toBeLessThanOrEqual(height + 0.001)
+        expect(area(tile) / unit).toBeCloseTo(weights[index]!, 8)
+        const orientation = orientations[index]
+        if (orientation === 'portrait') expect(tile.height).toBeGreaterThan(tile.width)
+        else if (orientation === 'landscape') expect(tile.width).toBeGreaterThan(tile.height)
+
+        for (const next of rects.slice(index + 1)) {
+          const overlapX = Math.min(tile.x + tile.width, next.x + next.width) - Math.max(tile.x, next.x)
+          const overlapY = Math.min(tile.y + tile.height, next.y + next.height) - Math.max(tile.y, next.y)
+          expect(Math.min(overlapX, overlapY)).toBeLessThanOrEqual(0.001)
+        }
       }
-    }
-  })
-  it('keeps preferred tile orientations while preserving weighted areas', () => {
-    const [largest, portrait, other, landscape] = packProjectTiles(
-      [4, 2, 2, 1], 1528, 704, [undefined, 'portrait', undefined, 'landscape'],
-    )
-    expect(portrait!.height).toBeGreaterThan(portrait!.width)
-    expect(landscape!.width).toBeGreaterThan(landscape!.height)
-    const area = ({ width, height }: { width: number; height: number }) => width * height
-    expect(area(largest!) / area(landscape!)).toBeCloseTo(4)
-    expect(area(other!) / area(portrait!)).toBeCloseTo(1)
-  })
+    },
+  )
 
   it('opens the full weighted Grid with native project and layout links', async () => {
     const { wrapper, titles } = await projectsPage()

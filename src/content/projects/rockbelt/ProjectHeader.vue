@@ -1,14 +1,8 @@
 <script setup lang="ts">
 import type { ProjectSummary } from '@/domain/content/catalog-types'
 import TextLink from '@/ui/TextLink.vue'
-import Screenshot from './Screenshot.vue'
 
 defineProps<{ project: Readonly<ProjectSummary> }>()
-
-const hero = {
-  assetId: 'projects/rockbelt/rock_3.webp',
-  alt: 'A RockBelt match with colored units on a square board and a blue sidebar.',
-}
 </script>
 
 <template>
@@ -27,7 +21,6 @@ const hero = {
           variant="primary"
         >{{ link.label }}</TextLink>
       </div>
-      <Screenshot :image="hero" label="Match" priority />
     </header>
     <dl class="results" aria-label="RockBelt project highlights">
       <div><dt>From project start to itch.io</dt><dd>1 month</dd></div>

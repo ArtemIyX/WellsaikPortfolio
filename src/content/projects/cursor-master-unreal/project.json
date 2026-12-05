@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "cursor-master-unreal",
+  "title": "Cursor Master",
+  "summary": "Author multiple PNG cursor sizes and hotspots in Unreal Editor, map them to Unreal cursor types, and apply the collection at runtime.",
+  "kind": "developer-tool",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/cursor-master-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#365080",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/CursorMasterUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "cursor-master-unreal/presentation",
+    "searchText": "Cursor Master Editor and runtime workflow. PNG cursor assets, size variants and hotspots, cursor-type collections, and the Slate hardware cursor API."
+  }
+}

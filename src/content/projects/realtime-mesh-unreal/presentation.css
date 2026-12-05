@@ -1,0 +1,131 @@
+.rpm h1 {
+  font-size: clamp(2.35rem, 6vw, 5.85rem);
+}
+
+.rpm .repository-title,
+.rpm .repository-title .repository-mark {
+  transition: none;
+}
+
+.rpm .repository-title:is(:hover, :focus-visible) .repository-mark {
+  translate: none;
+}
+
+.rpm .hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.25rem, 5vw, 4rem);
+}
+
+.rpm .lede {
+  max-width: 52ch;
+  margin-block-start: 0.72rem;
+  color: #bdc9d7;
+  font-size: clamp(1rem, 2vw, 1.24rem);
+}
+
+.rpm .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0.95rem 0 0;
+  list-style: none;
+}
+
+.rpm .facts li {
+  padding: 0.18rem 0.58rem;
+  border: 1px solid var(--color-border);
+  border-radius: 2rem;
+  background: var(--color-surface);
+  font-size: 0.84rem;
+}
+
+.rpm .hero-cover {
+  min-height: 5rem;
+  aspect-ratio: 3;
+  border-radius: 1rem;
+  background: var(--technical-placeholder);
+}
+
+.rpm .workflow {
+  display: grid;
+  gap: clamp(1.1rem, 4vw, 3rem);
+  margin-block: clamp(2.2rem, 7vw, 5rem);
+}
+
+.rpm .steps {
+  margin: 1.15rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.rpm .steps li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.55rem 0.85rem;
+  padding: clamp(0.85rem, 2.5vw, 1.35rem) 0.1rem;
+  border-top: 1px solid var(--color-border);
+  counter-increment: step;
+}
+
+.rpm .steps li:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.rpm .steps li::before {
+  content: counter(step, decimal-leading-zero);
+  color: var(--color-accent);
+  font:
+    600 0.93rem/1.7 ui-monospace,
+    monospace;
+}
+
+.rpm .steps p {
+  margin-block-start: 0.34rem;
+}
+
+.rpm .side {
+  display: grid;
+  gap: 1.15rem;
+  align-self: start;
+}
+
+.rpm .side article {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+  background: var(--color-surface);
+}
+
+.rpm .side h2 {
+  font-size: clamp(1.24rem, 2.3vw, 1.65rem);
+}
+
+.rpm .side p {
+  margin-block-start: 0.52rem;
+}
+
+.rpm .workflow header p {
+  max-width: 57ch;
+  margin-block-start: 0.5rem;
+}
+
+@media (width >= 58rem) {
+  .rpm .hero {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+
+  .rpm .hero-cover {
+    aspect-ratio: 2;
+  }
+
+  .rpm .workflow {
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  }
+
+  .rpm .side {
+    margin-block-start: 0.2rem;
+  }
+}

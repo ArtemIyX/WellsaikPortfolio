@@ -71,6 +71,16 @@ describe('content schema', () => {
   })
 
   it.each([
+    [1.5, 'portrait'],
+    [2.5, 'landscape'],
+    [0.75, undefined],
+  ] as const)('accepts Grid weight %s independently of orientation', (gridImportance, gridOrientation) => {
+    const project = projectSchema.parse({ ...minimalProject, gridImportance, gridOrientation })
+    expect(project.gridImportance).toBe(gridImportance)
+    expect(project.gridOrientation).toBe(gridOrientation)
+  })
+
+  it.each([
     { schemaVersion: 2 },
     { id: 'Upper' },
     { id: '404' },
@@ -80,6 +90,10 @@ describe('content schema', () => {
     { prototype: 'unknown key' },
     { categoryIds: [] },
     { featuredOrder: 1.5 },
+    { gridImportance: 0 },
+    { gridImportance: -1 },
+    { gridImportance: Infinity },
+    { gridImportance: '2.5' },
     { presentation: { kind: 'markdown', documents: [{ path: '../draft.md' }] } },
     { presentation: { kind: 'mixed', blocks: [{ type: 'gallery', images: [] }] } },
     { presentation: { kind: 'mixed', blocks: [{ type: 'unknown' }] } },

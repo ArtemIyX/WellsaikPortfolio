@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "texture-resizer-unreal",
+  "title": "Texture Resizer",
+  "summary": "Review a batch of Unreal textures, choose a square target, and resize the source data in place with validation and progress reporting.",
+  "kind": "developer-tool",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/texture-resizer-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304465",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/TextureResizerUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "texture-resizer-unreal/presentation",
+    "searchText": "Texture Resizer Editor workflows. Source mip resizing, square power-of-two assets, dry-run review, progress, cancellation, and result reporting."
+  }
+}

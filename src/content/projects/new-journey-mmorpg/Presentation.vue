@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, useTemplateRef } from 'vue'
 import type { CustomPresentationProps } from '@/domain/content/document-types'
-import ProjectGallery from '@/features/projects/media/ProjectGallery.vue'
 import Tag from '@/ui/Tag.vue'
 
 defineOptions({ name: 'EndlessWarPresentation' })
@@ -50,13 +49,6 @@ onUnmounted(() => observer?.disconnect())
 
 <template>
   <div ref="presentation" class="endless-war">
-    <ProjectGallery
-      v-if="project.gallery"
-      :images="project.gallery"
-      title="Inside Endless War"
-      variant="carousel"
-    />
-
     <section aria-labelledby="endless-war-performance">
       <h2 id="endless-war-performance">Multiplayer performance</h2>
       <div class="performance">

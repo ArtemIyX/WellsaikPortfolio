@@ -18,7 +18,7 @@
   ],
   "status": "released",
   "featuredOrder": 1,
-  "gridImportance": 2,
+  "gridImportance": 5,
   "gridOrientation": "portrait",
   "catalogCovers": {
     "grid": "projects/swiss-tech-capital-mobile-app/explorer-grid.webp",

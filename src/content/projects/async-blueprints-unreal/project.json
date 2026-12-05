@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "async-blueprints-unreal",
+  "title": "Async Blueprints",
+  "summary": "Give Blueprint graphs a way to run their own logic on a worker thread. Use the plugin’s async nodes to move suitable work off the game thread and return when the result is ready.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Blueprints", "Async work", "Game thread"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/async-blueprints-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/AsyncBlueprintsUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "async-blueprints-unreal/presentation",
+    "searchText": "Worker threads in Unreal Ordinary Blueprint graph execution runs on the game thread. The plugin adds an Async node so the Blueprint graph can schedule its own work on a worker thread. Use Async Task to send the next step back to the game thread. Send self-contained calculations, such as ranking scores from a copy of the input, to a worker. Apply the result to widgets or actors on the game thread. Keep worker data valid until the task finishes."
+  }
+}

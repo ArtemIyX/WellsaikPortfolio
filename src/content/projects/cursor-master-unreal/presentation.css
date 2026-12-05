@@ -1,0 +1,196 @@
+.workflow {
+  margin-block: clamp(2rem, 6vw, 4.25rem);
+}
+
+.workflow h2 {
+  margin-block-end: 1rem;
+}
+
+.stages {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.stage {
+  min-width: 0;
+  overflow: clip;
+  display: grid;
+  grid-template-rows: 9.5rem auto;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.stage[data-active] {
+  border-color: #9dc5e9a1;
+}
+
+.stage-copy {
+  padding: 0.8rem 1rem 1.08rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.stage-copy p {
+  margin-top: 0.32rem;
+  font-size: 0.95rem;
+}
+
+.scene {
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: #101927;
+}
+
+.png {
+  display: grid;
+  min-width: 4.5rem;
+  min-height: 5.3rem;
+  align-content: center;
+  justify-items: center;
+  gap: 0.3rem;
+  border: 1px solid #6f96ba92;
+  border-radius: 0.62rem;
+  background: #1b2c43;
+  color: var(--color-accent);
+  font:
+    600 0.68rem/1.5 ui-monospace,
+    monospace;
+}
+
+.pointer {
+  display: block;
+  width: var(--pointer-width, 1.8rem);
+  aspect-ratio: 0.79;
+  background: #c3e6ff;
+  clip-path: polygon(9% 0, 100% 58%, 63% 62%, 78% 91%, 60% 100%, 43% 70%, 18% 92%);
+}
+
+.variants {
+  display: flex;
+  align-items: end;
+  gap: clamp(0.55rem, 1.5vw, 1.25rem);
+}
+
+.variant {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.4rem;
+  color: var(--color-muted);
+  font:
+    0.78rem/1.15 ui-monospace,
+    monospace;
+}
+
+.variant:nth-child(1) {
+  --pointer-width: 1.04rem;
+}
+
+.variant:nth-child(2) {
+  --pointer-width: 1.65rem;
+}
+
+.variant:nth-child(3) {
+  --pointer-width: 2.45rem;
+}
+
+.demo-button {
+  border: 1px solid #80a9d084;
+  border-radius: 0.45rem;
+  padding: 0.42rem 0.72rem;
+  color: #daeaf8;
+  background: #253e59;
+  cursor:
+    url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2730%27 height=%2736%27 viewBox=%270 0 30 36%27%3E%3Cpath fill=%27%23c3e6ff%27 stroke=%27%23142841%27 stroke-width=%272%27 d=%27M3 2 28 20 18 22 22 32 17 35 12 25 6 32Z%27/%3E%3C/svg%3E')
+      3 2,
+    pointer;
+}
+
+.demo-button:hover,
+.demo-button[aria-pressed='true'],
+.stage[data-active] .demo-button {
+  background: #335b84;
+}
+
+.runtime-pointer {
+  position: absolute;
+  top: 54%;
+  left: 60%;
+
+  --pointer-width: 1.25rem;
+
+  pointer-events: none;
+}
+
+.constraints {
+  max-width: 72ch;
+  padding-block-start: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.constraints p {
+  margin-top: 0.55rem;
+}
+
+@media (width >= 44rem) {
+  .stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    transition: border-color 350ms ease;
+  }
+
+  .stage[data-active] .png {
+    animation: cursor-imported 0.65s cubic-bezier(0.22, 0.75, 0.22, 1) both;
+  }
+
+  .stage[data-active] .variant {
+    animation: cursor-arrive 0.44s ease both;
+  }
+
+  .stage[data-active] .variant:nth-child(2) {
+    animation-delay: 0.13s;
+  }
+
+  .stage[data-active] .variant:nth-child(3) {
+    animation-delay: 0.26s;
+  }
+
+  .stage[data-active] .runtime-pointer {
+    animation: cursor-apply-cursor 0.8s cubic-bezier(0.22, 0.75, 0.22, 1) both;
+  }
+
+  @keyframes cursor-imported {
+    from {
+      opacity: 0.35;
+      translate: 0 -0.75rem;
+      scale: 0.9;
+    }
+  }
+
+  @keyframes cursor-arrive {
+    from {
+      opacity: 0.1;
+      translate: -0.5rem 0;
+      scale: 0.75;
+    }
+  }
+
+  @keyframes cursor-apply-cursor {
+    from {
+      opacity: 0.35;
+      translate: 2.9rem 1.45rem;
+    }
+
+    to {
+      translate: -0.85rem -0.4rem;
+    }
+  }
+}

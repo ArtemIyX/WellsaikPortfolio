@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "data-serializer-unreal",
+  "title": "Data Serializer",
+  "summary": "Pack game data into a serialized form and read it back in Unreal, with helpers available in Blueprints and C++.",
+  "kind": "developer-tool",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Serialization", "Blueprints", "C++"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/data-serializer-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/DataSerializerUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "data-serializer-unreal/presentation",
+    "searchText": "Save an inventory count The plugin exposes serializer and deserializer objects to Blueprint and C++. Write values in a known order, then use the corresponding reads to rebuild the original data. Use it when game data has a structure you want to control. For an inventory map, you can write the entry count, then store each item ID and quantity as a pair."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "config-forge-unreal",
+  "title": "Config Forge",
+  "summary": "Define project configuration in assets and load, edit, or save the settings at runtime.",
+  "kind": "developer-tool",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Configuration", "Data assets", "INI"],
+  "gridImportance": 2.5,
+  "catalogCovers": {
+    "list": "projects/config-forge-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/ConfigForgeUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "config-forge-unreal/presentation",
+    "searchText": "One setting, from default to override Config Forge organizes settings by file, category, and property. Asset-based defaults define the values your project starts with, while saved files capture changes. Use it when game and editor features need structured configuration. Group related settings in the same category and keep the defaults together for review."
+  }
+}

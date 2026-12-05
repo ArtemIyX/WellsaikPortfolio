@@ -17,7 +17,7 @@
     "pipeline"
   ],
   "featuredOrder": 0,
-  "gridImportance": 3,
+  "gridImportance": 4,
   "cover": {
     "assetId": "projects/fixture-renderer/diagram.svg",
     "alt": "Two connected rendering passes"

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "web-user-interface-unreal",
+  "title": "Web UI",
+  "summary": "An Unreal Engine plugin that presents Chromium-rendered interfaces in Slate and separates browser input, graphics, and application messages.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": [
+    "unreal-engine-tools"
+  ],
+  "technologyIds": [
+    "unreal-engine",
+    "cpp"
+  ],
+  "gridImportance": 2.5,
+  "gridOrientation": "landscape",
+  "catalogCovers": {
+    "list": "projects/web-user-interface-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#2d4268",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/WebUserInterfaceUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "web-user-interface-unreal/presentation",
+    "searchText": "External CEF host, named browser sessions, D3D12 shared frames, Slate presentation, typed dispatch, local WebSocket and image services."
+  }
+}

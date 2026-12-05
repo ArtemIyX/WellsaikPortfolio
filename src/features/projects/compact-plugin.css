@@ -1,0 +1,675 @@
+.compact-plugin {
+  --border: var(--color-border);
+  --ink: var(--color-text);
+  --muted: var(--color-muted);
+  --accent: var(--color-accent);
+  --positive: var(--color-success);
+  --warning: var(--color-warm);
+  --mono: var(--font-mono);
+  --plugin-dark: color-mix(in srgb, var(--color-background) 85%, var(--color-button));
+  --plugin-pane: color-mix(in srgb, var(--color-elevated) 78%, var(--color-button));
+  --plugin-positive-border: color-mix(
+    in srgb,
+    var(--color-control-border) 65%,
+    var(--color-success)
+  );
+  --plugin-positive-surface: color-mix(in srgb, var(--plugin-pane) 80%, var(--color-success));
+  --plugin-warning-surface: color-mix(in srgb, var(--color-surface) 85%, var(--color-warm));
+}
+
+.compact-plugin .lede {
+  margin: 0.9rem 0 0;
+}
+
+.compact-plugin .setting label {
+  font-weight: 650;
+}
+
+.compact-plugin h1,
+.compact-plugin h2,
+.compact-plugin p,
+.compact-plugin dl,
+.compact-plugin ol,
+.compact-plugin dd {
+  margin: 0;
+}
+
+.compact-plugin h1,
+.compact-plugin h2 {
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+}
+
+.compact-plugin h1 {
+  font-size: clamp(2.7rem, 8vw, 6.35rem);
+}
+
+.compact-plugin h2 {
+  font-size: clamp(1.45rem, 3vw, 2.4rem);
+}
+
+.compact-plugin .tags {
+  color: var(--accent);
+  font: 0.8rem/1.4 var(--mono);
+  margin-top: 0.85rem;
+}
+
+.compact-plugin .example {
+  margin-top: clamp(1.9rem, 4vw, 3rem);
+  background: var(--background-project-tile);
+  border: 0.0625rem solid var(--border);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.compact-plugin .example header {
+  padding: clamp(1rem, 3vw, 1.6rem);
+}
+
+.compact-plugin .example-description {
+  margin-top: 0.55rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.8vw, 1.125rem);
+}
+
+.compact-plugin .hint,
+.compact-plugin .diagram small {
+  color: var(--accent);
+  font: 0.75rem/1.4 var(--mono);
+}
+
+.compact-plugin .hint {
+  margin-bottom: 0.55rem;
+}
+
+.compact-plugin .diagram {
+  padding: clamp(0.9rem, 3vw, 1.5rem);
+  background: var(--plugin-dark);
+  border-top: 0.0625rem solid var(--border);
+}
+
+.compact-plugin .setting,
+.compact-plugin .asset,
+.compact-plugin .logger {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.compact-plugin .setting > div,
+.compact-plugin .asset > *,
+.compact-plugin .logger > div {
+  padding: 0.9rem 1rem;
+  border: 0.0625rem solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--plugin-pane);
+  min-width: 0;
+}
+
+.compact-plugin .setting input {
+  accent-color: var(--accent);
+  width: 100%;
+  margin: 0.65rem 0 0.25rem;
+}
+
+.compact-plugin .setting output {
+  color: var(--accent);
+}
+
+.compact-plugin code {
+  font: 0.83rem/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.compact-plugin .result code {
+  display: block;
+  color: var(--positive);
+}
+
+.compact-plugin .thumb {
+  display: grid;
+  place-items: center;
+  gap: 0.4rem;
+}
+
+.compact-plugin .asset :where(dl) div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.compact-plugin .asset :where(dl) :where(div) + div {
+  margin-top: 0.35rem;
+}
+
+.compact-plugin .asset dt {
+  color: var(--muted);
+}
+
+.compact-plugin table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.compact-plugin th,
+.compact-plugin td {
+  padding: 0.55rem 0.65rem;
+  border-bottom: 0.0625rem solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.compact-plugin th {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.88rem;
+}
+
+.compact-plugin tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.compact-plugin .warn {
+  color: var(--warning);
+}
+
+.compact-plugin .ok {
+  color: var(--positive);
+}
+
+.compact-plugin .toast {
+  margin-top: 0.55rem;
+  border-left: 0.16rem solid var(--warning);
+  padding-left: 0.6rem;
+}
+
+.compact-plugin .logger p {
+  margin-top: 0.5rem;
+}
+
+.compact-plugin .explanation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.35rem, 4vw, 3rem);
+  margin-top: clamp(1.75rem, 4vw, 2.7rem);
+}
+
+.compact-plugin .explanation section {
+  padding-top: 0.85rem;
+  border-top: 0.0625rem solid var(--border);
+}
+
+.compact-plugin .explanation h2 {
+  font-size: clamp(1.25rem, 2.6vw, 1.7rem);
+  letter-spacing: -0.03em;
+}
+
+.compact-plugin .explanation p {
+  margin-top: 0.55rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  line-height: 1.6;
+}
+
+@media (width <= 40rem) {
+  .compact-plugin .explanation {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Each preview shares the title treatment and gives the example its own structure. */
+.compact-plugin .example .diagram {
+  min-width: 0;
+}
+
+.compact-plugin .codec {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 0.85rem;
+}
+
+.compact-plugin .codec > div {
+  border: 0.0625rem solid var(--border);
+  border-radius: 0.65rem;
+  padding: 1rem;
+  min-width: 0;
+}
+
+.compact-plugin .codec p {
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.6rem;
+  font-size: 0.88rem;
+}
+
+.compact-plugin .codec strong {
+  color: var(--ink);
+  font-size: 1.04rem;
+}
+
+.compact-plugin .codec-stream {
+  background: var(--color-background);
+}
+
+.compact-plugin .codec code {
+  display: block;
+  color: var(--positive);
+  margin-top: 0.65rem;
+}
+
+.compact-plugin .codec :where(code) span {
+  color: var(--muted);
+  display: block;
+  font-size: 0.73rem;
+}
+
+.compact-plugin.plugin-easy-settings .example {
+  display: grid;
+  grid-template-columns: 0.75fr 1.25fr;
+}
+
+.compact-plugin.plugin-easy-settings .diagram {
+  display: grid;
+  align-content: center;
+  border-top: 0;
+  border-left: 0.0625rem solid var(--border);
+}
+
+.compact-plugin.plugin-easy-settings .setting {
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+.compact-plugin.plugin-easy-settings .setting > div {
+  background: transparent;
+}
+
+.compact-plugin.plugin-easy-settings .setting .result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--plugin-pane);
+}
+
+.compact-plugin .replica {
+  display: grid;
+  grid-template-columns: 1fr minmax(7rem, 0.65fr) 1fr;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.compact-plugin .peer {
+  padding: 0.95rem;
+  background: var(--plugin-pane);
+  border: 0.0625rem solid var(--color-control-border);
+  border-radius: 0.75rem;
+}
+
+.compact-plugin .peer:last-child {
+  border-color: var(--plugin-positive-border);
+}
+
+.compact-plugin .peer strong {
+  display: block;
+  margin: 0.4rem 0 0.65rem;
+}
+
+.compact-plugin .peer p {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-top: 0.0625rem solid var(--border);
+  padding-top: 0.55rem;
+  color: var(--muted);
+}
+
+.compact-plugin .peer b {
+  color: var(--positive);
+}
+
+.compact-plugin .channel {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.compact-plugin .channel span {
+  display: block;
+  height: 0.0625rem;
+  background: var(--color-accent);
+  position: relative;
+  margin: 0.75rem 0.29rem;
+}
+
+.compact-plugin .channel span::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -0.24rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--color-accent);
+  border-width: 0.0625rem 0.0625rem 0 0;
+  rotate: 45deg;
+}
+
+.compact-plugin.plugin-advanced-asset .asset {
+  grid-template-columns: minmax(8rem, 0.4fr) 1fr;
+  align-items: stretch;
+}
+
+.compact-plugin.plugin-advanced-asset .thumb {
+  background: var(--background-project-tile);
+  padding: 1.5rem 0.85rem;
+}
+
+.compact-plugin.plugin-advanced-asset .asset dl {
+  display: grid;
+  align-content: center;
+  gap: 0.25rem;
+}
+
+.compact-plugin .asset :where(dl) > :where(div):last-child {
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 0.0625rem solid var(--border);
+}
+
+.compact-plugin .asset :where(dl) > :where(div):last-child dd {
+  color: var(--positive);
+}
+
+.compact-plugin.plugin-blueprint-compile .example {
+  background: var(--plugin-pane);
+}
+
+.compact-plugin.plugin-blueprint-compile .diagram {
+  padding-top: 0.45rem;
+}
+
+.compact-plugin.plugin-blueprint-compile th:first-child {
+  width: 47%;
+}
+
+.compact-plugin.plugin-blueprint-compile tbody tr:last-child {
+  background: var(--plugin-warning-surface);
+}
+
+.compact-plugin.plugin-advanced-logger .example {
+  background: var(--plugin-dark);
+}
+
+.compact-plugin.plugin-advanced-logger .diagram {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.compact-plugin.plugin-advanced-logger .logger {
+  grid-template-columns: 1fr 1.35fr;
+}
+
+.compact-plugin.plugin-advanced-logger .logger > div:first-child {
+  background: var(--background-project-tile);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 8rem;
+}
+
+.compact-plugin.plugin-advanced-logger .toast {
+  background: var(--plugin-pane);
+  border-radius: 0.25rem;
+  padding: 0.45rem 0.65rem;
+}
+
+.compact-plugin.plugin-advanced-logger .logger > div:last-child {
+  background: var(--color-background);
+}
+
+.compact-plugin.plugin-blueprint-subsystems .example {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+}
+
+.compact-plugin.plugin-blueprint-subsystems .diagram {
+  border-left: 0.0625rem solid var(--border);
+  border-top: 0;
+}
+
+.compact-plugin .registration {
+  list-style: none;
+  padding: 0 0 0 1.1rem;
+  border-left: 0.0625rem solid var(--color-control-border);
+  display: grid;
+  gap: 0.95rem;
+}
+
+.compact-plugin .registration li {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.compact-plugin .registration li::before {
+  content: '';
+  position: absolute;
+  left: -1.39rem;
+  top: 0.47rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.compact-plugin .registration li:last-child::before {
+  background: var(--positive);
+}
+
+.compact-plugin .registration span,
+.compact-plugin .registration code {
+  color: var(--muted);
+}
+
+@media (width <= 40rem) {
+  .compact-plugin .codec,
+  .compact-plugin .replica,
+  .compact-plugin.plugin-easy-settings .example,
+  .compact-plugin.plugin-blueprint-subsystems .example,
+  .compact-plugin.plugin-advanced-logger .logger {
+    grid-template-columns: 1fr;
+  }
+
+  .compact-plugin.plugin-easy-settings .diagram,
+  .compact-plugin.plugin-blueprint-subsystems .diagram {
+    border-left: 0;
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .compact-plugin .codec > div,
+  .compact-plugin .peer {
+    padding: 0.75rem;
+  }
+
+  .compact-plugin .codec p {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .compact-plugin .channel span {
+    display: none;
+  }
+
+  .compact-plugin.plugin-advanced-asset .asset {
+    grid-template-columns: 1fr;
+  }
+}
+
+.compact-plugin .thread-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+
+.compact-plugin .thread-side {
+  min-width: 0;
+  padding: 0 clamp(1rem, 3vw, 2rem);
+}
+
+.compact-plugin .thread-side:first-child {
+  padding-left: 0;
+}
+
+.compact-plugin .thread-side:last-child {
+  padding-right: 0;
+  border-left: 0.0625rem solid var(--color-control-border);
+}
+
+.compact-plugin .thread-side h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.compact-plugin .thread-side p {
+  color: var(--muted);
+  margin: 0.55rem 0 1.15rem;
+  min-height: 3.2em;
+}
+
+.compact-plugin .thread-side :where(p) strong {
+  color: var(--ink);
+}
+
+.compact-plugin .cpp-code {
+  margin: 0;
+  max-width: 100%;
+  overflow: auto;
+  color: var(--color-text);
+  font: clamp(0.72rem, 1.3vw, 0.91rem)/1.65 var(--mono);
+  tab-size: 4;
+}
+
+.compact-plugin .cpp-code code {
+  font: inherit;
+  overflow-wrap: normal;
+}
+
+.compact-plugin .code-call {
+  color: var(--accent);
+}
+
+.compact-plugin .code-key {
+  color: var(--color-accent);
+}
+
+.compact-plugin .blueprint-graph {
+  list-style: none;
+  padding: 0 0 0 0.45rem;
+  margin: 0;
+  display: grid;
+  gap: 0.66rem;
+}
+
+.compact-plugin .blueprint-graph li {
+  position: relative;
+}
+
+.compact-plugin .blueprint-graph li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0.78rem;
+  height: 0.67rem;
+  border-left: 0.0625rem solid var(--color-accent);
+}
+
+.compact-plugin .graph-node {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.2rem;
+  padding: 0.34rem 0.6rem 0.34rem 1.48rem;
+  border: 0.0625rem solid var(--color-control-border);
+  border-radius: 0.28rem;
+  background: var(--background-project-tile);
+  font-size: 0.92rem;
+}
+
+.compact-plugin .graph-node::before,
+.compact-plugin .graph-node i {
+  content: '';
+  position: absolute;
+  left: 0.55rem;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-right: 0.0625rem solid var(--color-text);
+  border-bottom: 0.0625rem solid var(--color-text);
+  rotate: 45deg;
+}
+
+.compact-plugin .graph-node::before {
+  top: -0.17rem;
+  background: var(--color-elevated);
+}
+
+.compact-plugin .graph-node i {
+  bottom: -0.18rem;
+  background: var(--color-elevated);
+  z-index: 1;
+}
+
+.compact-plugin .blueprint-graph li:first-child .graph-node::before,
+.compact-plugin .blueprint-graph li:last-child .graph-node i {
+  display: none;
+}
+
+.compact-plugin .graph-node strong {
+  line-height: 1.2;
+}
+
+.compact-plugin .graph-node span {
+  font: 0.75rem/1.2 var(--mono);
+  color: var(--color-muted);
+  text-align: right;
+}
+
+.compact-plugin .plugin-node {
+  border-color: var(--plugin-positive-border);
+  background: var(--plugin-positive-surface);
+}
+
+.compact-plugin .plugin-node span {
+  color: var(--positive);
+}
+
+@media (width <= 40rem) {
+  .compact-plugin .thread-compare {
+    grid-template-columns: 1fr;
+  }
+
+  .compact-plugin .thread-side {
+    padding: 0;
+  }
+
+  .compact-plugin .thread-side:last-child {
+    border-left: 0;
+    border-top: 0.0625rem solid var(--color-control-border);
+    padding-top: 1rem;
+    margin-top: 1rem;
+  }
+
+  .compact-plugin .thread-side p {
+    min-height: 0;
+  }
+}

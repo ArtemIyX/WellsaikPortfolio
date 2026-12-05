@@ -4,38 +4,15 @@
 }
 
 .hero {
-  position: relative;
-  isolation: isolate;
   display: grid;
-  align-items: end;
-  min-block-size: clamp(24rem, 50vw, 40rem);
   overflow: clip;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-media);
-  background: var(--color-elevated);
-}
-
-.hero::after {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(90deg, #0c1019ef, #0c101990 34%, transparent 76%),
-    linear-gradient(0deg, #0c1019e8, transparent 34%);
-  content: "";
-}
-
-.hero-art {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  object-position: 63% 50%;
+  background: var(--background-project-tile);
 }
 
 .hero-copy {
-  padding: clamp(var(--space-5), 5.2vw, calc(var(--space-16) + var(--space-2)));
+  padding: clamp(var(--space-5), 4.5vw, var(--space-12));
 }
 
 .hero-copy h1 {
@@ -95,12 +72,6 @@
 .results dt {
   color: var(--color-muted);
   font-size: clamp(0.79rem, 1.5vw, 1rem);
-}
-
-@media (width <= 36rem) {
-  .hero::after {
-    background: linear-gradient(0deg, #0c1019f7, #0c101989 43%, transparent 76%);
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

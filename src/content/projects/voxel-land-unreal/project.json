@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "voxel-land-unreal",
+  "title": "Voxel Land",
+  "summary": "Graph-driven voxel terrain for Unreal Engine 5.7, with editor previews, Surface Nets meshing, and distance-based chunk streaming.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": [
+    "unreal-engine-tools"
+  ],
+  "technologyIds": [
+    "unreal-engine",
+    "cpp"
+  ],
+  "gridImportance": 2.5,
+  "gridOrientation": "landscape",
+  "catalogCovers": {
+    "list": "projects/voxel-land-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#284769",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/VoxelLandUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "voxel-land-unreal/presentation",
+    "searchText": "Terrain Graph, World Config, height and direct density terrain, Surface Nets, finite and infinite streaming, PCG placement."
+  }
+}

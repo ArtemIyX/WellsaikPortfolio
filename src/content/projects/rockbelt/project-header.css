@@ -3,20 +3,12 @@
   gap: clamp(var(--space-6), 5vw, var(--space-16));
 }
 
-.hero {
-  display: grid;
-  align-items: center;
-  gap: clamp(var(--space-5), 5vw, var(--space-16));
-  border-radius: var(--radius-media);
-  background: radial-gradient(ellipse at 68% 12%, #26405a62, transparent 70%);
-}
-
 .hero-copy {
-  container-type: inline-size;
+  min-inline-size: 0;
 }
 
 .hero h1 {
-  font-size: min(7.7rem, 21.5cqi);
+  font-size: clamp(2.6rem, 10vw, 7.7rem);
   line-height: 1.07;
   letter-spacing: -0.06em;
   white-space: nowrap;
@@ -87,10 +79,6 @@
 @media (width > 40rem) {
   .results { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .results div + div { border-inline-start: var(--border-width) solid var(--color-border); }
-}
-
-@media (width > 56rem) {
-  .hero { grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

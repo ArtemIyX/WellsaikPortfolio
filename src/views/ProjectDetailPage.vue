@@ -86,7 +86,7 @@ function openProject(id: string) {
     <RiftbornProjectHeader v-else-if="project.id === 'riftborn'" :project="project" />
     <RockBeltProjectHeader v-else-if="project.id === 'rockbelt'" :project="project" />
     <ProjectHeader
-      v-else
+      v-else-if="project.detailLayout !== 'technical'"
       :project="project"
       :technologies="context.technologies"
       :category-labels="categoryLabels"
@@ -96,6 +96,8 @@ function openProject(id: string) {
       :return-workspace="returnLink.workspace"
       :on-return="returnLink.onClick"
     />
+
+    <h1 v-else-if="state.status !== 'ready'" tabindex="-1">{{ project.title }}</h1>
 
     <Skeleton
       v-if="state.status === 'loading'"
@@ -112,6 +114,15 @@ function openProject(id: string) {
         <ActionButton v-if="retried" variant="quiet" @click="reload">Reload page</ActionButton>
       </div>
     </ErrorState>
+    <component
+      :is="state.detail.presentation"
+      v-else-if="state.status === 'ready' && state.detail.presentation"
+      :key="state.detail.project.id"
+      :project="state.detail.project"
+      :technologies="context.technologies"
+      :resolve-asset="assetUrl"
+      :open-project="openProject"
+    />
     <ProjectDocument
       v-else-if="state.status === 'ready'"
       :key="state.detail.project.id"

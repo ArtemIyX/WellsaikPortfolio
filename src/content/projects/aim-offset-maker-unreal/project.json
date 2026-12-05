@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "aim-offset-maker-unreal",
+  "title": "Aim Offset Maker",
+  "summary": "Turn frames from one animation sequence into individual poses and an Aim Offset asset in the Unreal Editor.",
+  "kind": "developer-tool",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp"],
+  "tags": ["Animation authoring", "Pose sequences", "Editor tooling"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/aim-offset-maker-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/AimOffsetMakerUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "aim-offset-maker-unreal/presentation",
+    "searchText": "Map source frames to aim directions Open the tool from an Animation Sequence and assign a frame to each direction. It generates one-frame sequences and can apply additive settings and compression before building the Aim Offset. Use it with a source sequence that already contains the directional poses you want. The tool handles the repeated asset setup for each pose."
+  }
+}

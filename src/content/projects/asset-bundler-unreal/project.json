@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "asset-bundler-unreal",
+  "title": "Asset Bundler",
+  "summary": "Gather a skeletal mesh’s related assets in its folder from the Content Browser.",
+  "kind": "developer-tool",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp"],
+  "tags": ["Content Browser", "Skeletal meshes", "Asset organization"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/asset-bundler-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/AssetBundlerUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "asset-bundler-unreal/presentation",
+    "searchText": "Preview a character bundle Start from a skeletal mesh or physics asset. Asset Bundler finds the related skeleton, used materials, and textures. The preview shows the assets and exposes options for moving the physics asset and skeleton. Use it to tidy up an imported character whose textures and materials are scattered across folders. The move supports undo, and the mesh stays where it is."
+  }
+}

@@ -1,0 +1,453 @@
+.plugin-examples :where(ul, figure, pre) {
+  margin: 0;
+}
+
+.plugin-examples :where(button) {
+  min-height: 2.55rem;
+  padding: 0.37rem 0.65rem;
+  border: 0.0625rem solid var(--border);
+  border-radius: 0.45rem;
+  color: var(--color-text);
+  background: var(--plugin-pane);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.plugin-examples :where(button:hover:not(:disabled), button[aria-pressed='true']) {
+  background: var(--color-button);
+  border-color: var(--color-control-border);
+}
+
+.plugin-examples :where(button:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.plugin-examples :where(input[type='range']) {
+  accent-color: var(--accent);
+  width: 100%;
+}
+
+.plugin-examples :where(input[type='text']) {
+  min-width: 0;
+  width: 100%;
+  border: 0.0625rem solid var(--color-control-border);
+  border-radius: 0.42rem;
+  background: var(--plugin-pane);
+  color: var(--color-text);
+  padding: 0.5rem 0.65rem;
+  font: 1rem var(--mono);
+}
+
+.plugin-examples :where(label) {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 0.3rem;
+}
+
+.plugin-examples :where(small, figcaption) {
+  display: block;
+  color: var(--accent);
+  font: 0.77rem/1.5 var(--mono);
+}
+
+.compact-plugin.plugin-examples .feedback {
+  margin-top: 0.65rem;
+  color: var(--muted);
+}
+
+.plugin-examples .ai-root {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto 1.6rem;
+  padding: 0.65rem 1rem;
+  background: var(--plugin-pane);
+  border: 0.0625rem solid var(--color-control-border);
+  border-radius: 0.55rem;
+  text-align: center;
+  font-weight: 650;
+}
+
+.plugin-examples .ai-root::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 0.85rem;
+  border-left: 0.0625rem solid var(--color-control-border);
+}
+
+.plugin-examples .ai-branches {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.8rem;
+  list-style: none;
+  padding: 0;
+}
+
+.plugin-examples .ai-branches::before {
+  content: '';
+  position: absolute;
+  top: -0.8rem;
+  left: 16.5%;
+  right: 16.5%;
+  height: 0.8rem;
+  border: 0.0625rem solid var(--color-control-border);
+  border-bottom: 0;
+}
+
+.plugin-examples .ai-branches li {
+  background: var(--plugin-pane);
+  border-left: 0.125rem solid var(--color-accent);
+  border-radius: 0.42rem;
+  padding: 0.65rem 0.8rem;
+  min-width: 0;
+}
+
+.plugin-examples .ai-branches span,
+.plugin-examples .signal span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.plugin-examples .ai-branches code {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--positive);
+}
+
+.plugin-examples .config,
+.plugin-examples .inventory,
+.plugin-examples .bundler,
+.plugin-examples .integer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.plugin-examples.plugin-config-forge .example,
+.plugin-examples.plugin-aim-offset-maker .example {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+}
+
+.plugin-examples.plugin-config-forge .diagram,
+.plugin-examples.plugin-aim-offset-maker .diagram {
+  border-top: 0;
+  border-left: 0.0625rem solid var(--border);
+}
+
+.plugin-examples .config :where(dl) div,
+.plugin-examples .item :where(dl) div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  border-bottom: 0.0625rem solid var(--border);
+  padding: 0.26rem 0;
+}
+
+.plugin-examples dt,
+.plugin-examples .folder span {
+  color: var(--muted);
+}
+
+.plugin-examples .config pre {
+  margin-top: 0.5rem;
+  padding: 0.8rem;
+  background: var(--color-background);
+  border-radius: 0.5rem;
+  white-space: pre-wrap;
+}
+
+.plugin-examples .config :where(code) span {
+  color: var(--positive);
+}
+
+.plugin-examples .item {
+  padding: 0.9rem 1rem;
+  background: var(--plugin-pane);
+  border: 0.0625rem solid var(--border);
+  border-radius: 0.7rem;
+}
+
+.plugin-examples .item > strong {
+  display: block;
+  margin: 0.25rem 0 0.45rem;
+  font-size: 1.2rem;
+}
+
+.plugin-examples .slots ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.38rem;
+  margin: 0.5rem 0;
+  list-style: none;
+  padding: 0;
+}
+
+.plugin-examples .slots li {
+  display: grid;
+  place-items: center;
+  min-height: 4rem;
+  padding: 0.35rem;
+  color: var(--muted);
+  background: var(--plugin-pane);
+  border: 0.0625rem dashed var(--border);
+  border-radius: 0.45rem;
+  font-size: 0.83rem;
+}
+
+.plugin-examples .slots .occupied {
+  color: var(--ink);
+  background: var(--plugin-pane);
+  border: 0.0625rem solid var(--color-control-border);
+}
+
+.plugin-examples .slots p {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.plugin-examples .aim {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(5rem, 0.5fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.plugin-examples .aim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.28rem;
+}
+
+.plugin-examples .aim-cell {
+  padding: 0.25rem 0.22rem;
+  font-size: 0.8rem;
+}
+
+.plugin-examples .aim-output {
+  padding-left: 0.8rem;
+  border-left: 0.0625rem solid var(--border);
+}
+
+.plugin-examples .aim-output strong {
+  display: block;
+  color: var(--ink);
+  font-size: clamp(1.75rem, 4vw, 2.8rem);
+  line-height: 1.12;
+}
+
+.plugin-examples .aim-output p {
+  color: var(--muted);
+  margin-top: 0.3rem;
+  font-size: 0.88rem;
+}
+
+.plugin-examples .bundler > div:where(:first-child) {
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-right: 0.0625rem solid var(--border);
+}
+
+.plugin-examples .bundler ul {
+  list-style: none;
+  padding: 0.25rem 0;
+  color: var(--muted);
+}
+
+.plugin-examples .bundler li {
+  padding: 0.22rem 0;
+}
+
+.plugin-examples .folder li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.45rem;
+  border-bottom: 0.0625rem solid var(--border);
+  color: var(--ink);
+}
+
+.plugin-examples .folder span {
+  font-size: 0.81rem;
+}
+
+.plugin-examples .segments,
+.plugin-examples .timings {
+  display: grid;
+  grid-template-columns: 2fr 2fr 5fr;
+  gap: 0.35rem;
+}
+
+.plugin-examples .segments span {
+  padding: 0.45rem;
+  border-top: 0.125rem solid var(--color-control-border);
+  background: var(--plugin-pane);
+  color: var(--muted);
+  font-size: 0.89rem;
+}
+
+.plugin-examples .segments .is-current {
+  color: var(--ink);
+  background: var(--color-button);
+  border-color: var(--accent);
+}
+
+.plugin-examples .melee label {
+  margin-top: 0.65rem;
+}
+
+.plugin-examples .melee output {
+  display: block;
+  color: var(--positive);
+  font: 0.88rem var(--mono);
+}
+
+.plugin-examples .timings {
+  margin-top: 0.65rem;
+  color: var(--muted);
+  font: 0.73rem var(--mono);
+}
+
+.plugin-examples .pool {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.plugin-examples .pool > div {
+  padding: 0.85rem 1rem;
+  border: 0.0625rem dashed var(--border);
+  border-radius: 0.6rem;
+  min-width: 0;
+  min-height: 5rem;
+}
+
+.plugin-examples .pool strong,
+.plugin-examples .integer output,
+.plugin-examples .signal strong {
+  display: block;
+  margin-top: 0.3rem;
+  overflow-wrap: anywhere;
+}
+
+.plugin-examples .pool .has-actor {
+  border: 0.0625rem solid var(--plugin-positive-border);
+  background: var(--plugin-positive-surface);
+}
+
+.plugin-examples .factory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.plugin-examples .integer {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+}
+
+.plugin-examples .parse-node {
+  padding: 0.5rem 0.72rem;
+  background: var(--plugin-positive-surface);
+  border: 0.0625rem solid var(--plugin-positive-border);
+  border-radius: 0.45rem;
+}
+
+.plugin-examples .integer output {
+  padding: 0.45rem 0;
+  color: var(--positive);
+}
+
+.plugin-examples .integer output.invalid {
+  color: var(--warning);
+}
+
+.plugin-examples .signal {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 1.15fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.plugin-examples .signal > div,
+.plugin-examples .signal ul {
+  min-width: 0;
+  padding: 0.65rem 0.8rem;
+  border: 0.0625rem solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.plugin-examples .signal-channel {
+  background: var(--plugin-pane);
+  text-align: center;
+}
+
+.plugin-examples .signal ul {
+  list-style: none;
+}
+
+.plugin-examples .signal li + li {
+  border-top: 0.0625rem solid var(--border);
+  margin-top: 0.3rem;
+  padding-top: 0.25rem;
+}
+
+.plugin-examples .signal li:last-child {
+  color: var(--muted);
+}
+
+.plugin-examples .signal li:not(:last-child) span {
+  color: var(--positive);
+}
+
+@media (width <= 50rem) {
+  .plugin-examples.plugin-config-forge .example,
+  .plugin-examples.plugin-aim-offset-maker .example {
+    grid-template-columns: 1fr;
+  }
+
+  .plugin-examples.plugin-config-forge .diagram,
+  .plugin-examples.plugin-aim-offset-maker .diagram {
+    border-left: 0;
+    border-top: 0.0625rem solid var(--border);
+  }
+}
+
+@media (width <= 38rem) {
+  .plugin-examples .config,
+  .plugin-examples .inventory,
+  .plugin-examples .bundler,
+  .plugin-examples .integer,
+  .plugin-examples .signal,
+  .plugin-examples .details {
+    grid-template-columns: 1fr;
+  }
+
+  .plugin-examples .ai-root {
+    margin-bottom: 0.75rem;
+  }
+
+  .plugin-examples .ai-root::after,
+  .plugin-examples .ai-branches::before {
+    display: none;
+  }
+
+  .plugin-examples .ai-branches {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .plugin-examples .bundler > div:where(:first-child) {
+    padding-right: 0;
+    border-right: 0;
+    border-bottom: 0.0625rem solid var(--border);
+  }
+}

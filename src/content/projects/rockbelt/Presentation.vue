@@ -1,11 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { CustomPresentationProps } from '@/domain/content/document-types'
-import Screenshot from './Screenshot.vue'
-
-const props = defineProps<Pick<CustomPresentationProps, 'project'>>()
-const board = computed(() => props.project.gallery?.find(({ caption }) => caption === 'Board'))
-const turn = computed(() => props.project.gallery?.find(({ caption }) => caption === 'Turn'))
+defineOptions({ name: 'RockBeltPresentation' })
 </script>
 
 <template>
@@ -17,14 +11,12 @@ const turn = computed(() => props.project.gallery?.find(({ caption }) => caption
 
     <div class="features">
       <article class="feature">
-        <Screenshot v-if="board" :image="board" label="Board" />
         <div class="feature-copy">
           <h3>Board tactics</h3>
           <p>Move or rotate one unit per turn within a two-point budget. Repositioning can trigger a shot, so direction and timing can change the board as much as movement does.</p>
         </div>
       </article>
       <article class="feature">
-        <Screenshot v-if="turn" :image="turn" label="Turn" />
         <div class="feature-copy">
           <h3>Custom TCP multiplayer</h3>
           <p>I built custom TCP multiplayer for two to eight players so friends could host a session and take turns on the same board.</p>

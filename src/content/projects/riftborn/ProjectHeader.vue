@@ -1,27 +1,12 @@
 <script setup lang="ts">
 import type { ProjectSummary } from '@/domain/content/catalog-types'
-import { projectImage } from '@/features/projects/media/projectImage'
 
 defineProps<{ project: Readonly<ProjectSummary> }>()
-
-const hero = projectImage({
-  assetId: 'projects/riftborn/riftborn_2.webp',
-  alt: 'First-person view of a drawn bow in a misty stone keep.',
-})
 </script>
 
 <template>
   <div class="riftborn-intro">
     <header class="hero">
-      <img
-        v-if="hero"
-        class="hero-art"
-        :src="hero.src"
-        :alt="hero.alt"
-        :width="hero.width"
-        :height="hero.height"
-        fetchpriority="high"
-      />
       <div class="hero-copy">
         <h1 tabindex="-1">{{ project.title }}</h1>
         <p>A multiplayer first-person slasher set in dark-fantasy arenas, with a visual style inspired by 1990s games.</p>

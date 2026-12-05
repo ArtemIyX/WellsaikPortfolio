@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "parallel-behavior-unreal",
+  "title": "Parallel Behavior",
+  "summary": "Run independent Behavior Trees on one AI controller, each with its own Blackboard.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["AI controllers", "Behavior Trees", "Blackboards"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/parallel-behavior-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/ParallelBehaviorUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "parallel-behavior-unreal/presentation",
+    "searchText": "Layer behaviors on a single AI controller The manager component can start configured trees automatically. Named IDs let Blueprint or C++ callers add, stop, restart, or remove individual trees. Give a guard separate combat, movement, and dialogue logic. Each tree can track its own state without overwriting keys in another tree’s Blackboard."
+  }
+}

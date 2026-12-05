@@ -141,25 +141,34 @@ export function createProjectRepository(loaders: Loaders): ProjectRepository {
     })
   }
 
+  function loadPresentation(key: string) {
+    return fetchOnce(presentations, key, async () => {
+      const loader = registeredLoader(loaders.presentations, key)
+      const module = await loader()
+      if (
+        !isRecord(module) ||
+        !Object.hasOwn(module, 'default') ||
+        !isComponent(module.default)
+      ) {
+        throw new Error('Invalid custom presentation for ' + key)
+      }
+      return module.default
+    })
+  }
+
   return {
     async load(id) {
       const project = await loadProject(id)
+      if (project.detailLayout === 'technical' && project.presentation.kind === 'custom') {
+        return {
+          project,
+          documents: emptyDocuments,
+          presentation: await loadPresentation(project.presentation.key),
+        }
+      }
       return { project, documents: await loadDocuments(project) }
     },
-    loadPresentation(key) {
-      return fetchOnce(presentations, key, async () => {
-        const loader = registeredLoader(loaders.presentations, key)
-        const module = await loader()
-        if (
-          !isRecord(module) ||
-          !Object.hasOwn(module, 'default') ||
-          !isComponent(module.default)
-        ) {
-          throw new Error('Invalid custom presentation for ' + key)
-        }
-        return module.default
-      })
-    },
+    loadPresentation,
   }
 }
 

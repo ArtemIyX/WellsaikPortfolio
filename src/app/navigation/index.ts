@@ -58,7 +58,8 @@ function usesCaseStudyLayout(document: DocumentRef | null) {
       document.id === 'swiss-tech-capital-mobile-app' ||
       document.id === 'coffeee-io-multiplayer-shooter' ||
       document.id === 'riftborn' ||
-      document.id === 'rockbelt')
+      document.id === 'rockbelt' ||
+      catalog.projects.some(({ id, detailLayout }) => id === document.id && detailLayout === 'technical'))
 }
 
 function plainClick(event: MouseEvent) {

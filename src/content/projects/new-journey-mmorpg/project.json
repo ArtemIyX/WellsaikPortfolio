@@ -22,7 +22,8 @@
     "git"
   ],
   "featuredOrder": 0,
-  "gridImportance": 3,
+  "gridImportance": 10,
+  "gridOrientation": "landscape",
   "catalogCovers": {
     "grid": "projects/new-journey-mmorpg/explorer-grid.webp",
     "list": "projects/new-journey-mmorpg/explorer-list.webp"

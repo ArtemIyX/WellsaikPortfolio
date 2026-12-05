@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "advanced-logger-unreal",
+  "title": "Advanced Logger",
+  "summary": "Send class-aware messages to the screen and console, with configurable categories and C++ logging macros.",
+  "kind": "developer-tool",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Logging", "Diagnostics", "C++"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/advanced-logger-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/AdvancedLoggerUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "advanced-logger-unreal/presentation",
+    "searchText": "Trace a failed inventory lookup The logging subsystem can write messages to the game screen and console with the calling class as context. Project settings hold the categories, and C++ macros provide shortcuts for messages, warnings, and errors. Use it when debugging a gameplay event in Play in Editor. A warning on screen is visible while you reproduce the issue, and the console entry gives you context to inspect afterward."
+  }
+}

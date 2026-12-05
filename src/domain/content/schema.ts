@@ -411,8 +411,10 @@ export const projectSchema = z
     status: projectStatusSchema.optional(),
     period: periodSchema.optional(),
     featuredOrder: order.optional(),
-    gridImportance: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+    gridImportance: z.number().positive().optional(),
     gridOrientation: z.enum(['portrait', 'landscape']).optional(),
+    placeholderColor: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
+    detailLayout: z.literal('technical').optional(),
     catalogCovers: z.strictObject({
       grid: assetIdSchema.optional(),
       list: assetIdSchema.optional(),
@@ -427,7 +429,14 @@ export const projectSchema = z
     presentation: projectPresentationSchema,
     seo: optionalSeo,
   })
-  .superRefine(({ id, presentation }, ctx) => {
+  .superRefine(({ id, presentation, detailLayout }, ctx) => {
+    if (detailLayout === 'technical' && presentation.kind !== 'custom') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['detailLayout'],
+        message: 'Technical layouts require a custom presentation.',
+      })
+    }
     const prefix = id + '/'
     if (presentation.kind === 'custom' && !presentation.key.startsWith(prefix)) {
       ctx.addIssue({

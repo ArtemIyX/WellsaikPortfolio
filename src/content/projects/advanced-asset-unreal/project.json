@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "advanced-asset-unreal",
+  "title": "Advanced Asset",
+  "summary": "Give a Primary Data Asset an authored ID and a recognizable thumbnail in the Unreal Editor.",
+  "kind": "developer-tool",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Primary Data Assets", "Asset Manager", "Editor tooling"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/advanced-asset-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/AdvancedAssetUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "advanced-asset-unreal/presentation",
+    "searchText": "Identify a potion asset Choose an asset type, then set the ID in the asset editor. Together they form the Primary Asset ID that Unreal’s Asset Manager uses after you register the asset type. Tooling for items, abilities, or recipes can use IDs such as Consumable:HealthPotion. A custom icon and short name also make assets easier to spot in the Content Browser."
+  }
+}

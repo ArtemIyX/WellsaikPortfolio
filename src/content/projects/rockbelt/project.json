@@ -12,7 +12,8 @@
     "unreal-engine"
   ],
   "featuredOrder": 4,
-  "gridImportance": 1,
+  "gridImportance": 7,
+  "gridOrientation": "landscape",
   "catalogCovers": {
     "list": "projects/rockbelt/explorer-list.webp"
   },

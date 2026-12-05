@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "realtime-mesh-unreal",
+  "title": "Realtime Procedural Mesh",
+  "summary": "A source walkthrough of RealtimeMeshComponent for Unreal Engine. Follow mesh streams from section-group creation through render-proxy updates.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp"],
+  "gridImportance": 2.5,
+  "gridOrientation": "landscape",
+  "catalogCovers": {
+    "list": "projects/realtime-mesh-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#294c74",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/RealtimeMeshUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "realtime-mesh-unreal/presentation",
+    "searchText": "RealtimeMeshComponent walkthrough. C++ streams, section groups, render-proxy updates, futures, collision generation, and upstream TriAxis Games attribution."
+  }
+}

@@ -2,7 +2,7 @@
 import { computed, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { catalog } from '@/domain/content/catalog'
-import { orderProjects } from '@/features/projects/projectSort'
+import { orderProjectList, orderProjects } from '@/features/projects/projectSort'
 import { parseProjectLayout, serializeProjectLayout, type ProjectLayout } from '@/router/project-query'
 import { routeForWorkspace } from '@/router/routes'
 import EmptyState from '@/ui/EmptyState.vue'
@@ -20,6 +20,7 @@ const layouts = [
 
 const route = useRoute()
 const projects = orderProjects(catalog.projects)
+const listProjects = orderProjectList(projects)
 const layout = computed(() => parseProjectLayout(route.query))
 const page = useTemplateRef<HTMLElement>('page')
 const { revealFocusedEntry, finishReveal } = useEntryReveal(page)
@@ -66,11 +67,11 @@ function layoutLocation(nextLayout: ProjectLayout) {
     <EmptyState v-if="!projects.length" title="No projects published" data-entry-reveal />
     <div v-else class="project-view-stack">
       <Transition name="project-view" @before-leave="deactivateOutgoingView">
-        <section :key="layout" class="project-view" :aria-labelledby="'project-view-' + layout">
+        <section :key="layout" class="project-view" :class="{ 'project-view-list': layout === 'list' }" :aria-labelledby="'project-view-' + layout">
           <h2 :id="'project-view-' + layout" class="visually-hidden">All projects</h2>
           <ProjectGrid v-if="layout === 'grid'" :projects="projects" data-entry-reveal />
           <template v-else>
-            <ProjectRow v-for="project in projects" :key="project.id" :project="project" data-entry-reveal />
+            <ProjectRow v-for="project in listProjects" :key="project.id" :project="project" data-entry-reveal />
           </template>
         </section>
       </Transition>

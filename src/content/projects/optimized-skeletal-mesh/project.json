@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "optimized-skeletal-mesh",
+  "title": "Optimized Skeletal Mesh",
+  "summary": "An Unreal Engine rendering plugin that batches animated skeletal meshes and drives per-instance deformation through a custom GPU vertex factory.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": [
+    "unreal-engine-tools"
+  ],
+  "technologyIds": [
+    "unreal-engine",
+    "cpp"
+  ],
+  "gridImportance": 2.5,
+  "catalogCovers": {
+    "list": "projects/optimized-skeletal-mesh/explorer-list.webp"
+  },
+  "placeholderColor": "#30425e",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/OptimizedSkeletalMesh"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "optimized-skeletal-mesh/presentation",
+    "searchText": "Handle-based instances, animation and attachment updates, mesh and LOD batches, Render Dependency Graph bone palette uploads, vertex factory and GPU skinning."
+  }
+}

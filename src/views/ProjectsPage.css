@@ -36,6 +36,11 @@
   min-inline-size: 0;
 }
 
+.project-view-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
 .project-view-leave-active {
   position: absolute;
   z-index: 1;

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "skelot",
+  "title": "SKELOT",
+  "summary": "A technical walkthrough of UPO33’s archived Unreal Engine skeletal mesh instancing plugin.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": [
+    "unreal-engine-tools"
+  ],
+  "technologyIds": [
+    "unreal-engine",
+    "cpp"
+  ],
+  "gridImportance": 2.5,
+  "gridOrientation": "landscape",
+  "catalogCovers": {
+    "list": "projects/skelot/explorer-list.webp"
+  },
+  "placeholderColor": "#263c63",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/SKELOT"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "skelot/presentation",
+    "searchText": "SkelotAnimCollection, SkelotRenderParams, instance storage, spatial clustering, legacy mesh and LOD batches, GPU Scene and skinning."
+  }
+}

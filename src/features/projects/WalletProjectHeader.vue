@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import type { ProjectSummary } from '@/domain/content/catalog-types'
 import type { EmploymentRole, Studio } from '@/domain/content/schema'
 import TextLink from '@/ui/TextLink.vue'
-import ProjectGallery from './media/ProjectGallery.vue'
 import { formatProjectPeriod } from './project-facts'
 
 const props = defineProps<{
@@ -13,13 +12,6 @@ const props = defineProps<{
 }>()
 
 const period = computed(() => formatProjectPeriod(props.project.period ?? props.role?.period))
-const images = computed(() => {
-  const { cover, featuredCompanion } = props.project
-  return [
-    ...(cover ? [{ ...cover, caption: 'Global Force artwork' }] : []),
-    ...(featuredCompanion ? [{ ...featuredCompanion, caption: 'Wallet interface preview' }] : []),
-  ]
-})
 </script>
 
 <template>
@@ -54,13 +46,6 @@ const images = computed(() => {
         </div>
       </dl>
     </div>
-    <ProjectGallery
-      v-if="images.length"
-      class="wallet-gallery"
-      :images="images"
-      title="Crypto Wallet images"
-      variant="portrait"
-    />
   </header>
 </template>
 

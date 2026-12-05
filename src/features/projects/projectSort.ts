@@ -26,3 +26,18 @@ export function orderProjects(projects: readonly ProjectSummary[]) {
       compareProjectTitles(first, second),
   )
 }
+
+const listTieBreakers = ['voxel-land-unreal', 'native-web-unreal', 'skelot', 'web-user-interface-unreal']
+
+function listPriority(id: string) {
+  const position = listTieBreakers.indexOf(id)
+  return position === -1 ? listTieBreakers.length : position
+}
+
+export function orderProjectList(projects: readonly ProjectSummary[]) {
+  return [...projects].sort(
+    (first, second) =>
+      (second.gridImportance ?? 1) - (first.gridImportance ?? 1) ||
+      listPriority(first.id) - listPriority(second.id),
+  )
+}

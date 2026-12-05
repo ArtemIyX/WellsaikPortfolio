@@ -1,44 +1,74 @@
 .row {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3) clamp(var(--space-3), 3vw, var(--space-8));
+  --row-motion-easing: cubic-bezier(0.22, 0.74, 0.24, 1);
+
   min-inline-size: 0;
-  padding: clamp(var(--space-4), 2vw, var(--space-6)) var(--space-2);
-  border-block-end: var(--border-width) solid var(--divider-subtle);
-  transition: background var(--duration-normal) var(--easing-standard);
+  border-radius: 0.95rem;
 }
 
-.row:first-child {
-  border-block-start: var(--border-width) solid var(--divider-subtle);
+.row-face {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.4rem);
+  padding: clamp(0.65rem, 2.2vw, 1.12rem);
+  border-radius: inherit;
+  background: var(--background-project-row);
+}
+
+.row-face.has-cover {
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 31%);
 }
 
 .details {
-  display: grid;
-  gap: var(--space-2);
   min-inline-size: 0;
-  grid-area: 1 / 1;
+  padding: clamp(0.18rem, 1.1vw, 0.65rem) clamp(0.2rem, 1.7vw, 1.15rem);
 }
 
 .details h3 {
-  font-size: clamp(1.125rem, 0.96rem + 0.68vw, 1.5rem);
+  font-size: clamp(1.35rem, 2.3vw, 2rem);
+  font-weight: 690;
+  line-height: 1.12;
+  letter-spacing: -0.054em;
 }
 
-.details h3 a {
-  color: var(--color-accent);
+.row-link {
+  color: var(--color-text);
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.details h3 a::after {
+.row-link::after {
   position: absolute;
+  z-index: 1;
   inset: 0;
+  border-radius: 0.95rem;
   content: '';
 }
 
+.row-link:focus-visible {
+  outline: none;
+}
+
+.row-link:focus-visible::after {
+  outline: var(--focus-width) solid var(--color-text);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.title-motion,
+.title-idle {
+  display: block;
+}
+
+.title-motion {
+  transform-origin: left center;
+}
+
 .details p {
-  max-inline-size: 74ch;
+  max-inline-size: 60ch;
+  margin-block-start: 0.54rem;
   color: var(--color-muted);
+  font-size: clamp(0.98rem, 1.4vw, 1.04rem);
 }
 
 .row-meta,
@@ -46,24 +76,27 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
+  gap: 0.24rem 0.65rem;
 }
 
 .row-meta {
+  margin-block-start: 0.7rem;
   color: var(--color-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
 .project-kind {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 0.55rem;
+  color: var(--color-text);
+  font-weight: 650;
 }
 
-.project-kind::before {
+.project-kind::after {
   flex: none;
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
+  inline-size: 0.27rem;
+  block-size: 0.27rem;
   border-radius: 50%;
   background: var(--project-kind-color);
   content: '';
@@ -75,23 +108,77 @@
   list-style: none;
 }
 
-.row-cover {
-  grid-area: 1 / 2;
-  inline-size: clamp(4.5rem, 14vw, 9.5rem);
-  block-size: auto;
+.row-preview {
+  min-inline-size: 0;
+  overflow: clip;
   aspect-ratio: 2 / 1;
-  object-fit: cover;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  border-radius: 0.68rem;
+  background: var(--color-background);
 }
 
-@media (hover: hover) {
-  .row:hover {
-    background: var(--surface-feature);
+.art-motion,
+.art-idle,
+.row-cover {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.row-cover {
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row-face {
+    transition: scale 105ms var(--row-motion-easing);
   }
 
-  .row:hover h3 a {
-    color: var(--color-text);
+  .row:has(.row-link:active) .row-face {
+    scale: 0.976;
+  }
+
+  .art-motion {
+    transition: transform 470ms var(--row-motion-easing);
+  }
+
+  .copy-motion,
+  .title-motion {
+    transition: transform 390ms var(--row-motion-easing);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .row:is(:hover, :focus-within) .art-motion {
+    transform: scale(1.054);
+  }
+
+  .row:is(:hover, :focus-within) .copy-motion {
+    transform: translateX(0.24rem);
+  }
+
+  .row:is(:hover, :focus-within) .title-motion {
+    transform: translate(0.24rem, -0.12rem) scale(1.017);
+  }
+}
+
+@media (width <= 40rem) {
+  .row-face.has-cover {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+
+  .row-preview {
+    grid-row: 1;
+  }
+
+  .details {
+    padding: 0.35rem 0.33rem 0.45rem;
+  }
+
+  .details p {
+    margin-block-start: 0.42rem;
+  }
+
+  .row-meta {
+    margin-block-start: 0.52rem;
   }
 }

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "fragmented-inventory-unreal",
+  "title": "Fragmented Inventory",
+  "summary": "Build a replicated inventory from reusable item fragments, configurable slots, and per-item runtime state.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Inventory", "Fast Array replication", "Blueprints"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/fragmented-inventory-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/FragmentedInventoryUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "fragmented-inventory-unreal/presentation",
+    "searchText": "Compose an inventory item Item definition assets describe what an item can do. Fragments add capabilities, while slot rules determine where an item can go. The inventory replicates through Fast Array Serialization. Reuse a fragment across several items and give each definition its own settings. UI code can listen to Blueprint delegates and update the affected slot."
+  }
+}

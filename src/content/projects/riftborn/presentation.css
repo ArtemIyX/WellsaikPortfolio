@@ -31,26 +31,6 @@
   background: var(--background-project-tile);
 }
 
-.shot {
-  display: block;
-  inline-size: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: clip;
-  padding: 0;
-  border: 0;
-  background: var(--color-elevated);
-  cursor: zoom-in;
-}
-
-.shot:focus-visible { outline-offset: -4px; }
-
-.shot img {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-}
-
 .feature-copy {
   display: grid;
   gap: var(--space-2);
@@ -62,25 +42,6 @@
   border-block-start: var(--border-width) solid var(--color-border);
 }
 
-.screenshot-dialog {
-  inline-size: fit-content;
-  max-inline-size: min(86rem, 100% - var(--space-6));
-}
-
-.screenshot-dialog img {
-  display: block;
-  inline-size: auto;
-  block-size: auto;
-  max-inline-size: 100%;
-  max-block-size: 76dvh;
-  margin-inline: auto;
-}
-
 @media (width > 36rem) {
   .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .shot img { transition: scale 420ms var(--easing-standard); }
-  .shot:is(:hover, :focus-visible) img { scale: 1.04; }
 }

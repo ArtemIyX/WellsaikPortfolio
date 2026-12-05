@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "blueprint-subsystems-unreal",
+  "title": "Blueprint Subsystems",
+  "summary": "Create a subsystem in Blueprint and make it available through Get Subsystem.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Blueprints", "Subsystems", "UObject"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/blueprint-subsystems-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/BlueprintSubsystemsUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "blueprint-subsystems-unreal/presentation",
+    "searchText": "Register a quest journal Create a Blueprint based on the plugin’s subsystem base class and add it to the active list in project settings. The registered class can then be retrieved with Get Subsystem. Use it for shared Blueprint services such as a quest journal. Actors and widgets can retrieve the same service when they need it instead of each owning a separate copy."
+  }
+}

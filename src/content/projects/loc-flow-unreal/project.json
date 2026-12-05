@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "loc-flow-unreal",
+  "title": "Localization Flow",
+  "summary": "Move String Table translations between Unreal and a spreadsheet. Validate the returned CSV and apply approved changes to the culture archive.",
+  "kind": "developer-tool",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/loc-flow-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#2c536f",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/LocFlowUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "loc-flow-unreal/presentation",
+    "searchText": "LocFlow Editor workflow. UTF-8 CSV export, String Tables, source fingerprints, row validation, format arguments, archive backup and replacement."
+  }
+}

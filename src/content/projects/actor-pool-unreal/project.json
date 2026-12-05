@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "actor-pool-unreal",
+  "title": "Actor Pool",
+  "summary": "Keep reusable actors in a pool and activate them when needed, with Blueprint and C++ hooks.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Object pooling", "Lifecycle", "Blueprints"],
+  "gridImportance": 2.5,
+  "catalogCovers": {
+    "list": "projects/actor-pool-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/ActorPoolUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "actor-pool-unreal/presentation",
+    "searchText": "Reuse the same actor instance Initialize a pool for actors that implement the poolable interface. Activation and deactivation hooks let each actor reset its state before reuse. Use it for short-lived actors that are created frequently during gameplay. Reusing an instance cuts repeated instantiation work, with sizing and behavior configured for your game."
+  }
+}

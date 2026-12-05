@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "texture-packer-unreal",
+  "title": "Texture Packer",
+  "summary": "Pack grayscale inputs into RGB masks, or extract individual channels into separate textures, directly from Unreal Editor source data.",
+  "kind": "developer-tool",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/texture-packer-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#24486a",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/TexturePackerUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "texture-packer-unreal/presentation",
+    "searchText": "Texture Packer Editor workflows. ORM, RGB channel masks, source data, batch groups, unpacking, validation, and undo."
+  }
+}

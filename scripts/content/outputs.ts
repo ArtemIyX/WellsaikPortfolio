@@ -97,12 +97,12 @@ function projectSummary(
 ): ProjectSummary {
   const {
     id, title, summary, kind, disclosure, categoryIds, technologyIds, tags = [], status, period,
-    featuredOrder, gridImportance, gridOrientation, catalogCovers, cover, links, related = [],
+    featuredOrder, gridImportance, gridOrientation, placeholderColor, detailLayout, catalogCovers, cover, links, related = [],
   } = project
   const roleIds = projectRoleIds(project, registry.roles)
   return {
     id, title, summary, kind, disclosure, categoryIds, technologyIds, tags, status, period,
-    featuredOrder, gridImportance, gridOrientation, catalogCovers, cover, links, roleIds, related, preview: projectPreview(project),
+    featuredOrder, gridImportance, gridOrientation, placeholderColor, detailLayout, catalogCovers, cover, links, roleIds, related, preview: projectPreview(project),
     featuredCompanion: featuredCompanion(project, assets),
   }
 }

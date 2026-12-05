@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "blueprint-compile-unreal",
+  "title": "Blueprint Compile",
+  "summary": "Compile every Blueprint in the project in one pass and surface logs and errors after C++ changes.",
+  "kind": "developer-tool",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Editor tooling", "Batch compilation", "Blueprints"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/blueprint-compile-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/BlueprintCompileUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "blueprint-compile-unreal/presentation",
+    "searchText": "Catch a broken Blueprint reference Run one editor action to compile all Blueprints in the project. The compiler output brings individual errors and messages into a single pass so you can see which assets need attention. Use it after renaming a C++ function or changing its parameters. A Blueprint that still calls the old signature can surface in the batch even if you have not opened that asset recently."
+  }
+}

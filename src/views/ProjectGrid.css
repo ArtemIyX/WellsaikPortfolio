@@ -1,3 +1,7 @@
+.grid-view {
+  container-type: inline-size;
+}
+
 .project-legend {
   display: flex;
   flex-wrap: wrap;
@@ -24,9 +28,12 @@
 }
 
 .project-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
+  --tile-unit: min(8.5rem, calc(100cqi / var(--max-tile-width-factor, 1)));
+  --packed-tile-min-height: 0;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -34,36 +41,26 @@
 
 .tile-cell {
   min-inline-size: 0;
-  container-type: inline-size;
+  container-type: size;
+  display: grid;
+  place-items: center;
 }
 
-.tile-cell[data-importance="3"] {
-  grid-column: span 2;
-}
-
-.project-grid:not([data-packed]) .tile-cell[data-orientation="portrait"] {
-  grid-row: span 2;
-}
-
-.project-grid:not([data-packed]) :deep([data-orientation="portrait"] .project-tile) {
-  min-block-size: auto;
-  aspect-ratio: 3 / 4;
-}
-
-.project-grid:not([data-packed]) :deep([data-orientation="landscape"] .project-tile) {
-  block-size: auto;
-  min-block-size: 0;
-  aspect-ratio: 3 / 2;
-}
-
-.project-grid[data-packed] {
-  --packed-tile-min-height: 0;
-
-  position: relative;
-  display: block;
+.tile-cell > .project-tile {
+  inline-size: 97.5%;
+  block-size: 97.5%;
 }
 
 [data-packed] .tile-cell {
   position: absolute;
-  padding: 0.2rem;
+}
+
+.project-grid:not([data-packed]) .tile-cell {
+  inline-size: calc(var(--tile-unit) * var(--tile-width-factor, 1));
+  block-size: calc(var(--tile-unit) * var(--tile-height-factor, 1));
+}
+
+.project-grid[data-packed] {
+  position: relative;
+  display: block;
 }

@@ -1,3 +1,4 @@
+import type { Component } from 'vue'
 import type { Project, Technology } from './schema'
 
 export interface MarkdownDocument {
@@ -13,6 +14,7 @@ export interface ProjectDocuments {
 export interface LoadedProject {
   project: Readonly<Project>
   documents: ProjectDocuments
+  presentation?: Component
 }
 
 export interface CustomPresentationProps {

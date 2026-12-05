@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "easy-settings-unreal",
+  "title": "Easy Settings",
+  "summary": "Save custom game settings and apply changes through an Unreal subsystem.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Game settings", "Persistence", "Subsystems"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/easy-settings-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/EasySettingsUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "easy-settings-unreal/presentation",
+    "searchText": "Persist a field-of-view setting Easy Settings extends Unreal’s game settings with a subsystem for game-specific values. The settings container saves float values by category and can notify your game when a value changes. Use it for field of view, mouse sensitivity, brightness, or volume. The subsystem handles persistence while your game decides how to apply the new value."
+  }
+}

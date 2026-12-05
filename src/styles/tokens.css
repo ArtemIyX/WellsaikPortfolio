@@ -22,6 +22,11 @@
   --background-project-tile:
     radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 80%),
     linear-gradient(150deg, var(--color-elevated), var(--color-surface));
+  --background-project-row: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--color-button) 24%, var(--color-surface)),
+    color-mix(in srgb, var(--color-button) 17%, var(--color-background)) 70%
+  );
   --background-project-tile-caption: linear-gradient(transparent, var(--color-background) 35%);
   --background-wallet-hero: radial-gradient(
     ellipse 48% 49% at 56% 50%,

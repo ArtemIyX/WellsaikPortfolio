@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "blueprint-extended-types-unreal",
+  "title": "Blueprint Extended Types",
+  "summary": "Use Blueprint-friendly wrappers for native integers including Int8, Int16, UInt16, UInt32, and UInt64.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Numeric types", "Blueprint nodes", "C++ interop"],
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/blueprint-extended-types-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/BlueprintExtendedTypesUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "blueprint-extended-types-unreal/presentation",
+    "searchText": "Try parsing a UInt16 The wrapper nodes validate parsing and narrowing conversions. They also expose comparisons and range operations. UInt64 uses decimal strings in Blueprint where necessary to preserve its full range. Use a wrapper when a field needs the same limits as its native counterpart. For example, a UInt16 field can reject a quantity outside its supported range before passing it on."
+  }
+}

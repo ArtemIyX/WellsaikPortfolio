@@ -33,6 +33,10 @@
   text-underline-offset: 0.2em;
 }
 
+.feature-copy h3 a:is(:hover, :focus-visible) {
+  color: var(--color-accent);
+}
+
 .feature-summary {
   max-inline-size: 60ch;
   color: var(--color-text);

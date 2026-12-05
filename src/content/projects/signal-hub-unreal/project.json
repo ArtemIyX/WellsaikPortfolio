@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "signal-hub-unreal",
+  "title": "Signal Hub",
+  "summary": "Route typed signals between systems within a single Unreal game instance.",
+  "kind": "engine-technology",
+  "disclosure": "public",
+  "categoryIds": ["unreal-engine-tools"],
+  "technologyIds": ["unreal-engine", "cpp", "blueprints"],
+  "tags": ["Typed routing", "Game instance", "Blueprint and C++"],
+  "gridImportance": 2.5,
+  "gridOrientation": "landscape",
+  "catalogCovers": {
+    "list": "projects/signal-hub-unreal/explorer-list.webp"
+  },
+  "placeholderColor": "#304765",
+  "detailLayout": "technical",
+  "links": [
+    {
+      "label": "GitHub repository",
+      "url": "https://github.com/ArtemIyX/SignalHubUnreal"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "signal-hub-unreal/presentation",
+    "searchText": "Publish to one exact channel A channel pairs an exact key with one payload type. The hub manages subscription lifetimes and can queue work from worker threads for ordered delivery. Publish a local inventory change to interested UI and gameplay systems. Each game instance has its own subscriptions, so network replication is handled separately."
+  }
+}
