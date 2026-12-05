@@ -6,7 +6,10 @@ import ActionButton from '@/ui/ActionButton.vue'
 import CatalogImage from './CatalogImage.vue'
 import type { resolveProjectPreview } from './project-preview'
 
-const props = defineProps<{ preview: NonNullable<ReturnType<typeof resolveProjectPreview>> }>()
+const props = defineProps<{
+  preview: NonNullable<ReturnType<typeof resolveProjectPreview>>
+  imageLoading?: 'lazy' | 'eager'
+}>()
 const poster = computed(() => {
   if (props.preview.kind !== 'video') return undefined
   const assetId = props.preview.video.poster
@@ -26,10 +29,15 @@ async function openVideo() {
 
 <template>
   <div ref="media" class="project-preview">
-    <CatalogImage v-if="preview.kind === 'image'" :image="preview.image" :source="preview.source" />
+    <CatalogImage
+      v-if="preview.kind === 'image'"
+      :image="preview.image"
+      :source="preview.source"
+      :loading="imageLoading"
+    />
     <ProjectVideo v-else-if="videoOpen" :video="preview.video" preview />
     <template v-else>
-      <CatalogImage v-if="poster" :image="poster.image" :source="poster.source" />
+      <CatalogImage v-if="poster" :image="poster.image" :source="poster.source" :loading="imageLoading" />
       <ActionButton variant="secondary" @click="openVideo">Load {{ preview.video.title }}</ActionButton>
     </template>
   </div>

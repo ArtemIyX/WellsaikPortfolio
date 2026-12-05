@@ -4,6 +4,7 @@ import type { ProjectDocuments } from '@/domain/content/document-types'
 import type { AssetRecord, EmploymentRole, Project, Technology } from '@/domain/content/schema'
 import ErrorState from '@/ui/ErrorState.vue'
 import MediaFigure from '@/ui/MediaFigure.vue'
+import TextLink from '@/ui/TextLink.vue'
 import ProjectCode from '../media/ProjectCode.vue'
 import ProjectDiagram from '../media/ProjectDiagram.vue'
 import ProjectGallery from '../media/ProjectGallery.vue'
@@ -44,6 +45,11 @@ const code = computed(() =>
 const transcript = computed(() => {
   if (props.section.type !== 'video' || !props.section.video.transcript) return undefined
   return props.documents.markdown[props.section.video.transcript]
+})
+const pdfSource = computed(() => {
+  if (props.section.type !== 'pdf') return undefined
+  const { assetId } = props.section
+  return props.getAsset(assetId)?.kind === 'pdf' ? props.resolveAsset(assetId) : undefined
 })
 </script>
 
@@ -94,6 +100,10 @@ const transcript = computed(() => {
     :links="section.links"
     :title="section.title"
   />
+  <section v-else-if="section.type === 'pdf' && pdfSource" class="project-pdf">
+    <h2 v-if="section.title">{{ section.title }}</h2>
+    <TextLink :href="pdfSource" target="_blank" variant="secondary">{{ section.label }}</TextLink>
+  </section>
   <CustomPresentation
     v-else-if="section.type === 'custom'"
     :presentation-key="section.key"

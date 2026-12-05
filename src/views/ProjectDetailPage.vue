@@ -4,9 +4,13 @@ import { useRoute } from 'vue-router'
 import { useNavigation } from '@/app/navigation'
 import { assetRecord, assetUrl } from '@/domain/content/catalog'
 import { projectRepository } from '@/domain/content/project-repository'
-import { getProjectContext, getProjectSummary } from '@/domain/content/selectors'
+import { getProjectContext, getProjectSummary, getStudioForRole } from '@/domain/content/selectors'
 import ProjectDocument from '@/features/projects/ProjectDocument.vue'
 import ProjectHeader from '@/features/projects/ProjectHeader.vue'
+import WalletProjectHeader from '@/features/projects/WalletProjectHeader.vue'
+import WarDefiProjectHeader from '@/content/projects/coffeee-io-multiplayer-shooter/ProjectHeader.vue'
+import RiftbornProjectHeader from '@/content/projects/riftborn/ProjectHeader.vue'
+import RockBeltProjectHeader from '@/content/projects/rockbelt/ProjectHeader.vue'
 import ActionButton from '@/ui/ActionButton.vue'
 import ErrorState from '@/ui/ErrorState.vue'
 import Skeleton from '@/ui/Skeleton.vue'
@@ -23,6 +27,10 @@ const project = computed(() =>
 const projectId = computed(() => project.value?.id)
 const context = computed(() => (project.value ? getProjectContext(project.value) : undefined))
 const categoryLabels = computed(() => context.value?.categories.map(({ label }) => label) ?? [])
+const studio = computed(() => {
+  const role = context.value?.roles[0]
+  return role && navigation.caseStudyLayout ? getStudioForRole(role.id) : undefined
+})
 const returnLink = computed(() =>
   navigation.returnLink({ kind: 'project', id: projectId.value ?? '' }),
 )
@@ -57,11 +65,33 @@ function openProject(id: string) {
 </script>
 
 <template>
-  <article v-if="project && context" ref="detail" class="project-detail">
+  <article
+    v-if="project && context"
+    ref="detail"
+    class="project-detail"
+    :class="{ 'project-case-study': navigation.caseStudyLayout }"
+  >
+    <WalletProjectHeader
+      v-if="project.id === 'swiss-tech-capital-mobile-app'"
+      :project="project"
+      :role="context.roles[0]"
+      :studio="studio"
+    />
+    <WarDefiProjectHeader
+      v-else-if="project.id === 'coffeee-io-multiplayer-shooter'"
+      :project="project"
+      :role="context.roles[0]"
+      :studio="studio"
+    />
+    <RiftbornProjectHeader v-else-if="project.id === 'riftborn'" :project="project" />
+    <RockBeltProjectHeader v-else-if="project.id === 'rockbelt'" :project="project" />
     <ProjectHeader
+      v-else
       :project="project"
       :technologies="context.technologies"
       :category-labels="categoryLabels"
+      :case-study="navigation.caseStudyLayout"
+      :studio="studio"
       :return-to="returnLink.to"
       :return-workspace="returnLink.workspace"
       :on-return="returnLink.onClick"

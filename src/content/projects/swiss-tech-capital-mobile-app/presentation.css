@@ -1,0 +1,49 @@
+.wallet-work {
+  padding-block: clamp(var(--space-4), 4vw, var(--space-12));
+}
+
+.wallet-work h2 {
+  font-size: clamp(2rem, 4.4vw, 3.55rem);
+  letter-spacing: -0.055em;
+}
+
+.work-summary {
+  max-inline-size: 62ch;
+  margin-block-start: var(--space-3);
+  color: var(--color-muted);
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-6) clamp(var(--space-5), 4vw, var(--space-12));
+  margin-block-start: var(--space-8);
+}
+
+.work-grid article {
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.work-grid h3 {
+  color: var(--color-accent);
+  font-size: clamp(1.13rem, 2.15vw, 1.38rem);
+}
+
+.work-grid p {
+  margin-block-start: var(--space-2);
+  color: var(--color-muted);
+}
+
+.wallet-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-block-start: var(--space-8);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.wallet-stack strong {
+  color: var(--color-text);
+}

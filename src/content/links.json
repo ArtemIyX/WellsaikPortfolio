@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "groups": [
+    {
+      "id": "online-profiles",
+      "title": "Online profiles",
+      "order": 0,
+      "links": [
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/artem-podorozhko/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/ArtemIyX"
+        },
+        {
+          "label": "Discord",
+          "url": "https://discord.gg/kjNmkps4gD"
+        },
+        {
+          "label": "Steam",
+          "url": "https://store.steampowered.com/app/3421920/Riftborn/"
+        },
+        {
+          "label": "Telegram",
+          "url": "https://t.me/Wellsaik"
+        }
+      ]
+    }
+  ]
+}

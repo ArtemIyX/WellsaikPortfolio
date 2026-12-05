@@ -1,0 +1,134 @@
+.wardefi-hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(var(--space-6), 4vw, var(--space-16));
+  border-radius: var(--radius-media);
+  background: radial-gradient(ellipse at 86% 28%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 66%);
+}
+
+.hero-copy {
+  container-type: inline-size;
+}
+
+.hero-copy h1 {
+  font-size: min(9.2rem, 24.5cqi);
+  line-height: 1.04;
+  letter-spacing: -0.085em;
+  white-space: nowrap;
+}
+
+.byline {
+  margin-block: var(--space-3) var(--space-2);
+  color: var(--color-accent);
+}
+
+.lead {
+  max-inline-size: 39ch;
+  color: var(--color-muted);
+  font-size: clamp(1rem, 1.8vw, 1.24rem);
+}
+
+.whitepaper {
+  margin-block-start: var(--space-5);
+}
+
+.visual {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding-block-end: clamp(2.4rem, 6vw, 4.65rem);
+}
+
+.screenshot {
+  position: relative;
+  display: block;
+  inline-size: 91%;
+  aspect-ratio: 1.5;
+  overflow: clip;
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-media);
+  background: var(--color-elevated);
+  color: var(--color-text);
+  cursor: zoom-in;
+}
+
+.screenshot:nth-child(2) {
+  position: absolute;
+  inset: auto 0 0 auto;
+  inline-size: 52%;
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(0.65rem, 1.6vw, 1.05rem);
+  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+  box-shadow: 0 0.75rem 2rem #070a11b8, 0 0 0 0.28rem #0c0e12ab;
+}
+
+.screenshot:is(:hover, :focus-visible) {
+  border-color: var(--color-accent);
+}
+
+.screenshot img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.screenshot span {
+  position: absolute;
+  inset: auto auto var(--space-2) var(--space-2);
+  padding: 0.18rem 0.55rem;
+  border-radius: 2rem;
+  background: color-mix(in srgb, var(--color-background) 86%, transparent);
+  font-size: var(--text-sm);
+}
+
+.screenshot-dialog {
+  inline-size: fit-content;
+  max-inline-size: min(86rem, 100% - var(--space-6));
+}
+
+.screenshot-dialog img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 76dvh;
+  margin-inline: auto;
+}
+
+@media (width >= 53rem) {
+  .wardefi-hero {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy {
+    animation: wardefi-enter 620ms var(--easing-standard) both;
+  }
+
+  .visual {
+    animation: wardefi-enter 720ms 110ms var(--easing-standard) both;
+  }
+
+  .screenshot {
+    transition: translate 420ms var(--easing-standard), border-color var(--duration-slow);
+  }
+
+  .screenshot img {
+    transition: scale 400ms var(--easing-standard);
+  }
+
+  .screenshot:is(:hover, :focus-visible) img {
+    scale: 1.035;
+  }
+
+  .screenshot:nth-child(2):is(:hover, :focus-visible) {
+    translate: 0 -0.28rem;
+  }
+}
+
+@keyframes wardefi-enter {
+  from { opacity: 0; translate: 0 0.85rem; }
+}

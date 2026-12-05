@@ -301,6 +301,7 @@ describe('content relationships', () => {
                 type: 'video',
                 video: { assetId: 'fixture.mp4', title: 'Fixture video', audio: 'ambient' },
               },
+              { type: 'pdf', assetId: 'preview.webp', label: 'Open whitepaper' },
             ],
           },
         },
@@ -317,7 +318,7 @@ describe('content relationships', () => {
         },
       ],
     })
-    expect(collectAssetReferences(input)).toHaveLength(3)
+    expect(collectAssetReferences(input)).toHaveLength(4)
     expect(validateRelationships(input)).toEqual([
       {
         path: ['contacts', 'cv', 'assetId'],
@@ -327,6 +328,11 @@ describe('content relationships', () => {
       {
         path: ['projects', 0, 'presentation', 'blocks', 1, 'video', 'assetId'],
         message: 'Unknown asset "fixture.mp4".',
+        severity: 'error',
+      },
+      {
+        path: ['projects', 0, 'presentation', 'blocks', 2, 'assetId'],
+        message: 'Asset "preview.webp" must be of kind "pdf".',
         severity: 'error',
       },
     ])

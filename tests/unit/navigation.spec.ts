@@ -7,14 +7,11 @@ import {
   normalizeView,
   readNavigationSession,
   rememberSnapshot,
-  visitTab,
   type ScrollSnapshot,
-  type SessionTab,
 } from '../../src/app/navigation/session'
 import { createPortfolioRouter } from '../../src/router'
-import { parseExplorerLayout, parseProjectMode, serializeProjectMode } from '../../src/router/project-query'
+import { parseProjectLayout, serializeProjectLayout } from '../../src/router/project-query'
 import {
-  documentKey,
   routeForProject,
   routeForStudio,
   routeForWorkspace,
@@ -65,29 +62,22 @@ async function setup(path: string) {
   return { router, navigation, main, heading, result }
 }
 
-describe('project URL state', () => {
-  it('keeps only a supported singleton view and omits the default', () => {
-    expect(serializeProjectMode(parseProjectMode({
-      view: 'explorer',
-      tech: 'cpp',
-      sort: 'recent',
-    }))).toEqual({ view: 'explorer' })
-    expect(serializeProjectMode(parseProjectMode({ view: 'graph' }))).toEqual({})
-    expect(serializeProjectMode(parseProjectMode({ view: ['showcase', 'explorer'] }))).toEqual({})
+describe('project layout URL state', () => {
+  it('omits the default grid and preserves legacy list bookmarks', () => {
+    expect(serializeProjectLayout(parseProjectLayout({view: 'explorer', tech: 'cpp'}))).toEqual({layout: 'list'})
+    expect(serializeProjectLayout(parseProjectLayout({view: 'showcase'}))).toEqual({})
+    expect(serializeProjectLayout(parseProjectLayout({layout: ['grid', 'list']}))).toEqual({})
   })
-})
 
-
-describe('Explorer layout URL state', () => {
-  it('only serializes Grid with a supported Explorer view', async () => {
+  it('canonicalizes grid and list to their supported URLs', async () => {
     const router = createTestRouter()
     await router.push('/projects/?view=explorer&layout=grid&tech=cpp')
-    expect(router.currentRoute.value.fullPath).toBe('/projects/?view=explorer&layout=grid')
+    expect(router.currentRoute.value.fullPath).toBe('/projects/')
     await router.push('/projects/?layout=grid')
     expect(router.currentRoute.value.fullPath).toBe('/projects/')
     await router.push('/projects/?view=explorer&layout=grid&layout=list')
-    expect(router.currentRoute.value.fullPath).toBe('/projects/?view=explorer')
-    expect(parseExplorerLayout(router.currentRoute.value.query)).toBe('list')
+    expect(router.currentRoute.value.fullPath).toBe('/projects/?layout=list')
+    expect(parseProjectLayout(router.currentRoute.value.query)).toBe('list')
   })
 })
 
@@ -124,34 +114,11 @@ describe('route entry', () => {
   })
 })
 
-describe('tab and scroll session', () => {
-  it('preserves tab order, deduplicates and evicts the least recently visited inactive entry', () => {
-    let tabs: SessionTab[] = []
-    for (let index = 0; index < 8; index += 1) {
-      tabs = visitTab(tabs, { kind: 'project', id: 'test-' + index }, index)
-    }
-    tabs = visitTab(tabs, { kind: 'project', id: 'test-0' }, 8)
-    tabs = visitTab(tabs, studio, 9)
-    expect(tabs.map(({ document }) => documentKey(document))).toEqual([
-      'project:test-0',
-      'project:test-2',
-      'project:test-3',
-      'project:test-4',
-      'project:test-5',
-      'project:test-6',
-      'project:test-7',
-      'studio:fixture-studio',
-    ])
-  })
-
-  it('discards corrupted, stale, and oversized session fields', () => {
-    expect(readNavigationSession('{oops', () => true)).toEqual({ tabs: [], snapshots: [] })
-    expect(
-      readNavigationSession('{"schemaVersion":2,"tabs":[],"snapshots":[]}', () => true),
-    ).toEqual({
-      tabs: [],
-      snapshots: [],
-    })
+describe('scroll session', () => {
+  it('ignores legacy tabs and discards invalid scroll snapshots', () => {
+    expect(readNavigationSession('{oops')).toEqual({ snapshots: [] })
+    expect(readNavigationSession('{"schemaVersion":2,"snapshots":[]}')).toEqual({ snapshots: [] })
+    expect(readNavigationSession('{"schemaVersion":1,"snapshots":[]}')).toEqual({ snapshots: [] })
     const state = readNavigationSession(
       JSON.stringify({
         schemaVersion: 1,
@@ -172,10 +139,8 @@ describe('tab and scroll session', () => {
           { entryKey: 'entry-three', routePath: '//example.test/', scrollTop: 0 },
         ],
       }),
-      ({ id }) => id === renderer.id,
     )
     expect(state).toEqual({
-      tabs: [{ document: renderer, lastVisitedAt: 12 }],
       snapshots: [
         {
           entryKey: 'entry-one',
@@ -230,7 +195,7 @@ describe('tab and scroll session', () => {
     expect(router.currentRoute.value.name).toBe('project')
   })
 
-  it('restores explicit return with the Explorer view, saved scroll and focus', async () => {
+  it('restores explicit return with List, saved scroll and focus', async () => {
     const { navigation, router, main, result, heading } = await setup(
       '/projects/?view=explorer&tech=cpp',
     )
@@ -240,7 +205,7 @@ describe('tab and scroll session', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(heading))
     expect(main.scrollTop).toBe(0)
     const link = navigation.returnLink(renderer)
-    expect(router.resolve(link.to).fullPath).toBe('/projects/?view=explorer')
+    expect(router.resolve(link.to).fullPath).toBe('/projects/?layout=list')
     const event = new MouseEvent('click', { button: 0, cancelable: true })
     await link.onClick(event)
     expect(event.defaultPrevented).toBe(true)
@@ -294,23 +259,15 @@ describe('tab and scroll session', () => {
     expect(document.activeElement).toBe(result)
   })
 
-  it('keeps native history independent of open tabs', async () => {
+  it('preserves native Back and Forward through documents', async () => {
     const { navigation, router } = await setup('/career/')
     await navigation.openDocument(studio)
     await navigation.openDocument(renderer)
-    await navigation.closeDocument(documentKey(studio))
     expect(router.currentRoute.value.name).toBe('project')
-    expect(navigation.tabs.map(({ key }) => key)).toEqual([documentKey(renderer)])
     router.back()
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('studio'))
-    expect(navigation.tabs.map(({ key }) => key)).toEqual([
-      documentKey(renderer),
-      documentKey(studio),
-    ])
     router.forward()
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('project'))
-    await navigation.closeDocument(documentKey(renderer))
-    expect(router.currentRoute.value.name).toBe('studio')
   })
 
   it('exposes genuine route pending and user retry after a load error', async () => {

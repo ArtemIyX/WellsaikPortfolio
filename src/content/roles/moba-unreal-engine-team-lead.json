@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "moba-unreal-engine-team-lead",
+  "studioId": "moba-development-team",
+  "title": "Team Lead - Unreal Engine MOBA Development",
+  "period": {
+    "start": {
+      "precision": "month",
+      "value": "2025-09"
+    },
+    "end": {
+      "kind": "ended",
+      "date": {
+        "precision": "month",
+        "value": "2025-12"
+      }
+    }
+  },
+  "summary": "I led an Unreal Engine development team preparing a multiplayer MOBA for release on Steam.",
+  "responsibilities": [
+    "Architected core gameplay systems and multiplayer infrastructure.",
+    "Reviewed code for maintainability and performance, and shared technical knowledge across the team.",
+    "Mentored junior developers and coordinated work between programming, design, and art.",
+    "Optimized six-player multiplayer battles with complex ability interactions.",
+    "Implemented Steam integrations for matchmaking, achievements, and player progression."
+  ],
+  "technologyIds": [
+    "unreal-engine"
+  ],
+  "disclosure": "anonymized"
+}

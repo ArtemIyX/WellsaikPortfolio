@@ -5,7 +5,7 @@ async function openProjects(page: Page) {
   await page.goto('./')
   await page.getByRole('navigation', { name: 'Workspaces' }).getByRole('link', { name: 'Projects' }).click()
   await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeFocused()
-  await page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: 'Explorer' }).click()
+  await page.getByRole('navigation', { name: 'Project layout' }).getByRole('link', { name: 'List' }).click()
 }
 
 async function openProject(page: Page, title: string) {

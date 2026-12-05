@@ -17,12 +17,16 @@ export type ProjectSummary = Pick<
   | 'period'
   | 'featuredOrder'
   | 'gridImportance'
+  | 'gridOrientation'
+  | 'catalogCovers'
   | 'cover'
+  | 'links'
 > & {
   tags: NonNullable<Project['tags']>
   related: NonNullable<Project['related']>
   roleIds: readonly string[]
   preview?: ProjectPreview
+  featuredCompanion?: ImageRef
 }
 
 export type PortfolioCatalog = Omit<Registry, 'assets' | 'projects'> & {

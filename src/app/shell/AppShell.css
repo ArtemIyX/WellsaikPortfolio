@@ -17,7 +17,6 @@
     animation: open-header var(--opening-duration) var(--opening-ease) var(--duration-instant) backwards;
   }
 
-  .shell[data-opening] > .shell-tabs,
   .shell[data-opening]:not([data-opening-overview]) > .workspace-scroll,
   .shell[data-opening-overview] .shell-status {
     animation: open-content var(--opening-duration) var(--opening-ease) 200ms backwards;

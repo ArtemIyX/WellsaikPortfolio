@@ -100,11 +100,10 @@ for (const { layout, width, height } of [
     await expect(projectHeading).toBeFocused()
     await expect(workspaces.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page')
     const documents = page.getByRole('navigation', { name: 'Open documents' })
-    await expect(documents.getByRole('button', { name: 'Close ' + projectTitle })).toBeVisible()
+    await expect(documents).toHaveCount(0)
 
     await list.getByRole('link', { name: 'Back to projects' }).click()
     await expect(list.getByRole('link', { name: projectTitle })).toBeFocused()
-    await documents.getByRole('button', { name: 'Close ' + projectTitle }).click()
     await expect(documents).toHaveCount(0)
 
     await workspaces.getByRole('link', { name: 'Links', exact: true }).click()

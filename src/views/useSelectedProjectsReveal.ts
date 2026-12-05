@@ -6,8 +6,12 @@ const intro = 1.12
 const firstProjectStart = 0.88
 const stageMarginRem = 3
 
+function progressBetween(value: number, start: number, end: number) {
+  return Math.min(1, Math.max(0, (value - start) / (end - start)))
+}
+
 function ramp(value: number, start: number, end: number) {
-  const progress = Math.min(1, Math.max(0, (value - start) / (end - start)))
+  const progress = progressBetween(value, start, end)
   return progress * progress * (3 - 2 * progress)
 }
 
@@ -63,27 +67,34 @@ function scene(host: HTMLElement, saved: NavigationViewState['overviewProjects']
     const meterExit = ramp(position, travel - 0.18, travel - 0.02)
     host.style.setProperty('--reveal-meter-opacity', String(meterEntrance * (1 - meterExit)))
 
-    const careerTitle = ramp(position, careerStart - 0.1, careerStart + 0.32)
+    const careerEntrance = careerStart - 0.1
+    const careerTitle = ramp(position, careerEntrance, careerStart + 0.32)
     career.style.setProperty('--reveal-career-title', String(careerTitle))
+    career.style.setProperty('--reveal-career-travel', String(progressBetween(position, careerEntrance, travel)))
     career.style.setProperty('--reveal-career-role', String(ramp(position, careerStart + 0.14, careerStart + 0.42)))
     career.style.setProperty('--reveal-pointer', careerTitle > 0.75 ? 'auto' : 'none')
     career.toggleAttribute('data-career-title-settled', careerTitle === 1)
     if (hasTimeline) {
-      const timeline = Math.max(0, Math.min(1, (position - careerStart - 0.43) / 0.52))
+      const timeline = progressBetween(position, careerStart + 0.43, careerStart + 0.95)
       career.style.setProperty('--career-timeline-progress', String(timeline))
     }
 
     cards.forEach((card, index) => {
-      const part = position - intro - index
-      const exit = ramp(part, 0.86, 1.1)
-      const entrance = index === 0 ? (position - firstProjectStart) * 1.25 : part
+      const start = intro + index
+      const part = position - start
+      const exit = ramp(part, 0.72, 1)
+      const firstCard = index === 0
+      const entranceStart = firstCard ? firstProjectStart : start
+      const entrance = (position - entranceStart) * (firstCard ? 1.25 : 1)
+      const lead = ramp(entrance, firstCard ? 0.055 : 0, 0.28)
       const actions = ramp(entrance, 0.26, 0.47)
-      card.style.setProperty('--reveal-media', String(ramp(entrance, 0, 0.24)))
-      card.style.setProperty('--reveal-title', String(ramp(entrance, 0.075, 0.29)))
+      card.style.setProperty('--reveal-media', String(lead))
+      card.style.setProperty('--reveal-title', String(lead))
       card.style.setProperty('--reveal-summary', String(ramp(entrance, 0.17, 0.4)))
       card.style.setProperty('--reveal-actions', String(actions))
       card.style.setProperty('--reveal-card', String(1 - exit))
       card.style.setProperty('--reveal-exit', String(exit))
+      card.style.setProperty('--reveal-card-travel', String(progressBetween(position, entranceStart, start + 1)))
       card.style.setProperty('--reveal-pointer', actions > 0.75 && exit < 0.55 ? 'auto' : 'none')
     })
   }

@@ -1,20 +1,12 @@
 import type { LocationQuery, LocationQueryRaw } from 'vue-router'
 
-export type ProjectMode = 'showcase' | 'explorer'
-export type ExplorerLayout = 'list' | 'grid'
+export type ProjectLayout = 'grid' | 'list'
 
-export function parseProjectMode(query: LocationQuery): ProjectMode {
-  return query.view === 'explorer' ? 'explorer' : 'showcase'
+export function parseProjectLayout(query: LocationQuery): ProjectLayout {
+  if (query.layout === 'grid' || query.layout === 'list') return query.layout
+  return query.view === 'explorer' ? 'list' : 'grid'
 }
 
-export function parseExplorerLayout(query: LocationQuery): ExplorerLayout {
-  return query.layout === 'grid' ? 'grid' : 'list'
-}
-
-export function serializeProjectMode(
-  mode: ProjectMode,
-  layout: ExplorerLayout = 'list',
-): LocationQueryRaw {
-  if (mode === 'showcase') return {}
-  return layout === 'grid' ? { view: mode, layout } : { view: mode }
+export function serializeProjectLayout(layout: ProjectLayout): LocationQueryRaw {
+  return layout === 'list' ? { layout } : {}
 }

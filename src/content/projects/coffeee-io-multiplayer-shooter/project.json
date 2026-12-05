@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "coffeee-io-multiplayer-shooter",
+  "title": "WarDefi",
+  "summary": "A competitive crypto shooter. I built the matchmaking service, worked on multiplayer gameplay and networking, and integrated smart contracts with the backend.",
+  "kind": "commercial-game",
+  "disclosure": "public",
+  "categoryIds": [
+    "multiplayer-games"
+  ],
+  "technologyIds": [
+    "unreal-engine",
+    "cpp",
+    "csharp",
+    "dotnet",
+    "mysql",
+    "redis",
+    "github-actions",
+    "docker"
+  ],
+  "featuredOrder": 2,
+  "gridImportance": 1,
+  "gridOrientation": "landscape",
+  "catalogCovers": {
+    "grid": "projects/coffeee-io-multiplayer-shooter/explorer-grid.webp",
+    "list": "projects/coffeee-io-multiplayer-shooter/explorer-list.webp"
+  },
+  "cover": {
+    "assetId": "projects/coffeee-io-multiplayer-shooter/overview.webp",
+    "alt": "A warmly lit WarDefi map with brick walls, ramps, and overgrown planters."
+  },
+  "presentation": {
+    "kind": "custom",
+    "key": "coffeee-io-multiplayer-shooter/presentation",
+    "searchText": "Unreal Engine and C++ development for a competitive crypto shooter played at DreamHack. Custom TCP microservice for 5v5 matchmaking, smart contract integration, lag compensation, gameplay performance, player profiles, and inventory."
+  }
+}

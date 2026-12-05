@@ -1,24 +1,25 @@
 .project-tile {
-  --tile-height: 8rem;
+  --tile-height: 7rem;
 
   position: relative;
   isolation: isolate;
   display: grid;
   align-content: end;
   min-inline-size: 0;
-  min-block-size: var(--tile-height);
+  min-block-size: var(--packed-tile-min-height, var(--tile-height));
+  block-size: 100%;
   overflow: clip;
-  border: var(--border-width) solid var(--divider-subtle);
-  border-radius: var(--radius-media);
-  background: var(--background-project-tile);
+  border: var(--border-width) solid color-mix(in srgb, var(--project-kind-color) 25%, var(--color-border));
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--project-kind-color) 16%, var(--color-surface));
 }
 
 .project-tile[data-importance="2"] {
-  --tile-height: 10rem;
+  --tile-height: 9rem;
 }
 
 .project-tile[data-importance="3"] {
-  --tile-height: 13rem;
+  --tile-height: 12rem;
 }
 
 .tile-link {
@@ -33,7 +34,8 @@
 }
 
 .project-tile:focus-within {
-  border-color: var(--color-accent);
+  outline: var(--focus-width) solid var(--color-accent);
+  outline-offset: calc(-1 * var(--focus-width));
 }
 
 .tile-art {
@@ -43,19 +45,37 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  opacity: 0.52;
+  opacity: 0.78;
 }
 
 .tile-content {
   display: grid;
   gap: var(--space-1);
   min-inline-size: 0;
-  padding: var(--space-5);
+  padding: clamp(var(--space-2), 5cqi, var(--space-5));
 }
 
 .tile-art + .tile-content {
   background: var(--background-project-tile-caption);
-  padding-block-start: var(--space-8);
+  padding-block-start: var(--space-4);
+}
+
+.project-tile[data-orientation="portrait"]:has(> .tile-art) {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.project-tile[data-orientation="portrait"] .tile-art {
+  position: static;
+  z-index: auto;
+  min-block-size: 0;
+  padding: clamp(0.125rem, 1cqi, var(--space-2));
+  object-fit: contain;
+  opacity: 1;
+}
+
+.project-tile[data-orientation="portrait"] .tile-art + .tile-content {
+  padding-block-start: var(--space-2);
+  background: none;
 }
 
 .tile-content h3,
@@ -64,44 +84,33 @@
 }
 
 .tile-content h3 {
-  font-size: clamp(1.125rem, 0.95rem + 0.7vi, 1.5rem);
+  font-size: clamp(0.82rem, 11cqi, 1.18rem);
   line-height: 1.15;
+  letter-spacing: -0.025em;
 }
 
 .tile-content p {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
+  color: var(--color-text);
+  font-size: var(--text-xs);
 }
 
 .project-tile[data-importance="3"] h3 {
-  font-size: clamp(1.35rem, 1rem + 1.3vi, 2.25rem);
+  font-size: clamp(1.25rem, 10.5cqi, 2.45rem);
+  letter-spacing: -0.05em;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) {
   .project-tile:hover {
-    border-color: var(--color-accent);
-  }
-
-  .tile-link:hover {
-    text-decoration: underline;
-    text-decoration-thickness: var(--border-width);
-    text-underline-offset: 0.22em;
+    border-color: var(--project-kind-color);
   }
 }
 
-@media (40rem <= width < 64rem) {
-  .project-tile[data-importance="3"] {
-    grid-column: span 2;
-  }
-}
-
-@media (width >= 64rem) {
-  .project-tile[data-importance="2"],
-  .project-tile[data-importance="3"] {
-    grid-column: span 2;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project-tile {
+    transition: filter var(--duration-normal) var(--easing-standard);
   }
 
-  .project-tile[data-importance="3"] {
-    grid-row: span 2;
+  .project-tile:hover {
+    filter: brightness(1.14);
   }
 }

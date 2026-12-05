@@ -13,7 +13,7 @@ async function openProjects(page: Page, reducedMotion: 'reduce' | 'no-preference
 }
 
 function projectViews(main: Locator) {
-  return main.getByRole('navigation', { name: 'Project views' })
+  return main.getByRole('navigation', { name: 'Project layout' })
 }
 
 const results = (scope: Locator) => scope.locator('a[data-focus-key^="project:"]')
@@ -38,72 +38,49 @@ async function verticalScroll(main: Locator) {
   })
 }
 
-test('switches between authored Showcase ranks and the full Explorer list', async ({ page }) => {
+test('opens the full weighted Grid by default and switches to the detailed List', async ({ page }) => {
   const main = await openProjects(page)
   const views = projectViews(main)
-  await expect(views.getByRole('link', { name: 'Showcase' })).toHaveAttribute('aria-current', 'page')
-  await expectProjects(main, allIds.slice(0, 2))
-  await expect(main.getByRole('heading', { name: 'Featured projects' })).toHaveCSS('animation-name', 'none')
-  await expect(main.locator('.showcase-entries > article').first()).toHaveCSS('opacity', '1')
-
-  const explorer = views.getByRole('link', { name: 'Explorer' })
-  await expect(explorer).toHaveAttribute('href', base + 'projects/?view=explorer')
-  await explorer.click()
-  await expect(explorer).toHaveAttribute('aria-current', 'page')
+  await expect(views.getByRole('link', { name: 'Grid' })).toHaveAttribute('aria-current', 'page')
   await expectProjects(main, allIds)
+  await expect(main.getByRole('navigation', { name: 'Project views' })).toHaveCount(0)
+
+  const list = views.getByRole('link', { name: 'List' })
+  await expect(list).toHaveAttribute('href', base + 'projects/?layout=list')
+  await list.click()
+  await expect(list).toHaveAttribute('aria-current', 'page')
+  await expectProjects(main, allIds)
+  await expect(main.locator('.row .row-meta').first()).toBeVisible()
   await expect(main.getByRole('form', { name: 'Project filters' })).toHaveCount(0)
 
   await page.goBack()
-  await expect(views.getByRole('link', { name: 'Showcase' })).toHaveAttribute('aria-current', 'page')
-  await expectProjects(main, allIds.slice(0, 2))
+  await expect(views.getByRole('link', { name: 'Grid' })).toHaveAttribute('aria-current', 'page')
+  await expectProjects(main, allIds)
 })
 
-test('staggers the Showcase entrance without replaying it on mode switches', async ({ page }) => {
+test('reveals Projects on entrance without replaying it when switching layouts', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 720 })
   const main = await openProjects(page, 'no-preference')
   const views = projectViews(main)
-  const count = main.getByRole('status')
-  const heading = main.getByRole('heading', { name: 'Featured projects' })
-  const rows = main.locator('.showcase-entries > article')
+  const grid = main.locator('.grid-view')
+  const count = main.locator('.project-count')
   await expect(count).toHaveCSS('animation-name', /entry-appear/)
-  await expect(heading).toHaveCSS('animation-name', /entry-appear/)
-  const delays = await main.locator('[data-entry-reveal="appearing"]').evaluateAll((items) =>
-    items.map((item) => Number.parseFloat(getComputedStyle(item).animationDelay)),
-  )
-  expect(delays[1]).toBeGreaterThan(delays[0] ?? 0)
-  await expect(rows.first()).toHaveCSS('animation-name', /entry-appear/)
-  await rows.last().scrollIntoViewIfNeeded()
-  await expect(rows.last()).toHaveCSS('animation-name', /entry-appear/)
-
-  await views.getByRole('link', { name: 'Explorer' }).click()
-  const allProjects = main.getByRole('heading', { name: 'All projects' })
-  await expect(allProjects).toHaveCSS('animation-name', 'none')
+  await expect(grid).toHaveCSS('animation-name', /entry-appear/)
+  await views.getByRole('link', { name: 'List' }).click()
+  await expect(main.locator('.row').first()).toHaveCSS('animation-name', 'none')
   await expect(count).toHaveCSS('opacity', '1')
-  await main.getByRole('link', { name: 'Grid', exact: true }).click()
-  await expect(main.locator('.project-tile').first()).toHaveCSS('animation-name', 'none')
-  await views.getByRole('link', { name: 'Showcase' }).click()
-  await expect(heading).toHaveCSS('animation-name', 'none')
-  await expect(rows.first()).toHaveCSS('opacity', '1')
+  await views.getByRole('link', { name: 'Grid' }).click()
+  await expect(grid).toHaveCSS('animation-name', 'none')
 })
 
-for (const toggle of ['project modes', 'Explorer layouts'] as const) {
-  test(`crossfades and lifts only the results when switching ${toggle}`, async ({ page }) => {
+test('crossfades and lifts only the results when switching layouts', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     const main = await openProjects(page, 'no-preference')
     await page.evaluate(() => document.fonts.ready)
     const views = projectViews(main)
     const heading = main.getByRole('heading', { name: 'Projects', level: 1 })
     const controls = [heading, views]
-    const modeStack = main.locator('.project-results > .project-view-stack')
-    const isLayout = toggle === 'Explorer layouts'
-    const switchGroup = isLayout ? main.getByRole('navigation', { name: 'Explorer layout' }) : views
-    const stack = isLayout ? main.locator('.explorer-layout-stack') : modeStack
-
-    if (isLayout) {
-      await views.getByRole('link', { name: 'Explorer' }).click()
-      await expect(modeStack.locator(':scope > .project-view-enter-active')).toHaveCount(0)
-      controls.push(main.getByRole('heading', { name: 'All projects' }), switchGroup)
-    }
+    const stack = main.locator('.project-view-stack')
     const measure = () => Promise.all(controls.map((control) => control.boundingBox()))
     const before = await measure()
     async function expectControlsInPlace() {
@@ -118,8 +95,8 @@ for (const toggle of ['project modes', 'Explorer layouts'] as const) {
     }
     const outgoing = stack.locator(':scope > .project-view[inert]')
     const incoming = stack.locator(':scope > .project-view:not([inert])')
-    const original = switchGroup.getByRole('link', { name: isLayout ? 'List' : 'Showcase' })
-    const alternate = switchGroup.getByRole('link', { name: isLayout ? 'Grid' : 'Explorer' })
+    const original = views.getByRole('link', { name: 'Grid' })
+    const alternate = views.getByRole('link', { name: 'List' })
 
     await page.addStyleTag({ content: `
       @media (prefers-reduced-motion: no-preference) {
@@ -158,16 +135,14 @@ for (const toggle of ['project modes', 'Explorer layouts'] as const) {
     await original.click()
     await expect(incoming).toHaveCSS('opacity', '1')
     await expect(incoming).toHaveCSS('translate', 'none')
-  })
-}
+})
 
 for (const layout of ['list', 'grid'] as const) {
-  test(`reveals Explorer ${layout} when opening it directly`, async ({ page }) => {
+  test(`reveals Projects ${layout} when opening it directly`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await page.goto('./projects/?view=explorer' + (layout === 'grid' ? '&layout=grid' : ''))
+    await page.goto('./projects/' + (layout === 'list' ? '?layout=list' : ''))
     const main = page.getByRole('main')
-    await expect(main.getByRole('heading', { name: 'All projects' })).toHaveCSS('animation-name', /entry-appear/)
-    const row = main.locator(layout === 'grid' ? '.project-tile' : 'article[data-display="explorer"]').first()
+    const row = main.locator(layout === 'grid' ? '.grid-view' : '.row').first()
     await expect(row).toHaveCSS('animation-name', /entry-appear/)
     const link = row.getByRole('link', { name: 'Fixture renderer', exact: true })
     await link.focus()
@@ -180,24 +155,22 @@ for (const layout of ['list', 'grid'] as const) {
 test('sizes Grid tiles by authored importance and keeps project return in Grid', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 810 })
   const main = await openProjects(page)
-  await projectViews(main).getByRole('link', { name: 'Explorer' }).click()
-  const layouts = main.getByRole('navigation', { name: 'Explorer layout' })
+  const layouts = projectViews(main)
   const list = layouts.getByRole('link', { name: 'List' })
   const grid = layouts.getByRole('link', { name: 'Grid' })
-  await expect(list).toHaveAttribute('aria-current', 'page')
-  await grid.click()
   await expect(grid).toHaveAttribute('aria-current', 'page')
-  await expect(page).toHaveURL(/[?]view=explorer&layout=grid$/)
+  await expect(page).toHaveURL(/\/projects\/$/)
+  await expect(main.locator('.project-grid')).toHaveAttribute('data-packed', '')
   await expectProjects(main, allIds)
 
   const sizes = await main.locator('.project-tile').evaluateAll((tiles) => tiles.map((tile) => {
     const { width, height } = tile.getBoundingClientRect()
-    return { width, height }
+    return width * height
   }))
-  const [largest, prominent, standard] = sizes
-  expect(largest?.width).toBeGreaterThan(standard?.width ?? 0)
-  expect(largest?.height).toBeGreaterThan(prominent?.height ?? 0)
-  expect(prominent?.width).toBeGreaterThan(standard?.width ?? 0)
+  const [largest = 0, prominent = 0, standard = 0] = sizes
+  expect(largest).toBeGreaterThan(prominent)
+  expect(prominent).toBeGreaterThan(standard)
+  expect(largest / standard).toBeGreaterThan(3.8)
 
   await page.reload()
   await expect(grid).toHaveAttribute('aria-current', 'page')
@@ -209,7 +182,7 @@ test('sizes Grid tiles by authored importance and keeps project return in Grid',
 
   await list.click()
   await expect(list).toHaveAttribute('aria-current', 'page')
-  await expect(page).toHaveURL(/[?]view=explorer$/)
+  await expect(page).toHaveURL(/[?]layout=list$/)
   await page.goBack()
   await expect(grid).toHaveAttribute('aria-current', 'page')
 })
@@ -221,8 +194,8 @@ for (const viewport of [{ width: 1440, height: 810 }, { width: 390, height: 844 
     await page.evaluate(() => document.fonts.ready)
     const views = projectViews(main)
     const heading = main.getByRole('heading', { name: 'Projects', level: 1 })
-    const explorer = views.getByRole('link', { name: 'Explorer', exact: true })
-    const showcase = views.getByRole('link', { name: 'Showcase', exact: true })
+    const list = views.getByRole('link', { name: 'List', exact: true })
+    const grid = views.getByRole('link', { name: 'Grid', exact: true })
     const controls = [heading, views]
     const measure = () => Promise.all(controls.map((control) => control.boundingBox()))
 
@@ -235,19 +208,19 @@ for (const viewport of [{ width: 1440, height: 810 }, { width: 390, height: 844 
       await expect.poll(measure).toEqual(expected)
     }
 
-    await expect(views.getByRole('link')).toHaveText(['Showcase', 'Explorer'])
+    await expect(views.getByRole('link')).toHaveText(['Grid', 'List'])
     await expect(main.getByRole('searchbox')).toHaveCount(0)
-    await switchAndVerify(explorer)
+    await switchAndVerify(list)
     await expectProjects(main, allIds)
-    await switchAndVerify(showcase)
-    await expectProjects(main, allIds.slice(0, 2))
+    await switchAndVerify(grid)
+    await expectProjects(main, allIds)
   })
 }
 
-test('restores Explorer, scroll and focus on native and explicit return', async ({ page }) => {
+test('restores List, scroll and focus on native and explicit return', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 568 })
   const main = await openProjects(page)
-  await projectViews(main).getByRole('link', { name: 'Explorer' }).click()
+  await projectViews(main).getByRole('link', { name: 'List' }).click()
   await expectProjects(main, allIds)
 
   const project = main.getByRole('link', { name: 'Fixture visualizer', exact: true })
@@ -273,7 +246,7 @@ test('restores Explorer, scroll and focus on native and explicit return', async 
   const back = main.getByRole('link', { name: 'Back to projects' })
   const returnHref = new URL(await back.getAttribute('href') ?? '/', page.url())
   expect(returnHref.pathname).toBe(base + 'projects/')
-  expect(returnHref.search).toBe('?view=explorer')
+  expect(returnHref.search).toBe('?layout=list')
   await back.click()
   await expect(project).toBeFocused()
   await expect(page).toHaveURL(savedUrl)
@@ -283,16 +256,19 @@ test('restores Explorer, scroll and focus on native and explicit return', async 
 test('opens old project bookmarks with supported views intact and retired parameters removed', async ({ page }) => {
   await page.goto('./projects/?view=graph&q=obsolete&tech=cpp&sort=title-asc')
   const main = page.getByRole('main')
-  await expect(projectViews(main).getByRole('link', { name: 'Showcase' })).toHaveAttribute('aria-current', 'page')
+  await expect(projectViews(main).getByRole('link', { name: 'Grid' })).toHaveAttribute('aria-current', 'page')
   await expect.poll(() => new URL(page.url()).search).toBe('')
-  await expectProjects(main, allIds.slice(0, 2))
+  await expectProjects(main, allIds)
   await expect(main.getByRole('searchbox')).toHaveCount(0)
   await expect(main.getByRole('combobox', { name: 'Sort projects' })).toHaveCount(0)
   await expect(projectViews(main).getByRole('link', { name: 'Graph' })).toHaveCount(0)
 
   await page.goto('./projects/?view=explorer&q=obsolete&category=tools&sort=recent')
-  await expect(projectViews(main).getByRole('link', { name: 'Explorer' })).toHaveAttribute('aria-current', 'page')
-  await expect.poll(() => new URL(page.url()).search).toBe('?view=explorer')
+  await expect(projectViews(main).getByRole('link', { name: 'List' })).toHaveAttribute('aria-current', 'page')
+  await expect.poll(() => new URL(page.url()).search).toBe('?layout=list')
+  await page.goto('./projects/?view=explorer&layout=grid')
+  await expect(projectViews(main).getByRole('link', { name: 'Grid' })).toHaveAttribute('aria-current', 'page')
+  await expect.poll(() => new URL(page.url()).search).toBe('')
   await expectProjects(main, allIds)
 })
 
@@ -305,7 +281,7 @@ test('a fresh static project detail opens with a safe default return', async ({ 
   const back = main.getByRole('link', { name: 'Back to projects' })
   await expect(back).toHaveAttribute('href', base + 'projects/')
   await back.click()
-  await expectProjects(main, ['fixture-renderer', 'fixture-visualizer'])
+  await expectProjects(main, allIds)
   expect(new URL(page.url()).search).toBe('')
 })
 
@@ -318,8 +294,8 @@ test.describe('touch and responsive reflow', () => {
       if (new URL(request.url()).origin !== 'http://127.0.0.1:4179') external.push(request.url())
     })
     const main = await openProjects(page)
-    await projectViews(main).getByRole('link', { name: 'Explorer' }).tap()
-    await main.getByRole('navigation', { name: 'Explorer layout' }).getByRole('link', { name: 'Grid' }).tap()
+    await projectViews(main).getByRole('link', { name: 'List' }).tap()
+    await projectViews(main).getByRole('link', { name: 'Grid' }).tap()
     await expectProjects(main, allIds)
 
     for (const [width, height] of [

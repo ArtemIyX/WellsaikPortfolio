@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Artem Podorozhko",
+  "title": "Unreal Engine / C++ Developer",
+  "biography": "I’m an Unreal Engine and C++ developer working on virtual production at Evolution in Latvia. I work on LED and blue-screen workflows and integrate Unreal Engine with WebSocket backends and web frontends. Before that, I spent three years developing an MMORPG with a custom TCP multiplayer backend and an ECS, and worked on an Unreal Engine shooter with crypto features.",
+  "featuredProjectIds": [
+    "new-journey-mmorpg",
+    "swiss-tech-capital-mobile-app",
+    "coffeee-io-multiplayer-shooter",
+    "riftborn",
+    "rockbelt"
+  ]
+}

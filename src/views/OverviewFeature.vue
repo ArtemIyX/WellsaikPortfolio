@@ -1,21 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { catalog } from '@/domain/content/catalog'
+import { assetUrl, catalog } from '@/domain/content/catalog'
 import type { ProjectSummary } from '@/domain/content/catalog-types'
 import { routeForProject } from '@/router/routes'
 import TextLink from '@/ui/TextLink.vue'
+import CatalogImage from './CatalogImage.vue'
 import CatalogProjectPreview from './CatalogProjectPreview.vue'
 import { resolveProjectPreview } from './project-preview'
 
 const props = defineProps<{ project: ProjectSummary }>()
-const categories = computed(() => catalog.categories
-  .filter(({ id }) => props.project.categoryIds.includes(id))
-  .map(({ label }) => label)
-  .join(' · '))
 const technologies = computed(() => catalog.technologies
   .filter(({ id }) => props.project.technologyIds.includes(id)))
 const preview = computed(() => resolveProjectPreview(props.project))
+const companion = computed(() => {
+  const image = props.project.featuredCompanion
+  const source = image && assetUrl(image.assetId)
+  return image && source ? { image, source } : undefined
+})
 
 function focusProjectLink(event: MouseEvent) {
   if (
@@ -29,7 +31,6 @@ function focusProjectLink(event: MouseEvent) {
 <template>
   <article class="feature" :class="{ 'feature-with-media': preview }">
     <div class="feature-copy">
-      <p v-if="categories" class="feature-category">{{ categories }}</p>
       <h3>
         <RouterLink
           :to="routeForProject(project.id)"
@@ -55,7 +56,20 @@ function focusProjectLink(event: MouseEvent) {
       </TextLink>
     </div>
 
-    <CatalogProjectPreview v-if="preview" class="feature-image" :preview="preview" />
+    <div v-if="preview" class="feature-image" :class="{ 'feature-image-pair': companion }">
+      <CatalogProjectPreview
+        :class="{ 'feature-image-item': preview.kind === 'image' }"
+        :preview="preview"
+        image-loading="eager"
+      />
+      <CatalogImage
+        v-if="companion"
+        class="feature-image-item"
+        :image="companion.image"
+        :source="companion.source"
+        loading="eager"
+      />
+    </div>
   </article>
 </template>
 

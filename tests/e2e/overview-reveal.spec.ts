@@ -80,8 +80,12 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 
     await scrollToStage(story(page), 0.93)
     const first = cards(section).first()
-    await expect(first.locator('.feature-image')).not.toHaveCSS('opacity', '0')
-    await expect(first.getByRole('heading')).toHaveCSS('opacity', '0')
+    const firstImage = first.locator('.feature-image')
+    const firstTitle = first.getByRole('heading')
+    await expect(firstImage).not.toHaveCSS('opacity', '0')
+    const imageOpacity = await firstImage.evaluate((element) => getComputedStyle(element).opacity)
+    await expect(firstTitle).toHaveCSS('opacity', imageOpacity)
+    await expect(first.locator('.feature-summary')).toHaveCSS('opacity', '0')
     const compact = await heading.boundingBox()
     expect(compact?.width).toBeLessThan((large?.width ?? 0) * 0.5)
     expect(compact?.x).toBeCloseTo(large?.x ?? 0)
@@ -98,6 +102,18 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await expect(first.getByRole('heading')).toHaveCSS('opacity', '1')
     await expect(first.locator('.feature-summary')).toHaveCSS('opacity', '1')
     await expect(first.getByRole('link', { name: 'View project: Fixture renderer' })).toHaveCSS('opacity', '1')
+    await expect(cards(section).last().getByRole('heading')).toHaveCSS('opacity', '0')
+
+    const settledY = async () => (await first.boundingBox())?.y ?? 0
+    const firstBeforeReading = await settledY()
+    await scrollToStage(story(page), 1.64)
+    await expect.poll(settledY).toBeLessThan(firstBeforeReading - 3)
+    await expect(first).toHaveCSS('opacity', '1')
+
+    const firstAtRest = await first.boundingBox()
+    await scrollToStage(story(page), 2.07)
+    await expect(first).not.toHaveCSS('opacity', '1')
+    expect((await first.boundingBox())?.y).toBeLessThan((firstAtRest?.y ?? 0) - 16)
     await expect(cards(section).last().getByRole('heading')).toHaveCSS('opacity', '0')
 
     await scrollToStage(story(page), 2.77)
@@ -138,7 +154,10 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     expect((await firstMilestone.boundingBox())?.y).toBeLessThan(rail?.y ?? 0)
     expect((await lastMilestone.boundingBox())?.y).toBeGreaterThan(rail?.y ?? 0)
 
+    const careerY = async () => (await careerHeading.boundingBox())?.y ?? 0
+    const careerBeforeRelease = await careerY()
     await scrollToStage(story(page), 4.2)
+    await expect.poll(careerY).toBeLessThan(careerBeforeRelease - 1)
     await expect(meter).toHaveCSS('opacity', '0')
     await expect(lastMilestone).toHaveCSS('opacity', '1')
 

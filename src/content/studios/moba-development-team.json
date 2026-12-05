@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "moba-development-team",
+  "name": "MOBA development team",
+  "disclosure": "anonymized",
+  "roleIds": [
+    "moba-unreal-engine-team-lead"
+  ]
+}

@@ -4,6 +4,12 @@
   max-inline-size: var(--reading-max);
 }
 
+.project-pdf {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
 .project-roles ul {
   padding-inline-start: var(--space-5);
   margin: 0;

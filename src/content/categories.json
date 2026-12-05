@@ -1,0 +1,12 @@
+[
+  {
+    "id": "multiplayer-games",
+    "label": "Multiplayer Games",
+    "order": 0
+  },
+  {
+    "id": "mobile-applications",
+    "label": "Mobile Applications",
+    "order": 1
+  }
+]

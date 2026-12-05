@@ -9,7 +9,7 @@ async function freezeOpening(page: Page) {
   await page.addInitScript(() => {
     const style = document.createElement('style')
     style.textContent = `
-      .shell[data-opening] > :is(.shell-header, .shell-tabs, .workspace-scroll),
+      .shell[data-opening] > :is(.shell-header, .workspace-scroll),
       [data-opening-overview] .hero .identity > * {
         animation-play-state: paused !important;
       }
@@ -27,10 +27,9 @@ async function sampleOpening(page: Page, time: number) {
   return shell(page).evaluate((element, time) => {
     const header = element.querySelector<HTMLElement>('.shell-header')
     const content = element.querySelector<HTMLElement>('.workspace-scroll')
-    const tabs = element.querySelector<HTMLElement>('.shell-tabs')
-    if (!header || !content || !tabs) throw new Error('Missing opening animation layers')
+    if (!header || !content) throw new Error('Missing opening animation layers')
 
-    for (const layer of [header, content, tabs]) {
+    for (const layer of [header, content]) {
       const [animation] = layer.getAnimations()
       if (!animation) throw new Error('Missing opening animation for ' + layer.className)
       animation.currentTime = time
@@ -39,7 +38,6 @@ async function sampleOpening(page: Page, time: number) {
     return {
       headerOpacity: Number(getComputedStyle(header).opacity),
       contentOpacity: Number(getComputedStyle(content).opacity),
-      tabsOpacity: Number(getComputedStyle(tabs).opacity),
       headerTop: header.getBoundingClientRect().top,
       layout: [header.offsetHeight, content.offsetTop],
     }
@@ -66,7 +64,6 @@ test('shows the galaxy first, then overlaps the header and content entrances', a
   const firstFrame = await sampleOpening(page, 0)
   expect(firstFrame.headerOpacity).toBe(0)
   expect(firstFrame.contentOpacity).toBe(0)
-  expect(firstFrame.tabsOpacity).toBe(0)
 
   const headerOnly = await sampleOpening(page, 140)
   expect(headerOnly.headerOpacity).toBeGreaterThan(0)
@@ -80,11 +77,10 @@ test('shows the galaxy first, then overlaps the header and content entrances', a
   expect(overlap.headerOpacity).toBeLessThan(1)
   expect(overlap.contentOpacity).toBeGreaterThan(0)
   expect(overlap.contentOpacity).toBeLessThan(1)
-  expect(overlap.tabsOpacity).toBeCloseTo(overlap.contentOpacity)
   expect(overlap.layout).toEqual(firstFrame.layout)
 
   await shell(page).evaluate((element) => {
-    for (const layer of element.querySelectorAll(':scope > :is(.shell-header, .shell-tabs, .workspace-scroll)')) {
+    for (const layer of element.querySelectorAll(':scope > :is(.shell-header, .workspace-scroll)')) {
       for (const animation of layer.getAnimations()) animation.play()
     }
   })

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "new-journey-mmorpg",
+  "title": "Endless War",
+  "summary": "I built the core multiplayer and gameplay systems for this large-scale MMORPG in Unreal Engine 5.5 and C++, from large-scale multiplayer replication and movement to combat and open-world gameplay.",
+  "kind": "commercial-game",
+  "disclosure": "public",
+  "categoryIds": [
+    "multiplayer-games"
+  ],
+  "technologyIds": [
+    "unreal-engine",
+    "cpp",
+    "niagara",
+    "custom-ecs",
+    "blueprints",
+    "gameplay-ability-system",
+    "chaos-physics",
+    "tracy",
+    "renderdoc",
+    "docker",
+    "git"
+  ],
+  "featuredOrder": 0,
+  "gridImportance": 3,
+  "catalogCovers": {
+    "grid": "projects/new-journey-mmorpg/explorer-grid.webp",
+    "list": "projects/new-journey-mmorpg/explorer-list.webp"
+  },
+  "cover": {
+    "assetId": "projects/new-journey-mmorpg/overview.webp",
+    "alt": "Floating towers and a mountaintop city under a pink and orange sky.",
+    "caption": "The world of Endless War"
+  },
+  "gallery": [
+    {
+      "assetId": "projects/new-journey-mmorpg/ew_3.webp",
+      "alt": "Floating towers and a mountaintop city under a pink and orange sky.",
+      "caption": "Mountain city at sunset"
+    },
+    {
+      "assetId": "projects/new-journey-mmorpg/ew_2.webp",
+      "alt": "A golden crescent hangs above floating towers and the lights of a mountaintop city.",
+      "caption": "Mountain city by moonlight"
+    },
+    {
+      "assetId": "projects/new-journey-mmorpg/ew_1.webp",
+      "alt": "A wide view of the illuminated mountain city and a blue waterfall at night.",
+      "caption": "Beyond the city walls"
+    },
+    {
+      "assetId": "projects/new-journey-mmorpg/cover.webp",
+      "alt": "A staff-wielding character overlooks a grassy valley, rocky cliffs, and a rainbow.",
+      "caption": "The open world"
+    },
+    {
+      "assetId": "projects/new-journey-mmorpg/gameplay.webp",
+      "alt": "A staff-wielding character stands near waterfalls and a pink blossom tree.",
+      "caption": "In-game exploration"
+    },
+    {
+      "assetId": "projects/new-journey-mmorpg/art.webp",
+      "alt": "Three fantasy characters in silver, green, and blue armor carry a staff, sword, and shield.",
+      "caption": "Character lineup"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "new-journey-mmorpg/presentation",
+    "searchText": "Senior Gameplay Programmer. Optimized movement for 1,000+ players. Custom entity-component system for 10,000+ moving and animated entities, batched GPU rendering, and an optimized Niagara system for 1,000 flying effects. TCP multiplayer networking, combo-driven combat, enemy aggro and threat, open-world gathering, a web-based in-game interface, and custom localization."
+  }
+}

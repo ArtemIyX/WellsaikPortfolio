@@ -35,10 +35,6 @@ export function routeForDocument(document: DocumentRef) {
   return document.kind === 'project' ? routeForProject(document.id) : routeForStudio(document.id)
 }
 
-export function documentKey(document: DocumentRef) {
-  return document.kind + ':' + document.id
-}
-
 export function documentFromRoute(
   route: Pick<RouteLocationNormalized, 'name' | 'params'>,
 ): DocumentRef | null {

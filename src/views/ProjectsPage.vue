@@ -2,45 +2,30 @@
 import { computed, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { catalog } from '@/domain/content/catalog'
-import ProjectModeSwitch from '@/features/projects/ProjectModeSwitch.vue'
 import { orderProjects } from '@/features/projects/projectSort'
-import {
-  parseExplorerLayout,
-  parseProjectMode,
-  serializeProjectMode,
-  type ExplorerLayout,
-  type ProjectMode,
-} from '@/router/project-query'
+import { parseProjectLayout, serializeProjectLayout, type ProjectLayout } from '@/router/project-query'
 import { routeForWorkspace } from '@/router/routes'
 import EmptyState from '@/ui/EmptyState.vue'
-import TextLink from '@/ui/TextLink.vue'
 import { useEntryReveal } from '@/ui/useEntryReveal'
+import ProjectGrid from './ProjectGrid.vue'
 import ProjectRow from './ProjectRow.vue'
-import ProjectTile from './ProjectTile.vue'
 import WorkTitle from './WorkTitle.vue'
 
 defineProps<{ previousTitle?: string }>()
 
-const explorerLayouts = [
-  { id: 'list', label: 'List' },
+const layouts = [
   { id: 'grid', label: 'Grid' },
+  { id: 'list', label: 'List' },
 ] as const
 
 const route = useRoute()
 const projects = orderProjects(catalog.projects)
-const featuredProjects = projects.filter(({ featuredOrder }) => featuredOrder !== undefined)
-const displayMode = computed(() => parseProjectMode(route.query))
-const explorerLayout = computed(() => parseExplorerLayout(route.query))
+const layout = computed(() => parseProjectLayout(route.query))
 const page = useTemplateRef<HTMLElement>('page')
 const { revealFocusedEntry, finishReveal } = useEntryReveal(page)
+const countLabel = `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`
 
-const countLabel = computed(() => {
-  const showcase = displayMode.value === 'showcase'
-  const count = showcase ? featuredProjects.length : projects.length
-  return `${count}${showcase ? ' featured' : ''} ${count === 1 ? 'project' : 'projects'}`
-})
-
-watch([displayMode, explorerLayout], finishReveal)
+watch(layout, finishReveal)
 
 function deactivateOutgoingView(view: Element) {
   view.setAttribute('inert', '')
@@ -49,94 +34,47 @@ function deactivateOutgoingView(view: Element) {
   view.querySelectorAll('[data-focus-key]').forEach((link) => link.removeAttribute('data-focus-key'))
 }
 
-function modeLocation(mode: ProjectMode, layout = explorerLayout.value) {
-  return { ...routeForWorkspace('projects', serializeProjectMode(mode, layout)), hash: route.hash }
-}
-
-function layoutLocation(layout: ExplorerLayout) {
-  return modeLocation('explorer', layout)
+function layoutLocation(nextLayout: ProjectLayout) {
+  return { ...routeForWorkspace('projects', serializeProjectLayout(nextLayout)), hash: route.hash }
 }
 </script>
 
 <template>
   <div ref="page" class="projects-page" @focusin="revealFocusedEntry">
     <header class="projects-header">
-      <WorkTitle title="Projects" :previous-title="previousTitle" />
+      <div>
+        <WorkTitle title="Projects" :previous-title="previousTitle" />
+        <p v-if="projects.length" class="project-count" data-entry-reveal>{{ countLabel }}</p>
+      </div>
+      <nav v-if="projects.length" class="layout-switch" aria-label="Project layout">
+        <RouterLink
+          v-for="option in layouts"
+          :key="option.id"
+          v-slot="{ href, navigate }"
+          :to="layoutLocation(option.id)"
+          custom
+        >
+          <a
+            :href="href"
+            :aria-current="layout === option.id ? 'page' : undefined"
+            @click="navigate"
+          >{{ option.label }}</a>
+        </RouterLink>
+      </nav>
     </header>
 
     <EmptyState v-if="!projects.length" title="No projects published" data-entry-reveal />
-    <template v-else>
-      <ProjectModeSwitch :active="displayMode" :mode-location="modeLocation" />
-      <div class="project-results">
-        <p class="project-count" role="status" data-entry-reveal>{{ countLabel }}</p>
-        <div class="project-view-stack">
-          <Transition name="project-view" @before-leave="deactivateOutgoingView">
-            <div :key="displayMode" class="project-view">
-              <template v-if="displayMode === 'showcase'">
-                <section
-                  v-if="featuredProjects.length"
-                  class="result-section showcase-section"
-                  aria-labelledby="featured-projects"
-                >
-                  <h2 id="featured-projects" data-entry-reveal>Featured projects</h2>
-                  <div class="showcase-entries">
-                    <ProjectRow
-                      v-for="project in featuredProjects"
-                      :key="project.id"
-                      :project="project"
-                      display="showcase"
-                      data-entry-reveal
-                    />
-                  </div>
-                </section>
-                <EmptyState v-else title="No featured projects" data-entry-reveal>
-                  <TextLink :to="modeLocation('explorer')" variant="secondary">Browse Explorer</TextLink>
-                </EmptyState>
-              </template>
-
-              <section v-else class="result-section" aria-labelledby="explorer-projects">
-                <div class="explorer-header">
-                  <h2 id="explorer-projects" data-entry-reveal>All projects</h2>
-                  <nav class="layout-switch" aria-label="Explorer layout">
-                    <RouterLink
-                      v-for="layout in explorerLayouts"
-                      :key="layout.id"
-                      v-slot="{ href, navigate }"
-                      :to="layoutLocation(layout.id)"
-                      custom
-                    >
-                      <a
-                        :href="href"
-                        :aria-current="explorerLayout === layout.id ? 'page' : undefined"
-                        @click="navigate"
-                      >{{ layout.label }}</a>
-                    </RouterLink>
-                  </nav>
-                </div>
-                <div class="project-view-stack explorer-layout-stack">
-                  <Transition name="project-view" @before-leave="deactivateOutgoingView">
-                    <div :key="explorerLayout" class="project-view">
-                      <div v-if="explorerLayout === 'grid'" class="project-grid">
-                        <ProjectTile v-for="project in projects" :key="project.id" :project="project" data-entry-reveal />
-                      </div>
-                      <template v-else>
-                        <ProjectRow
-                          v-for="project in projects"
-                          :key="project.id"
-                          :project="project"
-                          display="explorer"
-                          data-entry-reveal
-                        />
-                      </template>
-                    </div>
-                  </Transition>
-                </div>
-              </section>
-            </div>
-          </Transition>
-        </div>
-      </div>
-    </template>
+    <div v-else class="project-view-stack">
+      <Transition name="project-view" @before-leave="deactivateOutgoingView">
+        <section :key="layout" class="project-view" :aria-labelledby="'project-view-' + layout">
+          <h2 :id="'project-view-' + layout" class="visually-hidden">All projects</h2>
+          <ProjectGrid v-if="layout === 'grid'" :projects="projects" data-entry-reveal />
+          <template v-else>
+            <ProjectRow v-for="project in projects" :key="project.id" :project="project" data-entry-reveal />
+          </template>
+        </section>
+      </Transition>
+    </div>
   </div>
 </template>
 

@@ -9,10 +9,9 @@ import Skeleton from '@/ui/Skeleton.vue'
 import ActionButton from '@/ui/ActionButton.vue'
 import TextLink from '@/ui/TextLink.vue'
 import AppHeader from './AppHeader.vue'
-import DocumentTabs from './DocumentTabs.vue'
 import StatusBar from './StatusBar.vue'
 import GalaxyBackground from '@/background/GalaxyBackground.vue'
-import { documentKey, workspaces } from '@/router/routes'
+import { workspaces } from '@/router/routes'
 
 const route = useRoute()
 const router = useRouter()
@@ -24,7 +23,6 @@ const stopNavigation = navigation.start()
 const scrollRegion = ref<HTMLElement>()
 const mainContent = ref<HTMLElement>()
 const header = useTemplateRef<InstanceType<typeof AppHeader>>('header')
-const tabs = useTemplateRef<HTMLElement>('tabs')
 const opening = ref(true)
 const openingOverview = computed(() =>
   opening.value && initialRoute.name === 'overview' && !navigation.navigationError &&
@@ -51,6 +49,11 @@ onMounted(() => {
 })
 
 const workspace = computed(() => workspaces.find(({ id }) => id === route.meta.workspace))
+const documentTitle = computed(() => {
+  const active = navigation.activeDocument
+  if (active?.kind === 'project') return catalog.projects.find(({ id }) => id === active.id)?.title
+  return active ? catalog.studios.find(({ id }) => id === active.id)?.name : undefined
+})
 const previousWorkTitle = shallowRef<string>()
 watch(() => route.name, (current, previous) => {
   const switchesWorkspaces =
@@ -80,16 +83,10 @@ watch(
   },
   { immediate: true },
 )
-const activeTab = computed(() => {
-  const active = navigation.activeDocument
-  return active ? navigation.tabs.find(({ key }) => key === documentKey(active)) : undefined
-})
-
 watch(scrollRegion, (element) => navigation.setScroller(element ?? null))
 watchPostEffect((onCleanup) => {
   const workspaceRegion = scrollRegion.value
   const headerElement: unknown = header.value?.$el
-  const tabsElement = tabs.value
   if (!workspaceRegion || !(headerElement instanceof HTMLElement)) return
 
   const measureChrome = () => {
@@ -99,7 +96,6 @@ watchPostEffect((onCleanup) => {
   if (typeof ResizeObserver === 'undefined') return
   const observer = new ResizeObserver(measureChrome)
   observer.observe(headerElement)
-  if (tabsElement) observer.observe(tabsElement)
   onCleanup(() => observer.disconnect())
 })
 watch(() => navigation.navigationError, (failed) => {
@@ -120,10 +116,7 @@ onUnmounted(stopNavigation)
     <GalaxyBackground :prominent="prominentGalaxy" />
 
     <a class="skip" href="#main-content" @click.prevent="mainContent?.focus()">Skip to content</a>
-    <AppHeader ref="header" class="shell-header" :workspace="workspace?.id" />
-    <div ref="tabs" class="shell-tabs">
-      <DocumentTabs v-if="navigation.tabs.length" :tabs="navigation.tabs" :active-key="activeTab?.key" @close="navigation.closeDocument" />
-    </div>
+    <AppHeader ref="header" class="shell-header" :workspace="workspace?.id" :back="navigation.mastheadBack" />
 
     <div
       ref="scrollRegion"
@@ -141,7 +134,7 @@ onUnmounted(stopNavigation)
         <Skeleton
           v-if="showRouteSkeleton"
           label="Loading workspace"
-          :layout="activeTab ? 'document' : 'page'"
+          :layout="navigation.activeDocument ? 'document' : 'page'"
           class="route-state"
         />
         <ErrorState
@@ -171,7 +164,7 @@ onUnmounted(stopNavigation)
       <StatusBar
         v-if="route.matched.length || navigation.navigationError"
         class="shell-status"
-        :context="activeTab?.title ?? workspace?.label ?? (route.name === 'not-found' ? 'Page not found' : catalog.site.siteName)"
+        :context="documentTitle ?? workspace?.label ?? (route.name === 'not-found' ? 'Page not found' : catalog.site.siteName)"
       />
     </div>
   </div>

@@ -9,7 +9,6 @@ import {
 import { catalog } from '@/domain/content/catalog'
 import {
   documentFromRoute,
-  documentKey,
   documentWorkspace,
   routeForDocument,
   routeForWorkspace,
@@ -25,11 +24,15 @@ import {
   validEntryKey,
   validFocusKey,
   validSnapshotPath,
-  visitTab,
   type NavigationViewState,
   type ScrollSnapshot,
-  type SessionTab,
 } from './session'
+
+export interface DocumentReturnLink {
+  to: RouteLocationRaw
+  workspace: 'overview' | ReturnType<typeof documentWorkspace>
+  onClick: (event: MouseEvent) => Promise<void>
+}
 
 interface ReturnOrigin {
   entryKey: string
@@ -44,9 +47,18 @@ interface DocumentRestore {
   hash: string
 }
 
-const catalogTitles = {
-  project: new Map(catalog.projects.map(({ id, title }) => [id, title])),
-  studio: new Map(catalog.studios.map(({ id, name }) => [id, name])),
+const documentIds = {
+  project: new Set(catalog.projects.map(({ id }) => id)),
+  studio: new Set(catalog.studios.map(({ id }) => id)),
+}
+
+function usesCaseStudyLayout(document: DocumentRef | null) {
+  return document?.kind === 'project' &&
+    (document.id === 'new-journey-mmorpg' ||
+      document.id === 'swiss-tech-capital-mobile-app' ||
+      document.id === 'coffeee-io-multiplayer-shooter' ||
+      document.id === 'riftborn' ||
+      document.id === 'rockbelt')
 }
 
 function plainClick(event: MouseEvent) {
@@ -71,15 +83,13 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
   const router = useRouter()
   const history = router.options.history
   const storageKey = 'portfolio-engine:navigation:v1:' + history.base
-  const sessionTabs = shallowRef<SessionTab[]>([])
   let snapshots: ScrollSnapshot[] = []
   const activeDocument = computed(() => documentFromRoute(router.currentRoute.value))
-  const tabs = computed(() =>
-    sessionTabs.value.flatMap(({ document }) => {
-      const title = catalogTitles[document.kind].get(document.id)
-      return title ? [{ key: documentKey(document), title, document }] : []
-    }),
-  )
+  const caseStudyLayout = computed(() => usesCaseStudyLayout(activeDocument.value))
+  const mastheadBack = computed(() => {
+    const current = activeDocument.value
+    return current && caseStudyLayout.value ? returnLink(current) : undefined
+  })
   const navigationPending = ref(false)
   const failedTarget = shallowRef<RouteLocationRaw>()
   const navigationError = computed(() => failedTarget.value !== undefined)
@@ -91,7 +101,6 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
   })
   const viewState = shallowRef<NavigationViewState>({})
   const origin = shallowRef<ReturnOrigin>()
-  const tabOrigins = new Map<string, ReturnOrigin>()
   let scroller: HTMLElement | null = null
   let activeEntry = ''
   const pendingPath = ref<string>()
@@ -133,7 +142,6 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
         storageKey,
         JSON.stringify({
           schemaVersion: 1,
-          tabs: sessionTabs.value,
           snapshots,
         }),
       )
@@ -282,14 +290,12 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
     const document = documentFromRoute(to)
     const persistedOrigin = readOrigin(state.portfolioOrigin)
     const destination =
-      document && catalogTitles[document.kind].has(document.id) ? document : undefined
+      document && documentIds[document.kind].has(document.id) ? document : undefined
     const nextOrigin = destination
       ? (persistedOrigin ??
         (knownEntry
           ? undefined
-          : (workspaceOrigin(from, oldEntry) ??
-            tabOrigins.get(documentKey(destination)) ??
-            priorOrigin)))
+          : (workspaceOrigin(from, oldEntry) ?? priorOrigin)))
       : undefined
     origin.value = nextOrigin
 
@@ -305,17 +311,6 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
           : null,
         portfolioRestore: undefined,
       })
-    }
-
-    if (destination) {
-      const key = documentKey(destination)
-      sessionTabs.value = visitTab(sessionTabs.value, destination, Date.now())
-      if (nextOrigin) tabOrigins.set(key, nextOrigin)
-      const openKeys = new Set(sessionTabs.value.map((tab) => documentKey(tab.document)))
-      for (const rememberedKey of tabOrigins.keys()) {
-        if (!openKeys.has(rememberedKey)) tabOrigins.delete(rememberedKey)
-      }
-      requestFlush()
     }
 
     const snapshot = !sameEntry
@@ -342,11 +337,7 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
   function start() {
     if (stopNavigation) return stopNavigation
     try {
-      const session = readNavigationSession(sessionStorage.getItem(storageKey), ({ kind, id }) =>
-        catalogTitles[kind].has(id),
-      )
-      sessionTabs.value = session.tabs
-      snapshots = session.snapshots
+      snapshots = readNavigationSession(sessionStorage.getItem(storageKey)).snapshots
     } catch {
       // Browser storage is optional.
     }
@@ -426,7 +417,7 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
   }
 
   async function openDocument(document: DocumentRef) {
-    if (catalogTitles[document.kind].has(document.id)) await push(routeForDocument(document))
+    if (documentIds[document.kind].has(document.id)) await push(routeForDocument(document))
   }
 
   function startWithSnapshot(saved: ReturnOrigin): RouteLocationRaw {
@@ -434,15 +425,11 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
     return { path, query, hash, state: { portfolioRestore: saved.entryKey } }
   }
 
-  function returnLink(document: DocumentRef): {
-    to: RouteLocationRaw
-    workspace: ReturnType<typeof documentWorkspace>
-    onClick: (event: MouseEvent) => Promise<void>
-  } {
+  function returnLink(document: DocumentRef): DocumentReturnLink {
     const from = origin.value
-    const workspace = document.kind === 'project' && from?.workspace === 'career'
-      ? 'career'
-      : documentWorkspace(document)
+    let workspace: DocumentReturnLink['workspace'] = documentWorkspace(document)
+    if (document.kind === 'project' && from?.workspace === 'career') workspace = 'career'
+    if (document.kind === 'project' && from?.workspace === 'overview') workspace = 'overview'
     const saved = from?.workspace === workspace ? from : undefined
     const to = saved ? startWithSnapshot(saved) : routeForWorkspace(workspace)
     return {
@@ -451,35 +438,21 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
       async onClick(event) {
         if (!plainClick(event)) return
         event.preventDefault()
+        if (workspace === 'overview' && saved && history.state.back === saved.url) {
+          router.back()
+          return
+        }
         await push(to)
       },
     }
-  }
-
-  async function closeDocument(key: string) {
-    const active = activeDocument.value
-    const remaining = sessionTabs.value.filter((tab) => documentKey(tab.document) !== key)
-    if (active && key === documentKey(active)) {
-      const mostRecent = remaining.reduce<SessionTab | undefined>(
-        (latest, item) => (!latest || item.lastVisitedAt > latest.lastVisitedAt ? item : latest),
-        undefined,
-      )
-      const fallback = origin.value
-        ? startWithSnapshot(origin.value)
-        : routeForWorkspace(documentWorkspace(active))
-      const moved = await push(mostRecent ? routeForDocument(mostRecent.document) : fallback)
-      if (!moved) return
-    }
-    sessionTabs.value = sessionTabs.value.filter((tab) => documentKey(tab.document) !== key)
-    tabOrigins.delete(key)
-    requestFlush()
   }
 
   onScopeDispose(() => stopNavigation?.())
 
   return {
     activeDocument,
-    tabs,
+    caseStudyLayout,
+    mastheadBack,
     navigationPending,
     actionNavigationPending,
     trackActionNavigation,
@@ -489,7 +462,6 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
     setScroller,
     projectRendered,
     openDocument,
-    closeDocument,
     returnLink,
     retryNavigation,
     reopenHref,

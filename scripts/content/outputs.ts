@@ -72,15 +72,38 @@ function projectPreview(project: Project): ProjectPreview | undefined {
   }
 }
 
-function projectSummary(project: Project, registry: Registry): ProjectSummary {
+function featuredCompanion(
+  project: Project,
+  assets: ReadonlyMap<string, AssetRecord>,
+): ProjectSummary['featuredCompanion'] {
+  const isPortrait = (id: string) => {
+    const asset = assets.get(id)
+    return asset?.kind === 'image' && asset.height > asset.width
+  }
+  const cover = project.cover?.assetId
+  if (!cover || !isPortrait(cover)) return undefined
+
+  const gallery = project.presentation.kind === 'mixed'
+    ? project.presentation.blocks.flatMap((block) => block.type === 'gallery' ? block.images : [])
+    : []
+  return [...(project.gallery ?? []), ...gallery]
+    .find(({ assetId }) => assetId !== cover && isPortrait(assetId))
+}
+
+function projectSummary(
+  project: Project,
+  registry: Registry,
+  assets: ReadonlyMap<string, AssetRecord>,
+): ProjectSummary {
   const {
     id, title, summary, kind, disclosure, categoryIds, technologyIds, tags = [], status, period,
-    featuredOrder, gridImportance, cover, related = [],
+    featuredOrder, gridImportance, gridOrientation, catalogCovers, cover, links, related = [],
   } = project
   const roleIds = projectRoleIds(project, registry.roles)
   return {
     id, title, summary, kind, disclosure, categoryIds, technologyIds, tags, status, period,
-    featuredOrder, gridImportance, cover, roleIds, related, preview: projectPreview(project),
+    featuredOrder, gridImportance, gridOrientation, catalogCovers, cover, links, roleIds, related, preview: projectPreview(project),
+    featuredCompanion: featuredCompanion(project, assets),
   }
 }
 
@@ -165,7 +188,7 @@ export async function prepareOutputs(
   staged.set('catalog.json', jsonText({
     ...eager,
     links: { ...eager.links, groups: eager.links.groups.filter((group) => group.links.length) },
-    projects: projects.map((project) => projectSummary(project, registry)),
+    projects: projects.map((project) => projectSummary(project, registry, assets)),
   }))
   staged.set('asset-manifest.json', jsonText(entries))
   staged.set('route-manifest.json', jsonText(routes))

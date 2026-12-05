@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "swiss-tech-capital-ag",
+  "name": "Swiss Tech Capital AG",
+  "website": "https://www.linkedin.com/company/swisstechcorp",
+  "disclosure": "public",
+  "roleIds": [
+    "swiss-tech-capital-mobile-application-developer"
+  ]
+}

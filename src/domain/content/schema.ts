@@ -377,6 +377,7 @@ export const projectBlockSchema = z.discriminatedUnion('type', [
     links: z.array(linkRefSchema).min(1),
     title: optionalText,
   }),
+  z.strictObject({ type: z.literal('pdf'), assetId: assetIdSchema, label: text, title: optionalText }),
   z.strictObject({ type: z.literal('custom'), key: presentationKeySchema, title: optionalText }),
 ])
 
@@ -411,6 +412,11 @@ export const projectSchema = z
     period: periodSchema.optional(),
     featuredOrder: order.optional(),
     gridImportance: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+    gridOrientation: z.enum(['portrait', 'landscape']).optional(),
+    catalogCovers: z.strictObject({
+      grid: assetIdSchema.optional(),
+      list: assetIdSchema.optional(),
+    }).optional(),
     cover: imageRefSchema.optional(),
     gallery: z.array(imageRefSchema).min(1).optional(),
     video: videoRefSchema.optional(),

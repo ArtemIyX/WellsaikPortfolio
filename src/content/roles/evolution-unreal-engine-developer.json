@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "evolution-unreal-engine-developer",
+  "studioId": "evolution",
+  "title": "Unreal Engine / C++ Developer",
+  "period": {
+    "start": {
+      "precision": "month",
+      "value": "2026-10"
+    },
+    "end": {
+      "kind": "ongoing"
+    }
+  },
+  "summary": "I work on LED and blue-screen workflows and integrate Unreal Engine with WebSocket backends and web frontends.",
+  "disclosure": "public"
+}

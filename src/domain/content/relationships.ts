@@ -50,6 +50,8 @@ export function collectAssetReferences(registry: Registry): AssetReference[] {
   registry.projects.forEach((project, index) => {
     const path = ['projects', index]
     add(project.cover?.assetId, 'image', [...path, 'cover', 'assetId'])
+    add(project.catalogCovers?.grid, 'image', [...path, 'catalogCovers', 'grid'])
+    add(project.catalogCovers?.list, 'image', [...path, 'catalogCovers', 'list'])
     project.gallery?.forEach((image, imageIndex) => {
       add(image.assetId, 'image', [...path, 'gallery', imageIndex, 'assetId'])
     })
@@ -67,6 +69,7 @@ export function collectAssetReferences(registry: Registry): AssetReference[] {
       if (block.type === 'diagram')
         add(block.image.assetId, 'image', [...blockPath, 'image', 'assetId'])
       if (block.type === 'video') video(block.video, [...blockPath, 'video'])
+      if (block.type === 'pdf') add(block.assetId, 'pdf', [...blockPath, 'assetId'])
     })
   })
 

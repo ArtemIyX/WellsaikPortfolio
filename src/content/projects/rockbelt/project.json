@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "rockbelt",
+  "title": "RockBelt",
+  "summary": "A turn-based strategy game for two to eight players, built in Unreal Engine 5 and published on itch.io in one month.",
+  "kind": "independent-game",
+  "disclosure": "public",
+  "categoryIds": [
+    "multiplayer-games"
+  ],
+  "technologyIds": [
+    "unreal-engine"
+  ],
+  "featuredOrder": 4,
+  "gridImportance": 1,
+  "catalogCovers": {
+    "list": "projects/rockbelt/explorer-list.webp"
+  },
+  "cover": {
+    "assetId": "projects/rockbelt/rock_1.webp",
+    "alt": "An overhead view of RockBelt units spread through the corridors of the board."
+  },
+  "gallery": [
+    {
+      "assetId": "projects/rockbelt/rock_1.webp",
+      "alt": "An overhead view of RockBelt units spread through the corridors of the board.",
+      "caption": "Board"
+    },
+    {
+      "assetId": "projects/rockbelt/rock_2.webp",
+      "alt": "An active RockBelt turn with the board on the left and the turn controls on the right.",
+      "caption": "Turn"
+    }
+  ],
+  "links": [
+    {
+      "label": "Get RockBelt on itch.io",
+      "url": "https://wellsaik.itch.io/rockbelt"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "rockbelt/presentation",
+    "searchText": "Lead programmer for a turn-based Unreal Engine 5 strategy game for two to eight players. Shipped to itch.io in one month with a roughly 40 MB Windows download, three playable unit types, and custom TCP multiplayer. Reached 240+ FPS in a test on a low-end laptop with no dedicated GPU. Game design by obychny_lis."
+  }
+}

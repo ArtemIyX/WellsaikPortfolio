@@ -14,6 +14,10 @@ const gradientTokens = new Set([
   '--background-hero-wash-portrait',
   '--background-project-tile',
   '--background-project-tile-caption',
+  '--background-wallet-hero',
+  '--background-performance-card',
+  '--background-performance-drift',
+  '--background-performance-sweep',
 ])
 
 const checks = [

@@ -1,7 +1,7 @@
 .projects-page {
   display: grid;
   gap: var(--space-4);
-  max-inline-size: var(--work-page-max);
+  max-inline-size: 96rem;
   min-inline-size: 0;
   box-sizing: content-box;
   margin-inline: auto;
@@ -10,16 +10,22 @@
 }
 
 .projects-header {
-  max-inline-size: var(--reading-max);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--space-4);
 }
 
-.project-results {
-  display: grid;
-  gap: clamp(var(--space-4), 2vi, var(--space-6));
-  min-inline-size: 0;
-}
+/* stylelint-disable selector-pseudo-class-no-unknown -- Vue scoped component selectors. */
+:deep([data-project-kind="games"]) { --project-kind-color: var(--color-accent); }
+:deep([data-project-kind="applications"]) { --project-kind-color: var(--color-success); }
+:deep([data-project-kind="tools"]) { --project-kind-color: color-mix(in srgb, var(--color-accent), var(--color-danger)); }
+:deep([data-project-kind="engineering"]) { --project-kind-color: var(--color-warm); }
+/* stylelint-enable selector-pseudo-class-no-unknown */
 
 .project-count {
+  margin-block-start: var(--space-2);
   color: var(--color-muted);
   font-size: var(--text-sm);
 }
@@ -70,27 +76,6 @@
   }
 }
 
-.result-section {
-  min-inline-size: 0;
-}
-
-.result-section h2 {
-  margin-block-end: var(--space-4);
-}
-
-.explorer-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  margin-block-end: var(--space-4);
-}
-
-.explorer-header h2 {
-  margin-block-end: 0;
-}
-
 .layout-switch {
   display: flex;
   flex-wrap: wrap;
@@ -119,36 +104,8 @@
   color: var(--color-text);
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) {
   .layout-switch a:hover {
     color: var(--color-text);
-    text-decoration: underline;
   }
-}
-
-.project-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-}
-
-@media (width >= 40rem) {
-  .project-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (width >= 64rem) {
-  .project-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.showcase-section h2 {
-  font-size: clamp(1.6rem, 1.25rem + 1vi, 2.25rem);
-}
-
-.showcase-entries {
-  display: grid;
-  gap: clamp(var(--space-6), 4.5vi, var(--space-12));
 }

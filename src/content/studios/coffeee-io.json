@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "coffeee-io",
+  "name": "Coffeee.io",
+  "disclosure": "public",
+  "roleIds": [
+    "coffeee-io-unreal-engine-developer"
+  ]
+}

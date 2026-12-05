@@ -9,6 +9,12 @@
   overflow-wrap: anywhere;
 }
 
+.project-case-study {
+  max-inline-size: 76rem;
+  gap: clamp(var(--space-8), 5vw, var(--space-16));
+  padding-block-start: clamp(2.5rem, 6vw, 6rem);
+}
+
 .recovery-actions {
   display: flex;
   flex-wrap: wrap;

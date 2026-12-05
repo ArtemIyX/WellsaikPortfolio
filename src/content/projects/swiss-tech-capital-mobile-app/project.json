@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "swiss-tech-capital-mobile-app",
+  "title": "Crypto Wallet",
+  "summary": "I led development of the Global Force wallet for iOS and Android, from C# and .NET MAUI architecture through App Store and Google Play releases.",
+  "kind": "application",
+  "disclosure": "public",
+  "categoryIds": [
+    "mobile-applications"
+  ],
+  "technologyIds": [
+    "csharp",
+    "dotnet",
+    "dotnet-maui",
+    "blazor",
+    "signalr",
+    "firebase"
+  ],
+  "status": "released",
+  "featuredOrder": 1,
+  "gridImportance": 2,
+  "gridOrientation": "portrait",
+  "catalogCovers": {
+    "grid": "projects/swiss-tech-capital-mobile-app/explorer-grid.webp",
+    "list": "projects/swiss-tech-capital-mobile-app/explorer-list.webp"
+  },
+  "cover": {
+    "assetId": "projects/swiss-tech-capital-mobile-app/cover.webp",
+    "alt": "Global Force promotional artwork with blue metallic curves and the product logo."
+  },
+  "gallery": [
+    {
+      "assetId": "projects/swiss-tech-capital-mobile-app/ui.webp",
+      "alt": "Global Force wallet preview showing balances and controls for sending, receiving, exchanging, and staking."
+    }
+  ],
+  "links": [
+    {
+      "label": "View on Microsoft Store",
+      "url": "https://apps.microsoft.com/detail/9mvv1pcs6js7"
+    }
+  ],
+  "presentation": {
+    "kind": "custom",
+    "key": "swiss-tech-capital-mobile-app/presentation",
+    "searchText": "Mobile Application Developer. .NET MAUI Blazor Hybrid wallet for iOS and Android with native push notifications, typed REST and Web3 clients, SignalR balance and transaction updates, certificate pinning, secure storage, and responsive asset lists. Managed phased releases and monitored crashes and analytics."
+  }
+}

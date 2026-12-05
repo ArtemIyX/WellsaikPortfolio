@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "coffeee-io-unreal-engine-developer",
+  "studioId": "coffeee-io",
+  "title": "Unreal Engine / C++ Developer",
+  "period": {
+    "start": {
+      "precision": "month",
+      "value": "2022-07"
+    },
+    "end": {
+      "kind": "ended",
+      "date": {
+        "precision": "month",
+        "value": "2023-06"
+      }
+    }
+  },
+  "summary": "I worked as a full-stack multiplayer developer, taking Unreal Engine 4 and 5 prototypes toward production for a low-latency third-person shooter.",
+  "responsibilities": [
+    "Built core C++ systems and optimized Blueprint frameworks in Unreal Engine 4 and 5.",
+    "Designed multiplayer architecture for dedicated servers, including lag compensation and client prediction.",
+    "Built custom TCP and UDP protocols with encryption and load balancing.",
+    "Developed C# microservices on .NET 6 and 7 using MySQL, Redis, and message queues.",
+    "Programmed third-person shooter mechanics, ability systems, AI, and animation Blueprints.",
+    "Maintained CI/CD workflows with GitHub Actions and Docker."
+  ],
+  "achievements": [
+    "Designed authoritative game servers to synchronize more than 1,000 concurrent players.",
+    "Developed custom matchmaking and live-ops telemetry for the shooter."
+  ],
+  "technologyIds": [
+    "unreal-engine",
+    "cpp",
+    "csharp",
+    "dotnet",
+    "mysql",
+    "redis",
+    "github-actions",
+    "docker"
+  ],
+  "projectIds": [
+    "coffeee-io-multiplayer-shooter"
+  ],
+  "disclosure": "public"
+}

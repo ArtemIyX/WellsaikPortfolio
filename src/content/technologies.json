@@ -1,0 +1,102 @@
+[
+  {
+    "id": "unreal-engine",
+    "label": "Unreal Engine",
+    "kind": "engine"
+  },
+  {
+    "id": "cpp",
+    "label": "C++",
+    "kind": "language"
+  },
+  {
+    "id": "csharp",
+    "label": "C#",
+    "kind": "language"
+  },
+  {
+    "id": "dotnet",
+    "label": ".NET",
+    "kind": "framework"
+  },
+  {
+    "id": "mysql",
+    "label": "MySQL",
+    "kind": "infrastructure"
+  },
+  {
+    "id": "redis",
+    "label": "Redis",
+    "kind": "infrastructure"
+  },
+  {
+    "id": "github-actions",
+    "label": "GitHub Actions",
+    "kind": "tool"
+  },
+  {
+    "id": "docker",
+    "label": "Docker",
+    "kind": "tool"
+  },
+  {
+    "id": "dotnet-maui",
+    "label": ".NET MAUI",
+    "kind": "framework"
+  },
+  {
+    "id": "blazor",
+    "label": "Blazor",
+    "kind": "framework"
+  },
+  {
+    "id": "signalr",
+    "label": "SignalR",
+    "kind": "library"
+  },
+  {
+    "id": "firebase",
+    "label": "Firebase",
+    "kind": "infrastructure"
+  },
+  {
+    "id": "blueprints",
+    "label": "Blueprints",
+    "kind": "tool"
+  },
+  {
+    "id": "custom-ecs",
+    "label": "Custom ECS",
+    "kind": "framework"
+  },
+  {
+    "id": "niagara",
+    "label": "Niagara",
+    "kind": "tool"
+  },
+  {
+    "id": "gameplay-ability-system",
+    "label": "Gameplay Ability System (GAS)",
+    "kind": "framework"
+  },
+  {
+    "id": "chaos-physics",
+    "label": "Chaos Physics",
+    "kind": "library"
+  },
+  {
+    "id": "tracy",
+    "label": "Tracy",
+    "kind": "tool"
+  },
+  {
+    "id": "renderdoc",
+    "label": "RenderDoc",
+    "kind": "tool"
+  },
+  {
+    "id": "git",
+    "label": "Git",
+    "kind": "tool"
+  }
+]

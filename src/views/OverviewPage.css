@@ -330,6 +330,7 @@
   z-index: 1;
   grid-area: 1 / 1;
   padding-block: 0;
+  translate: 0 calc(-3rem * var(--reveal-career-travel, 0));
   pointer-events: none;
 }
 

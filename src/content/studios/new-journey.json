@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "new-journey",
+  "name": "New Journey",
+  "website": "https://newjourney.online/en/",
+  "disclosure": "public",
+  "roleIds": [
+    "new-journey-senior-gameplay-programmer"
+  ]
+}

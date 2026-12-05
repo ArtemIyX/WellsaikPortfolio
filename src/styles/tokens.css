@@ -23,6 +23,34 @@
     radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 80%),
     linear-gradient(150deg, var(--color-elevated), var(--color-surface));
   --background-project-tile-caption: linear-gradient(transparent, var(--color-background) 35%);
+  --background-wallet-hero: radial-gradient(
+    ellipse 48% 49% at 56% 50%,
+    color-mix(in srgb, var(--color-button) 35%, transparent),
+    transparent 90%
+  );
+  --background-performance-card: linear-gradient(
+    120deg,
+    color-mix(in srgb, color-mix(in srgb, var(--color-button) 17%, var(--color-background)) 76%, transparent),
+    color-mix(in srgb, var(--color-background) 82%, transparent) 64%,
+    color-mix(in srgb, color-mix(in srgb, var(--color-button) 17%, var(--color-background)) 75%, transparent)
+  );
+  --background-performance-drift:
+    radial-gradient(
+      ellipse at 29% 42%,
+      color-mix(in srgb, var(--color-button) 31%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 69% 71%,
+      color-mix(in srgb, color-mix(in srgb, var(--color-button) 70%, var(--color-success)) 25%, transparent),
+      transparent 55%
+    );
+  --background-performance-sweep: linear-gradient(
+    115deg,
+    transparent 24%,
+    color-mix(in srgb, var(--color-accent) 10%, transparent) 46%,
+    transparent 61%
+  );
   --surface-overlay: var(--color-surface);
   --surface-scrim: rgb(12 14 18 / 45%);
   --surface-modal-scrim: rgb(12 14 18 / 78%);

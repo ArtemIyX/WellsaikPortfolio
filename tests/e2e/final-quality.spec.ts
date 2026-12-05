@@ -50,7 +50,7 @@ async function auditAccessibility(page: Page) {
     .map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(({ target }) => target) }))).toEqual([])
 }
 
-test('reopens a closed active document through Back and restores unique tabs on reload', async ({ page }) => {
+test('keeps browser history and reload usable without document tabs', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page, 'projects/', 'Projects')
   const main = page.getByRole('main')
@@ -63,31 +63,23 @@ test('reopens a closed active document through Back and restores unique tabs on 
   await keyboardActivate(main.getByRole('link', { name: studio, exact: true }).first())
   await expect(shellHeading(page, studio)).toBeFocused()
 
-  const tabs = documents(page)
-  await expect(tabs.getByRole('link')).toHaveText([renderer, visualizer, studio])
-  await keyboardActivate(tabs.getByRole('button', { name: 'Close ' + renderer, exact: true }))
-  await expect(tabs.getByRole('link')).toHaveText([visualizer, studio])
-  await expect(shellHeading(page, studio)).toBeVisible()
-
-  await keyboardActivate(tabs.getByRole('button', { name: 'Close ' + studio, exact: true }))
-  await expect(shellHeading(page, visualizer)).toBeFocused()
-  await expect(tabs.getByRole('link')).toHaveText([visualizer])
-  await expect(workspace(page).getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('aria-current', 'page')
-
+  await expect(documents(page)).toHaveCount(0)
   await page.goBack()
-  await expect(shellHeading(page, studio)).toBeFocused()
-  await expect(tabs.getByRole('link')).toHaveText([visualizer, studio])
-  await expect(workspace(page).getByRole('link', { name: 'Career', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(shellHeading(page, 'Career')).toBeVisible()
+  await page.goBack()
+  await expect(shellHeading(page, visualizer)).toBeFocused()
+  await expect(workspace(page).getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(documents(page)).toHaveCount(0)
 
+  await page.goForward()
+  await page.goForward()
+  await expect(shellHeading(page, studio)).toBeFocused()
   expect((await page.reload())?.status()).toBe(200)
   await expect(shellHeading(page, studio)).toBeFocused()
-  await expect(tabs.getByRole('link')).toHaveText([visualizer, studio])
-  await keyboardActivate(tabs.getByRole('link', { name: visualizer, exact: true }))
-  await expect(shellHeading(page, visualizer)).toBeFocused()
-  await expect(tabs.getByRole('link', { name: visualizer, exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(documents(page)).toHaveCount(0)
 })
 
-test('keeps in-memory tabs and background controls usable when Storage is denied', async ({ page }) => {
+test('keeps browser navigation and the background usable when Storage is denied', async ({ page }) => {
   await page.addInitScript(() => {
     const rejectStorage = () => { throw new DOMException('Storage denied', 'SecurityError') }
     Object.defineProperties(Storage.prototype, {
@@ -102,13 +94,12 @@ test('keeps in-memory tabs and background controls usable when Storage is denied
   await navigateWorkspace(page, 'Projects')
   await keyboardActivate(page.getByRole('main').getByRole('link', { name: visualizer, exact: true }))
   await expect(shellHeading(page, visualizer)).toBeFocused()
-  const tabs = documents(page).getByRole('link')
-  await expect(tabs).toHaveText([renderer, visualizer])
+  await expect(documents(page)).toHaveCount(0)
   await page.goBack()
   await expect(shellHeading(page, 'Projects')).toBeVisible()
   await page.goBack()
   await expect(shellHeading(page, renderer)).toBeFocused()
-  await expect(tabs).toHaveText([renderer, visualizer])
+  await expect(documents(page)).toHaveCount(0)
 
   const galaxy = page.locator('[data-galaxy-state]')
   await expect(galaxy).toHaveAttribute('data-galaxy-state', /^(ready|fallback)$/)
@@ -116,7 +107,7 @@ test('keeps in-memory tabs and background controls usable when Storage is denied
   await expect(page.getByRole('button', { name: /^(Pause|Resume) motion$/ })).toHaveCount(0)
   expect((await page.reload())?.status()).toBe(200)
   await expect(shellHeading(page, renderer)).toBeVisible()
-  await expect(tabs).toHaveText([renderer])
+  await expect(documents(page)).toHaveCount(0)
 })
 
 test('fits intermediate aspect ratios and keeps deep controls reachable with enlarged text', async ({ page, browserName }) => {
@@ -127,7 +118,7 @@ test('fits intermediate aspect ratios and keeps deep controls reachable with enl
     { size: [768, 1024], path: 'career/', title: 'Career', target: () => page.getByRole('main').getByRole('link', { name: studio, exact: true }).first() },
     { size: [1280, 720], path: 'projects/?view=explorer', title: 'Projects', target: () => page.getByRole('main').getByRole('link', { name: visualizer, exact: true }) },
     { size: [1600, 1200], path: '', title: 'Fixture Portfolio', target: () => page.getByRole('main').getByRole('link', { name: renderer, exact: true }) },
-    { size: [2560, 1080], path: 'projects/', title: 'Projects', target: () => page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: 'Explorer' }) },
+    { size: [2560, 1080], path: 'projects/', title: 'Projects', target: () => page.getByRole('navigation', { name: 'Project layout' }).getByRole('link', { name: 'List' }) },
     { size: [3840, 1080], path: 'projects/fixture-renderer/', title: renderer, target: () => page.getByRole('button', { name: galleryImage, exact: true }) },
   ] as const
 
@@ -177,7 +168,7 @@ test('keeps Projects bounded at sampled pixel densities in separate browser cont
     try {
       const page = await context.newPage()
       await open(page, 'projects/?view=explorer', 'Projects')
-      await expectReachable(page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: 'Explorer' }))
+      await expectReachable(page.getByRole('navigation', { name: 'Project layout' }).getByRole('link', { name: 'List' }))
       expect(await page.evaluate(() => window.devicePixelRatio)).toBe(deviceScaleFactor)
       const galaxy = page.locator('[data-galaxy-state]')
       await expect(galaxy).toHaveAttribute('data-galaxy-state', /^(ready|fallback)$/)
@@ -197,10 +188,10 @@ test('meets serious and critical axe checks on the Career timeline', async ({ pa
   await auditAccessibility(page)
 })
 
-test('meets serious and critical axe checks in Explorer Grid', async ({ page }) => {
+test('meets serious and critical axe checks in Projects Grid', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.route('**/assets/galaxy.worker-*.js', (route) => route.abort())
-  await open(page, 'projects/?view=explorer&layout=grid', 'Projects')
+  await open(page, 'projects/', 'Projects')
   await expect(page.getByRole('main').getByRole('link', { name: renderer, exact: true })).toBeVisible()
   await auditAccessibility(page)
 })
@@ -210,16 +201,16 @@ test('meets serious and critical axe checks in Projects, documents and modal sta
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.route('**/assets/galaxy.worker-*.js', (route) => route.abort())
   const main = page.getByRole('main')
-  await test.step('Showcase', async () => {
+  await test.step('Grid', async () => {
     await open(page, 'projects/', 'Projects')
-    await expect(main.getByRole('heading', { name: 'Featured projects', exact: true })).toBeVisible()
+    await expect(main.getByRole('region', { name: 'All projects' })).toBeVisible()
     await auditAccessibility(page)
   })
 
-  const modes = main.getByRole('navigation', { name: 'Project views' })
-  await test.step('Explorer', async () => {
-    await modes.getByRole('link', { name: 'Explorer', exact: true }).click()
-    await expect(main.getByRole('heading', { name: 'All projects' })).toBeVisible()
+  await test.step('List', async () => {
+    const list = main.getByRole('navigation', { name: 'Project layout' }).getByRole('link', { name: 'List' })
+    await list.click()
+    await expect(list).toHaveAttribute('aria-current', 'page')
     await auditAccessibility(page)
   })
   await test.step('Custom project presentation', async () => {

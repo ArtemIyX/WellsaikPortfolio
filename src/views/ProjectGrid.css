@@ -1,0 +1,69 @@
+.project-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.project-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.project-legend li::before {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--project-kind-color);
+  content: '';
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile-cell {
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+
+.tile-cell[data-importance="3"] {
+  grid-column: span 2;
+}
+
+.project-grid:not([data-packed]) .tile-cell[data-orientation="portrait"] {
+  grid-row: span 2;
+}
+
+.project-grid:not([data-packed]) :deep([data-orientation="portrait"] .project-tile) {
+  min-block-size: auto;
+  aspect-ratio: 3 / 4;
+}
+
+.project-grid:not([data-packed]) :deep([data-orientation="landscape"] .project-tile) {
+  block-size: auto;
+  min-block-size: 0;
+  aspect-ratio: 3 / 2;
+}
+
+.project-grid[data-packed] {
+  --packed-tile-min-height: 0;
+
+  position: relative;
+  display: block;
+}
+
+[data-packed] .tile-cell {
+  position: absolute;
+  padding: 0.2rem;
+}

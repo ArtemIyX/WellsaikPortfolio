@@ -142,7 +142,7 @@ test('reopens the intended route after an import failure survives an in-app retr
   await project.click()
   await expect(errorHeading(page)).toBeFocused()
   expect(attempts).toBeGreaterThan(0)
-  await expect(page).toHaveURL(/\/projects\/\?view=explorer$/)
+  await expect(page).toHaveURL(/\/projects\/\?layout=list$/)
   await workspace(page).getByRole('button', { name: 'Retry', exact: true }).click()
   const reopen = workspace(page).getByRole('link', { name: 'Reopen page', exact: true })
   await expect(reopen).toHaveAttribute('href', projectPath)

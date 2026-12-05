@@ -1,0 +1,86 @@
+.work {
+  display: grid;
+  gap: clamp(var(--space-5), 4vw, var(--space-8));
+}
+
+.work h2,
+.work h3 {
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+}
+
+.work h2 { font-size: clamp(2.15rem, 5vw, 4.4rem); }
+.work h3 { font-size: clamp(1.35rem, 2.8vw, 2.2rem); }
+.work p { color: var(--color-muted); }
+
+.intro {
+  max-inline-size: 58ch;
+  margin-block-start: var(--space-3);
+  font-size: clamp(1rem, 1.7vw, 1.2rem);
+}
+
+.features {
+  display: grid;
+  gap: clamp(var(--space-4), 3vw, var(--space-8));
+}
+
+.feature {
+  overflow: clip;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-media);
+  background: var(--background-project-tile);
+}
+
+.shot {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+  padding: 0;
+  border: 0;
+  background: var(--color-elevated);
+  cursor: zoom-in;
+}
+
+.shot:focus-visible { outline-offset: -4px; }
+
+.shot img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.feature-copy {
+  display: grid;
+  gap: var(--space-2);
+  padding: clamp(var(--space-4), 3vw, var(--space-8));
+}
+
+.stack {
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.screenshot-dialog {
+  inline-size: fit-content;
+  max-inline-size: min(86rem, 100% - var(--space-6));
+}
+
+.screenshot-dialog img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 76dvh;
+  margin-inline: auto;
+}
+
+@media (width > 36rem) {
+  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shot img { transition: scale 420ms var(--easing-standard); }
+  .shot:is(:hover, :focus-visible) img { scale: 1.04; }
+}

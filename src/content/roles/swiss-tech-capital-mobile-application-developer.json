@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "swiss-tech-capital-mobile-application-developer",
+  "studioId": "swiss-tech-capital-ag",
+  "title": "Mobile Application Developer",
+  "period": {
+    "start": {
+      "precision": "month",
+      "value": "2024-05"
+    },
+    "end": {
+      "kind": "ended",
+      "date": {
+        "precision": "month",
+        "value": "2025-07"
+      }
+    }
+  },
+  "summary": "I owned the full lifecycle of a cross-platform consumer app for iOS and Android, from architecture and CI/CD through App Store and Google Play releases. I built it in C# on .NET 6 and 7 using .NET MAUI.",
+  "responsibilities": [
+    "Built a .NET MAUI Blazor Hybrid app with custom handlers, effects, dependency injection, and Shell navigation.",
+    "Integrated native iOS and Android SDKs and wired up push notifications through APNs and FCM.",
+    "Implemented certificate pinning and secure storage using Keychain and Android Keystore, following OWASP MASVS requirements.",
+    "Used list virtualization, incremental loading, image caching, and memory profiling to support smooth 60 fps scrolling.",
+    "Integrated typed REST clients and Web3 RPC calls, with live balance and transaction feeds over SignalR.",
+    "Managed store assets and phased releases, and monitored crashes and analytics in App Center and Firebase."
+  ],
+  "technologyIds": [
+    "csharp",
+    "dotnet",
+    "dotnet-maui",
+    "blazor",
+    "signalr",
+    "firebase"
+  ],
+  "projectIds": [
+    "swiss-tech-capital-mobile-app"
+  ],
+  "disclosure": "public"
+}

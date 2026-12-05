@@ -6,7 +6,7 @@ import {
   type RouterHistory,
 } from 'vue-router'
 import { catalog, routeMetadata } from '@/domain/content/catalog'
-import { parseExplorerLayout, parseProjectMode, serializeProjectMode } from './project-query'
+import { parseProjectLayout, serializeProjectLayout } from './project-query'
 import { updateRouteHead } from './route-head'
 import { documentFromRoute, routeForDocument, routeForWorkspace, workspaces } from './routes'
 
@@ -102,7 +102,7 @@ export function createPortfolioRouter(
     } else if (to.meta.workspace) {
       const query =
         to.name === 'projects'
-          ? serializeProjectMode(parseProjectMode(to.query), parseExplorerLayout(to.query))
+          ? serializeProjectLayout(parseProjectLayout(to.query))
           : to.query
       target = { ...routeForWorkspace(to.meta.workspace, query), hash: to.hash }
     } else {
