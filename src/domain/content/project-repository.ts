@@ -77,7 +77,6 @@ function isMarkdown(value: unknown): value is MarkdownDocument {
   return (
     isRecord(value) &&
     typeof value.html === 'string' &&
-    typeof value.searchText === 'string' &&
     Array.isArray(value.headings) &&
     value.headings.every(isHeading)
   )

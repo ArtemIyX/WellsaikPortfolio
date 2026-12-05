@@ -1,11 +1,11 @@
 import path from 'node:path'
-import type { ProjectSummary, RouteMetadata } from '../../src/domain/content/catalog-types'
+import type { ProjectPreview, ProjectSummary, RouteMetadata } from '../../src/domain/content/catalog-types'
 import { projectResources, type MarkdownDocument } from '../../src/domain/content/document-types'
 import type { Registry } from '../../src/domain/content/schema'
-import type { SearchDocument } from '../../src/domain/content/search-document'
 import { projectRoleIds } from '../../src/domain/content/relationships'
+import { linksPageTitle } from '../../src/router/routes'
 import { codePointOrder, displayPath, errorMessage, inspectPath, readProjectText } from './files'
-import { compileMarkdown, searchBodyLimit } from './markdown'
+import { compileMarkdown } from './markdown'
 import { ContentErrors } from './registry'
 
 type Project = Registry['projects'][number]
@@ -17,7 +17,7 @@ type Documents = {
 
 const entryRoutePaths = [
   ['/', 'Overview'], ['/career/', 'Career'], ['/projects/', 'Projects'],
-  ['/links/', 'Links'], ['/contacts/', 'Contacts'],
+  ['/links/', linksPageTitle], ['/contacts/', 'Contacts'],
 ] as const
 
 function routeManifest(registry: Registry, assets: ReadonlyMap<string, AssetRecord>): RouteMetadata[] {
@@ -54,27 +54,34 @@ function routeManifest(registry: Registry, assets: ReadonlyMap<string, AssetReco
   ].sort((a, b) => codePointOrder(a.path, b.path))
 }
 
+function projectPreview(project: Project): ProjectPreview | undefined {
+  if (project.cover) return undefined
+
+  const galleryImage = project.gallery?.[0]
+  if (galleryImage) return { kind: 'image', image: galleryImage }
+  if (project.video) return { kind: 'video', video: project.video }
+
+  if (project.presentation.kind === 'mixed') {
+    for (const block of project.presentation.blocks) {
+      if (block.type === 'gallery' && block.images[0]) {
+        return { kind: 'image', image: block.images[0] }
+      }
+      if (block.type === 'diagram') return { kind: 'image', image: block.image }
+      if (block.type === 'video') return { kind: 'video', video: block.video }
+    }
+  }
+}
+
 function projectSummary(project: Project, registry: Registry): ProjectSummary {
   const {
     id, title, summary, kind, disclosure, categoryIds, technologyIds, tags = [], status, period,
-    featuredOrder, cover, related = [],
+    featuredOrder, gridImportance, cover, related = [],
   } = project
   const roleIds = projectRoleIds(project, registry.roles)
-  return { id, title, summary, kind, disclosure, categoryIds, technologyIds, tags, status, period, featuredOrder, cover, roleIds, related }
-}
-
-function searchDocument(project: Project, documents: Documents, registry: Registry): SearchDocument {
-  const categories = registry.categories.filter((category) => project.categoryIds.includes(category.id))
-    .map((category) => category.label).join(' ')
-  const technologies = registry.technologies.filter((technology) => project.technologyIds.includes(technology.id))
-    .flatMap((technology) => [technology.label, ...(technology.aliases ?? [])]).join(' ')
-  const { id, title, summary, categoryIds, technologyIds } = project
-  const body = [
-    project.searchText,
-    project.presentation.kind === 'custom' ? project.presentation.searchText : undefined,
-    ...Object.values(documents.markdown).map((document) => document.searchText),
-  ].filter(Boolean).join(' ').slice(0, searchBodyLimit)
-  return { id, title, summary, categoryIds, technologyIds, categories, technologies, tags: project.tags?.join(' ') ?? '', body }
+  return {
+    id, title, summary, kind, disclosure, categoryIds, technologyIds, tags, status, period,
+    featuredOrder, gridImportance, cover, roleIds, related, preview: projectPreview(project),
+  }
 }
 
 const presentationKey = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -104,7 +111,6 @@ export async function prepareOutputs(
   const detailImports = new Map<string, string>()
   const markdownImports = new Map<string, string>()
   const presentationImports = new Map<string, string>()
-  const search: SearchDocument[] = []
   const errors: string[] = []
 
   for (const project of projects) {
@@ -153,7 +159,6 @@ export async function prepareOutputs(
       markdownImports.set(project.id, './' + target)
       staged.set(target, jsonText(documents))
     }
-    search.push(searchDocument(project, documents, registry))
   }
   if (errors.length) throw new ContentErrors(errors)
 
@@ -164,7 +169,6 @@ export async function prepareOutputs(
   }))
   staged.set('asset-manifest.json', jsonText(entries))
   staged.set('route-manifest.json', jsonText(routes))
-  staged.set('search-documents.json', jsonText(search))
   staged.set('project-loaders.ts', loaderSource('projectLoaders', detailImports, true))
   staged.set('markdown-loaders.ts', loaderSource('markdownLoaders', markdownImports, true))
   staged.set('presentation-loaders.ts', loaderSource('presentationLoaders', presentationImports, false))

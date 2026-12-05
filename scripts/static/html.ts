@@ -1,6 +1,6 @@
 import type { RouteMetadata } from '../../src/domain/content/catalog-types'
 import { routeHeadAttribute, routeHeadEntries } from '../../src/domain/content/route-head'
-import { workspaces } from '../../src/router/routes'
+import { linksPageTitle, workspaces } from '../../src/router/routes'
 import type { StaticConfig } from './config'
 
 const headMarkers = ['<!-- portfolio-head:start -->', '<!-- portfolio-head:end -->'] as const
@@ -167,7 +167,7 @@ function renderHead(title: string, route: RouteMetadata | undefined) {
 function pageHeading(route: RouteMetadata, catalog: StaticConfig['catalog']): string {
   if (route.path === '/') return catalog.profile.name
   const workspace = workspaces.find(({ path }) => path === route.path)
-  if (workspace) return workspace.label
+  if (workspace) return workspace.id === 'links' ? linksPageTitle : workspace.label
   const project = catalog.projects.find(({ id }) => route.path === '/projects/' + id + '/')
   if (project) return project.title
   const studio = catalog.studios.find(({ id }) => route.path === '/career/studios/' + id + '/')

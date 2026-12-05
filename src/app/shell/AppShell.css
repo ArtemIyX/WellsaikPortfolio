@@ -7,11 +7,62 @@
   flex-direction: column;
 }
 
-.workspace {
+@media (prefers-reduced-motion: no-preference) {
+  .shell[data-opening] {
+    --opening-duration: 240ms;
+    --opening-ease: cubic-bezier(0.39, 0.575, 0.565, 1);
+  }
+
+  .shell[data-opening] > .shell-header {
+    animation: open-header var(--opening-duration) var(--opening-ease) var(--duration-instant) backwards;
+  }
+
+  .shell[data-opening] > .shell-tabs,
+  .shell[data-opening]:not([data-opening-overview]) > .workspace-scroll,
+  .shell[data-opening-overview] .shell-status {
+    animation: open-content var(--opening-duration) var(--opening-ease) 200ms backwards;
+  }
+
+  .shell[data-opening-overview] .route-state {
+    animation: open-content var(--opening-duration) var(--opening-ease) backwards;
+  }
+}
+
+@keyframes open-header {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+@keyframes open-content {
+  from {
+    opacity: 0;
+  }
+}
+
+.shell:has(.project-story[data-scroll-reveal]) > .shell-header {
+  position: sticky;
+  inset-block-start: 0;
+}
+
+.workspace-scroll {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-inline-size: 0;
   min-block-size: 0;
+}
+
+.workspace {
+  flex: 1 0 auto;
+  min-inline-size: 0;
   scroll-margin-block: var(--space-4);
+}
+
+.workspace-centered,
+.workspace-centered > .workspace-route {
+  display: grid;
 }
 
 .route-state {
@@ -41,8 +92,8 @@
     block-size: 100dvh;
   }
 
-  .workspace {
+  .workspace-scroll {
     overflow: auto;
-    scrollbar-gutter: stable both-edges;
+    scrollbar-width: none;
   }
 }

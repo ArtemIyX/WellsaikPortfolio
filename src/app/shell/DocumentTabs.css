@@ -1,6 +1,6 @@
 .documents {
-  background: var(--color-surface);
-  border-block-end: var(--border-width) solid var(--color-border);
+  background: var(--surface-feature);
+  border-block-end: var(--border-width) solid var(--divider-subtle);
   min-inline-size: 0;
 }
 

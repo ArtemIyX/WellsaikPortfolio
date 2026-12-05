@@ -1,5 +1,7 @@
 import type { LocationQueryRaw, RouteLocationNormalized } from 'vue-router'
 
+export const linksPageTitle = 'Around the web'
+
 export const workspaces = [
   { id: 'overview', label: 'Overview', path: '/' },
   { id: 'career', label: 'Career', path: '/career/' },

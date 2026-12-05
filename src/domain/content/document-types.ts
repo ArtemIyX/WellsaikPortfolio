@@ -2,7 +2,6 @@ import type { Project, Technology } from './schema'
 
 export interface MarkdownDocument {
   html: string
-  searchText: string
   headings: readonly { id: string; label: string; level: number }[]
 }
 

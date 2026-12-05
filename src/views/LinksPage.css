@@ -1,0 +1,159 @@
+.links-page {
+  display: grid;
+  min-inline-size: 0;
+  padding: clamp(2.5rem, 7vb, 5rem) var(--gutter);
+  place-items: center;
+}
+
+.links-content {
+  inline-size: min(100%, 36rem);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.links-heading {
+  margin-block-end: clamp(1.75rem, 5vi, 2.75rem);
+  text-align: center;
+}
+
+.links-heading h1 {
+  margin: 0;
+  font-size: clamp(2.375rem, 7vi, 4.5rem);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.07em;
+  text-wrap: balance;
+}
+
+.links-heading p,
+.links-empty {
+  margin: var(--space-3) 0 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.link-groups {
+  display: grid;
+  max-inline-size: 28rem;
+  margin-inline: auto;
+  gap: var(--space-8);
+}
+
+.link-group {
+  min-inline-size: 0;
+}
+
+.link-group h2 {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  text-align: center;
+}
+
+.link-stack {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.platform-link {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  min-block-size: 3.75rem;
+  padding: var(--space-2) var(--space-4);
+  gap: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-media);
+  background: var(--background-project-tile);
+  color: var(--color-text);
+  font-size: var(--text-body);
+  font-weight: 620;
+  line-height: var(--line-heading);
+  text-decoration: none;
+}
+
+.platform-copy {
+  display: grid;
+  grid-column: 2;
+  min-inline-size: 0;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.platform-description {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.platform-mark {
+  display: grid;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-elevated);
+  color: var(--color-accent);
+  place-items: center;
+}
+
+
+
+.platform-link:focus-visible,
+.platform-link:active {
+  border-color: var(--color-accent);
+  color: var(--color-button-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .platform-link:hover {
+    border-color: var(--color-accent);
+    color: var(--color-button-text);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .links-heading {
+    animation: links-arrive 470ms var(--easing-standard) backwards;
+  }
+
+  .link-stack > li:not(:focus-within) {
+    animation: links-arrive 480ms var(--easing-standard) backwards;
+    animation-delay: calc(130ms + min(var(--link-index), 9) * 78ms);
+  }
+
+  .platform-link {
+    transition:
+      border-color var(--duration-normal) var(--easing-standard),
+      color var(--duration-normal) var(--easing-standard),
+      scale var(--duration-fast) var(--easing-standard),
+      translate var(--duration-slow) var(--easing-standard);
+  }
+
+  .platform-link:active {
+    scale: 0.985;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .platform-link:hover:not(:active) {
+    translate: 0 -0.125rem;
+  }
+}
+
+@media (width < 25rem) {
+  .platform-link {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+}
+
+@keyframes links-arrive {
+  from {
+    opacity: 0;
+    translate: 0 0.65rem;
+  }
+}

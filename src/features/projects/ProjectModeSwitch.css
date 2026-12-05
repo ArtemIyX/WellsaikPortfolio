@@ -5,7 +5,6 @@
   align-items: center;
   justify-self: start;
   max-inline-size: 100%;
-  border-block-end: var(--border-width) solid var(--color-border);
 }
 
 .mode-switch a {
@@ -23,7 +22,6 @@
 .mode-switch a[aria-current="page"] {
   border-block-end-color: var(--color-accent);
   color: var(--color-text);
-  background: var(--color-surface);
 }
 
 @media (hover: hover) and (pointer: fine) {

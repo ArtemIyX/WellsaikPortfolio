@@ -6,7 +6,6 @@ interface GalaxyBackgroundOptions {
   host: Readonly<Ref<HTMLDivElement | null>>
   canvas: Readonly<Ref<HTMLCanvasElement | null>>
   exposure: () => number
-  onStateChange: (value: Readonly<GalaxyState>) => void
 }
 
 export function useGalaxyBackground(options: GalaxyBackgroundOptions) {
@@ -26,7 +25,6 @@ export function useGalaxyBackground(options: GalaxyBackgroundOptions) {
       initialExposure: options.exposure(),
       onStateChange: (next) => {
         state.value = next
-        options.onStateChange(next)
       },
       onCanvasInvalidated: () => canvasKey.value++,
     })
@@ -35,14 +33,10 @@ export function useGalaxyBackground(options: GalaxyBackgroundOptions) {
 
   watch(options.exposure, (exposure) => controller?.setExposure(exposure))
 
-  function setPaused(paused: boolean) {
-    controller?.setPaused(paused)
-  }
-
   onBeforeUnmount(() => {
     controller?.dispose()
     controller = undefined
   })
 
-  return { state, canvasKey, setPaused }
+  return { state, canvasKey }
 }

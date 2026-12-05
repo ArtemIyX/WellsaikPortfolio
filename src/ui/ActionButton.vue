@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useControlPress } from './useControlPress'
+
+const { pressed, pressEvents } = useControlPress()
+
 const props = withDefaults(
   defineProps<{
     variant?: 'primary' | 'secondary' | 'quiet'
@@ -23,6 +27,8 @@ function activate(event: MouseEvent) {
   <button
     class="control"
     :data-variant="variant"
+    :data-pressed="pressed || undefined"
+    v-on="pressEvents"
     :type="type"
     :disabled="disabled"
     :aria-disabled="busy || undefined"

@@ -21,7 +21,7 @@ export type GalaxyCommand =
   | { type: 'resize'; generation: number; size: GalaxySize }
   | { type: 'exposure'; generation: number; value: number }
   | { type: 'visibility'; generation: number; visible: boolean }
-  | { type: 'motion'; generation: number; paused: boolean; reducedMotion: boolean }
+  | { type: 'motion'; generation: number; reducedMotion: boolean }
   | { type: 'dispose'; generation: number }
 
 export type GalaxyEvent =
@@ -110,7 +110,7 @@ export function isGalaxyCommand(value: unknown): value is GalaxyCommand {
     case 'visibility':
       return typeof value.visible === 'boolean'
     case 'motion':
-      return typeof value.paused === 'boolean' && typeof value.reducedMotion === 'boolean'
+      return typeof value.reducedMotion === 'boolean'
     case 'dispose':
       return true
     default:

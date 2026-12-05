@@ -17,6 +17,15 @@
   text-decoration-thickness: var(--border-width);
 }
 
+.project-return-career {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.project-return-career:is(:hover, :focus-visible) {
+  color: var(--color-accent);
+}
+
 .project-intro {
   display: grid;
   gap: var(--space-3);

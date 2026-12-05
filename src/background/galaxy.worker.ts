@@ -20,7 +20,6 @@ export class GalaxyWorkerSession {
   #quality: ReturnType<typeof createQualityState>
   #renderer?: ReturnType<WorkerOptions['createRenderer']>
   #gl?: WebGL2RenderingContext
-  #paused = false
   #reducedMotion: boolean
   #visible = false
   #lost = false
@@ -100,7 +99,6 @@ export class GalaxyWorkerSession {
         break
       case 'motion': {
         const wasAnimated = this.#isAnimated()
-        this.#paused = command.paused
         this.#reducedMotion = command.reducedMotion
         if (wasAnimated !== this.#isAnimated()) this.#stopCadence()
         break
@@ -117,7 +115,7 @@ export class GalaxyWorkerSession {
   }
 
   #isAnimated() {
-    return this.#visible && !this.#paused && !this.#reducedMotion
+    return this.#visible && !this.#reducedMotion
   }
 
   #canDraw() {

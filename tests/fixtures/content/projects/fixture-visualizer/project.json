@@ -13,6 +13,7 @@
     "webgl"
   ],
   "featuredOrder": 1,
+  "gridImportance": 2,
   "presentation": {
     "kind": "custom",
     "key": "fixture-visualizer/presentation",

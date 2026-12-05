@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
+const overviewChunk = /\/assets\/OverviewPage-[\w-]+\.js(?:\?|$)/
+const linksChunk = /\/assets\/LinksPage-[\w-]+\.js(?:\?|$)/
 const projectChunk = /\/assets\/ProjectDetailPage-[\w-]+\.js(?:\?|$)/
 const projectPath = '/portfolio-engine/projects/fixture-toolkit/'
 
@@ -25,6 +27,68 @@ async function startFromExplorer(page: Page) {
   return workspace(page).getByRole('link', { name: 'Fixture toolkit', exact: true })
 }
 
+test('keeps the active panel visible while a quick first switch loads', async ({ page }) => {
+  let requested = false
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => { release = resolve })
+  await page.route(linksChunk, async (route) => {
+    requested = true
+    await gate
+    await route.continue()
+  })
+
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const time = new Date('2026-03-01T10:00:00Z')
+    await page.clock.install({ time })
+    await page.clock.pauseAt(new Date(time.getTime() + 1_000))
+    await page.goto('./')
+    const active = workspace(page).getByRole('heading', { name: 'Fixture Portfolio', level: 1 })
+    await expect(active).toBeVisible()
+    expect(requested).toBe(false)
+    await page.getByRole('link', { name: 'Links', exact: true }).evaluate((link: HTMLAnchorElement) => link.click())
+    await expect.poll(() => requested).toBe(true)
+    await page.clock.runFor(75)
+    await expect(active).toBeVisible()
+    await expect(loading(page)).toHaveCount(0)
+
+    release()
+    await expect(workspace(page).getByRole('heading', { name: 'Around the web', level: 1 })).toBeVisible()
+    await page.clock.runFor(250)
+    await expect(loading(page)).toHaveCount(0)
+  } finally {
+    release()
+  }
+})
+
+test('starts an Overview refresh with the Overview galaxy exposure', async ({ page }) => {
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => { release = resolve })
+  await page.route(overviewChunk, async (route) => {
+    await gate
+    await route.continue()
+  })
+
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const time = new Date('2026-03-01T10:00:00Z')
+    await page.clock.install({ time })
+    await page.clock.pauseAt(new Date(time.getTime() + 1_000))
+    await page.goto('./', { waitUntil: 'domcontentloaded' })
+    const galaxy = page.locator('[data-galaxy-state]')
+    await expect(galaxy).toHaveClass(/\bgalaxy-prominent\b/)
+    await expect(loading(page)).toHaveCount(0)
+    await page.clock.runFor(250)
+    await expect(loading(page)).toBeAttached()
+
+    release()
+    await expect(workspace(page).getByRole('heading', { name: 'Fixture Portfolio', level: 1 })).toBeVisible()
+    await expect(galaxy).toHaveClass(/\bgalaxy-prominent\b/)
+  } finally {
+    release()
+  }
+})
+
 test('times out a held route chunk and retries the actual in-flight download', async ({ page }) => {
   let requested = false
   let release!: () => void
@@ -40,9 +104,12 @@ test('times out a held route chunk and retries the actual in-flight download', a
     await page.clock.install()
     const project = await startFromExplorer(page)
     expect(requested).toBe(false)
+    const outgoing = workspace(page).locator('h1').filter({ hasText: /^Projects$/ })
     await project.click()
     await expect.poll(() => requested).toBe(true)
     await expect(loading(page)).toBeAttached()
+    await expect(outgoing).toBeAttached()
+    await expect(outgoing).toBeHidden()
     await expect(targetHeading(page)).toHaveCount(0)
 
     await page.clock.fastForward(12_001)

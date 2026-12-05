@@ -1,4 +1,5 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { catalog } from '../../src/domain/content/catalog'
@@ -36,7 +37,7 @@ async function renderOverview() {
     ],
   })
   await router.push({ name: 'overview' })
-  return mount(OverviewPage, { global: { plugins: [router] } })
+  return mount(OverviewPage, { global: { plugins: [router, createPinia()] } })
 }
 
 describe('Overview', () => {
@@ -65,14 +66,8 @@ describe('Overview', () => {
 
   it('honors profile selection order independently of catalog and Showcase ranks', async () => {
     catalog.profile.featuredProjectIds = ['fixture-visualizer', 'fixture-renderer']
-    catalog.profile.highlights = [
-      { label: 'Second phase', detail: 'Built the display.', projectId: 'fixture-visualizer' },
-      { label: 'First phase', detail: 'Prepared the rendering pipeline.', roleId: 'fixture-engineer' },
-      { label: 'Independent work', detail: 'Wrote the supporting documentation.' },
-    ]
     const view = await renderOverview()
     const projects = view.get('[aria-labelledby="selected-projects"]')
-    const highlights = view.get('[aria-labelledby="career-highlights"]')
 
     expect(projects.findAll('h3').map((heading) => heading.text())).toEqual([
       'Fixture visualizer',
@@ -82,30 +77,55 @@ describe('Overview', () => {
       '/portfolio-engine/projects/fixture-visualizer/',
       '/portfolio-engine/projects/fixture-renderer/',
     ])
-    expect(highlights.findAll('h3').map((heading) => heading.text())).toEqual([
-      'Second phase',
-      'First phase',
-      'Independent work',
-    ])
-    expect(highlights.get('a[aria-label="View project for Second phase"]').attributes('href')).toBe(
-      '/portfolio-engine/projects/fixture-visualizer/',
-    )
-    expect(highlights.get('a[aria-label="View studio for First phase"]').attributes('href')).toBe(
-      '/portfolio-engine/career/studios/fixture-studio/',
-    )
-    expect(highlights.findAll('.highlight-links')).toHaveLength(2)
   })
 
-  it('omits absent optional identity, selection, highlights, and CV', async () => {
+  it('shows the latest started ongoing role and links Career to the full timeline', async () => {
+    const ongoing = catalog.roles.find((role) => role.period?.end.kind === 'ongoing')
+    if (!ongoing) throw new Error('Missing ongoing employment fixture')
+    catalog.roles = [
+      ...catalog.roles,
+      {
+        ...ongoing,
+        id: 'later-started-role',
+        title: 'Latest ongoing role',
+        period: { start: { precision: 'month', value: '2024-06' }, end: { kind: 'ongoing' } },
+      },
+      {
+        ...ongoing,
+        id: 'future-role',
+        title: 'Future role',
+        period: { start: { precision: 'year', value: '2199' }, end: { kind: 'ongoing' } },
+      },
+    ]
+    const view = await renderOverview()
+    const career = view.get('[aria-labelledby="overview-career-title"]')
+    const link = career.get('h2 a')
+    expect(link.text()).toBe('Career history')
+    expect(career.findAll('a')).toHaveLength(1)
+    expect(link.attributes('href')).toBe('/portfolio-engine/career/')
+    expect(career.get('.overview-current-role').text()).toBe('Latest ongoing role · Fixture studio')
+    expect(career.findAll('.overview-career-dates').map((label) =>
+      label.findAll('strong, span').map((part) => part.text()),
+    )).toEqual([
+      ['Fixture studio', '2019–2023'],
+      ['Fixture studio', '2022–Present'],
+      ['Fixture studio', '2024–Present'],
+    ])
+  })
+
+  it('keeps the Career link when no current role or selected projects are authored', async () => {
     catalog.profile.featuredProjectIds = []
-    delete catalog.profile.highlights
+    catalog.roles = catalog.roles.filter((role) => !role.period)
     delete catalog.profile.specialization
     delete catalog.profile.location
     delete catalog.contacts.cv
     const view = await renderOverview()
 
     expect(view.find('.profile-details').exists()).toBe(false)
-    expect(view.find('.portfolio-sections').exists()).toBe(false)
+    expect(view.find('[aria-labelledby="selected-projects"]').exists()).toBe(false)
+    expect(view.get('#overview-career-title a').text()).toBe('Career history')
+    expect(view.find('.overview-career-timeline').exists()).toBe(false)
+    expect(view.find('.overview-current-role').exists()).toBe(false)
     expect(view.findAll('.actions a').map((link) => link.text())).toEqual(['View projects', 'View career'])
     expect(view.find('img, video').exists()).toBe(false)
     expect(view.find('[aria-busy="true"]').exists()).toBe(false)

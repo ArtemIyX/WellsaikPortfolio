@@ -1,6 +1,21 @@
 import { assetRecord, assetUrl } from '@/domain/content/catalog'
 import type { Contacts } from '@/domain/content/schema'
 
+const platforms = [
+  { icon: 'linkedin', domains: ['linkedin.com'] },
+  { icon: 'github', domains: ['github.com'] },
+  { icon: 'discord', domains: ['discord.com', 'discord.gg', 'discordapp.com'] },
+  { icon: 'steam', domains: ['steamcommunity.com', 'steampowered.com'] },
+  { icon: 'telegram', domains: ['t.me', 'telegram.me', 'telegram.org'] },
+] as const
+
+export function directoryIcon(url: string) {
+  const host = new URL(url).hostname
+  return platforms.find(({ domains }) =>
+    domains.some((domain) => host === domain || host.endsWith('.' + domain)),
+  )?.icon ?? 'generic'
+}
+
 const dateLabel = new Intl.DateTimeFormat('en', {
   year: 'numeric',
   month: 'long',

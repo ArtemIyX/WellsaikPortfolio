@@ -23,7 +23,7 @@ describe('content build', () => {
   })
   const readOutput = (name: string) => readFile(path.join(paths.output, name), 'utf8')
 
-  it('produces deterministic, disjoint catalog, loaders, assets, routes and search documents', async () => {
+  it('produces deterministic, disjoint catalog, loaders, assets and routes', async () => {
     expect(await buildContent(checkout, 'fixture', 'validate')).toMatchObject({ projects: 4, assets: 6 })
     expect(await readdir(path.dirname(paths.output)).catch(() => [])).toEqual([])
     await buildContent(checkout, 'fixture', 'generate')
@@ -32,11 +32,7 @@ describe('content build', () => {
     expect(catalog).not.toContain('Rendering pass test metadata')
     expect(catalog).not.toContain('"presentation"')
     expect(catalog).not.toContain('Empty group')
-    const search = await readOutput('search-documents.json')
-    expect(search).toContain('C++')
-    expect(search).toContain('Visual comparison interface')
-    expect(search).not.toContain('Private test marker')
-    expect(search).not.toContain('struct Frame')
+    await expect(readOutput('search-documents.json')).rejects.toThrow(/ENOENT/)
     const routes = await readOutput('route-manifest.json')
     expect(routes).toContain('https://fixture.example.com/portfolio-engine/career/studios/fixture-studio/')
     const assets = await readOutput('asset-manifest.json')
@@ -78,15 +74,17 @@ describe('content build', () => {
     expect(await readdir(path.dirname(paths.output))).toEqual(['fixture'])
   })
 
-  it('removes all stale route, detail, search and custom loader references after deletion', async () => {
+  it('removes retired search output and stale project references during regeneration', async () => {
     await buildContent(checkout, 'fixture', 'generate')
+    await writeFile(path.join(paths.output, 'search-documents.json'), '[]')
     const project = path.join(paths.source, 'projects', 'fixture-visualizer')
     await rename(project, path.join(paths.source, 'projects', '.fixture-visualizer'))
     const profile = path.join(paths.source, 'profile.json')
     await writeFile(profile, (await readFile(profile, 'utf8')).replace(',\n    "fixture-visualizer"', ''))
     await buildContent(checkout, 'fixture', 'generate')
     await expect(readOutput('project-details/fixture-visualizer.json')).rejects.toThrow(/ENOENT/)
-    for (const file of ['catalog.json', 'route-manifest.json', 'search-documents.json', 'presentation-loaders.ts']) {
+    await expect(readOutput('search-documents.json')).rejects.toThrow(/ENOENT/)
+    for (const file of ['catalog.json', 'route-manifest.json', 'presentation-loaders.ts']) {
       expect(await readOutput(file)).not.toContain('fixture-visualizer')
     }
   })
@@ -190,6 +188,5 @@ describe('Markdown validation', () => {
     expect(result.html).toContain('href="/nested/projects/"')
     expect(result.html).toContain('&lt;script')
     expect(result.html).not.toContain('<script')
-    expect(result.searchText).not.toContain('https://example.com')
   })
 })

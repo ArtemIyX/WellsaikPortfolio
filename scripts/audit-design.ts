@@ -8,8 +8,15 @@ export interface DesignIssue {
   reason: string
 }
 
+const gradient = /\b(?:repeating-)?(?:linear|radial|conic)-gradient\(/i
+const gradientTokens = new Set([
+  '--background-hero-wash',
+  '--background-hero-wash-portrait',
+  '--background-project-tile',
+  '--background-project-tile-caption',
+])
+
 const checks = [
-  [/\b(?:repeating-)?(?:linear|radial|conic)-gradient\(/gi, 'Use flat, tokenized UI surfaces.'],
   [/\b(?:backdrop-filter\s*:\s*(?!none\b)[\w-]|(?:gaussian-)?blur\()/gi, 'Avoid blurred surfaces.'],
   [/\b(?:box-shadow|text-shadow)\s*:\s*(?!none\b)[\w-]/gi, 'Use a border or surface contrast.'],
   [/\bgrid-template-columns\s*:[^;{}]*\brepeat\(\s*3\s*,/gi, 'Use one or two editorial columns.'],
@@ -44,7 +51,11 @@ export function inspectDesignFile(file: string, input: string): DesignIssue[] {
     for (const declaration of css.matchAll(/(?:[;{]|^)[ \t\n]*([\w-]+)[ \t]*:\s*([^;{}]+)(?=[;}]|$)/gm)) {
       const [full, property = '', value = ''] = declaration
       const offset = section.offset + (declaration.index ?? 0) + full.indexOf(property)
-      if (!file.endsWith('/styles/tokens.css') && (
+      const paletteFile = file.endsWith('/styles/tokens.css')
+      if (gradient.test(value) && !(paletteFile && gradientTokens.has(property))) {
+        report(offset, 'Use the approved gradient tokens.')
+      }
+      if (!paletteFile && (
         /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i.test(value) ||
         /^(?:background(?:-color)?|color|border(?:-color)?|fill|stroke)$/i.test(property) &&
           /\b(?:white|black|red|blue|violet|purple|yellow|orange|green|gray|grey)\b/i.test(value)

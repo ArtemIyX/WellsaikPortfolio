@@ -17,9 +17,13 @@
 
 .fallback {
   background-image: url("../assets/galaxy-fallback.webp");
-  background-position: calc(50% + min(22vi, 21rem)) center;
+
+  /* Match the scale and center of the live projection. */
+  background-position:
+    calc(50% + clamp(6vi, 38vi - 29vb, 17vi))
+    calc(50% + clamp(-6vb, 13.5vb - 14vi, 5.5vb) - clamp(0vb, 150vb - 150vi, 37.5vb));
   background-repeat: no-repeat;
-  background-size: auto max(100%, 38rem);
+  background-size: auto min(100%, 77.778vi);
   opacity: 0.55;
   transition: opacity var(--duration-normal) var(--easing-standard);
 }
@@ -28,18 +32,21 @@
   opacity: 1;
 }
 
-.canvas,
-.galaxy-ready .fallback {
+.canvas {
   visibility: hidden;
+  opacity: 0;
 }
 
 .galaxy-ready .canvas {
   visibility: visible;
+  opacity: 1;
+  transition: opacity var(--duration-slow) var(--easing-standard);
 }
 
-@media (orientation: portrait) {
-  .fallback {
-    background-position: calc(50% + 17vi) center;
-    background-size: auto min(100%, 48rem);
-  }
+.galaxy-ready .fallback {
+  /* The worker reports its draw before that frame reaches the compositor. */
+  visibility: hidden;
+  transition:
+    opacity var(--duration-normal) var(--easing-standard),
+    visibility 0s var(--duration-slow);
 }

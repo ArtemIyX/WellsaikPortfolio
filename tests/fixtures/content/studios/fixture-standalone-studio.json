@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-standalone-studio",
+  "name": "Standalone fixture studio",
+  "description": "A studio fixture without any listed employment roles.",
+  "disclosure": "public",
+  "roleIds": []
+}

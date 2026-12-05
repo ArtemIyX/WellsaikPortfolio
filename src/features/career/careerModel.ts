@@ -1,14 +1,7 @@
 import type { ProjectSummary } from '@/domain/content/catalog-types'
 import type { EmploymentRole, Period, Studio, Technology } from '@/domain/content/schema'
 import { formatAuthoredDate } from '@/features/projects/project-facts'
-import {
-  arrangeTimeline,
-  compareId,
-  monthBounds,
-  periodGeometry,
-  type TimelineEntry,
-  type TimelineModel,
-} from './timelineMath'
+import { firstAuthoredMonth } from '@/domain/content/date-months'
 
 interface CareerCatalog {
   studios: readonly Studio[]
@@ -29,9 +22,9 @@ export interface CareerStudio {
   roles: readonly CareerRole[]
 }
 
-export interface CareerModel {
-  studios: readonly CareerStudio[]
-  timeline: TimelineModel | undefined
+export interface CareerEntry {
+  studio: Studio
+  entry: CareerRole
 }
 
 export function formatCareerPeriod(period: Period | undefined): string | undefined {
@@ -47,13 +40,62 @@ export function formatCareerPeriod(period: Period | undefined): string | undefin
 
 function startMonth(role: EmploymentRole | undefined) {
   const start = role?.period?.start
-  return start ? monthBounds(start).start : undefined
+  return start ? firstAuthoredMonth(start) : undefined
 }
 
 function compareStart(a: number | undefined, b: number | undefined, direction: 1 | -1) {
   if (a === undefined) return b === undefined ? 0 : 1
   if (b === undefined) return -1
-  return (a - b) * direction
+  return a === b ? 0 : (a < b ? -1 : 1) * direction
+}
+
+function compareId(a: string, b: string) {
+  return a === b ? 0 : a < b ? -1 : 1
+}
+
+function currentMonth() {
+  const now = new Date()
+  return now.getUTCFullYear() * 12 + now.getUTCMonth()
+}
+
+export function currentEmployment({ roles, studios }: Pick<CareerCatalog, 'roles' | 'studios'>) {
+  const studiosById = new Map(studios.map((studio) => [studio.id, studio]))
+  const month = currentMonth()
+  const ongoing = roles
+    .filter((role) => {
+      const start = startMonth(role)
+      return role.period?.end.kind === 'ongoing' && (start === undefined || start <= month)
+    })
+    .sort((a, b) => compareStart(startMonth(a), startMonth(b), -1) || compareId(a.id, b.id))
+
+  for (const role of ongoing) {
+    const studio = studiosById.get(role.studioId)
+    if (studio) return { role, studio }
+  }
+}
+
+export function careerMilestones({ roles, studios }: Pick<CareerCatalog, 'roles' | 'studios'>) {
+  const studiosById = new Map(studios.map((studio) => [studio.id, studio]))
+  const month = currentMonth()
+  return roles.flatMap(({ id, period, studioId }) => {
+    const studio = studiosById.get(studioId)
+    if (!studio || !period) return []
+    const end = period.end.kind === 'ended' ? period.end.date : undefined
+    const date = period.start ?? end
+    if (!date) return []
+    const order = firstAuthoredMonth(date)
+    if (order > month) return []
+
+    const startYear = period.start?.value.slice(0, 4)
+    const endYear = end?.value.slice(0, 4)
+    const years = period.end.kind === 'ongoing'
+      ? `${startYear}–Present`
+      : startYear && endYear
+        ? startYear === endYear ? startYear : `${startYear}–${endYear}`
+        : startYear ? `Started ${startYear}` : `Ended ${endYear}`
+
+    return [{ id, studio: studio.name, years, order, ongoing: period.end.kind === 'ongoing' }]
+  }).sort((a, b) => a.order - b.order || compareId(a.id, b.id))
 }
 
 function compareRoles(a: CareerRole, b: CareerRole, direction: 1 | -1) {
@@ -124,64 +166,26 @@ export function buildCareerStudios(content: CareerCatalog): CareerStudio[] {
     )
 }
 
-function timelineEntries(studios: readonly CareerStudio[], currentMonth: number) {
-  const entries: TimelineEntry[] = []
-  const commercialProjects = new Map<
-    string,
-    {
-      project: ProjectSummary
-      role: CareerRole
-      studioName: string
-    }
-  >()
-
-  for (const { studio, roles } of studios) {
-    for (const row of roles) {
-      const { role, periodLabel, projects } = row
-      const geometry = periodGeometry(role.period, currentMonth)
-      if (geometry && periodLabel) {
-        entries.push({
-          ...geometry,
-          id: 'role:' + role.id,
-          kind: 'role',
-          roleId: role.id,
-          title: role.title,
-          studioName: studio.name,
-          periodLabel,
-        })
-      }
-
-      for (const project of projects) {
-        // Commercial classification comes from authored project metadata.
-        if (project.kind !== 'commercial-game') continue
-        const current = commercialProjects.get(project.id)
-        if (!current || compareRoles(row, current.role, 1) < 0) {
-          commercialProjects.set(project.id, { project, role: row, studioName: studio.name })
-        }
-      }
-    }
-  }
-
-  for (const { project, role, studioName } of commercialProjects.values()) {
-    // The relationship locates the text equivalent. Only the project's own period positions it.
-    const geometry = periodGeometry(project.period, currentMonth)
-    const periodLabel = formatCareerPeriod(project.period)
-    if (geometry && periodLabel) {
-      entries.push({
-        ...geometry,
-        id: 'project:' + project.id,
-        kind: 'project',
-        roleId: role.role.id,
-        title: project.title,
-        studioName,
-        periodLabel,
-      })
-    }
-  }
-  return entries
+function timelineMonth(entry: CareerRole) {
+  const period = entry.role.period
+  if (period?.start) return firstAuthoredMonth(period.start)
+  if (period?.end.kind === 'ended' && period.end.date) return firstAuthoredMonth(period.end.date)
+  if (period?.end.kind === 'ongoing') return Number.POSITIVE_INFINITY
+  return undefined
 }
 
-export function buildCareerModel(content: CareerCatalog, currentMonth: number): CareerModel {
+export function buildCareerEntries(content: CareerCatalog) {
   const studios = buildCareerStudios(content)
-  return { studios, timeline: arrangeTimeline(timelineEntries(studios, currentMonth)) }
+  const entries: CareerEntry[] = studios
+    .flatMap(({ studio, roles }) => roles.map((entry) => ({ studio, entry })))
+    .sort((a, b) =>
+      compareStart(timelineMonth(a.entry), timelineMonth(b.entry), -1) ||
+      compareId(a.entry.role.id, b.entry.role.id),
+    )
+
+  return {
+    datedRoles: entries.filter(({ entry }) => entry.periodLabel !== undefined),
+    undatedRoles: entries.filter(({ entry }) => entry.periodLabel === undefined),
+    studiosWithoutRoles: studios.filter(({ roles }) => !roles.length).map(({ studio }) => studio),
+  }
 }

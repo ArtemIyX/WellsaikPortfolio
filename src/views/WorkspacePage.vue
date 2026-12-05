@@ -8,7 +8,9 @@ defineProps<{ title: string; description?: string; document?: boolean }>()
       <slot name="before-title" />
     </div>
     <header class="page-heading">
-      <h1 tabindex="-1">{{ title }}</h1>
+      <slot name="title">
+        <h1 class="page-title" tabindex="-1">{{ title }}</h1>
+      </slot>
       <p v-if="description">{{ description }}</p>
     </header>
     <div v-if="$slots.default" class="page-content">

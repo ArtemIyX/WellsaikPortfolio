@@ -1,5 +1,6 @@
 .status {
-  border-block-start: var(--border-width) solid var(--color-border);
+  flex: none;
+  border-block-start: var(--border-width) solid var(--divider-subtle);
   background: var(--color-background);
   color: var(--color-muted);
   font-size: var(--text-xs);
@@ -12,6 +13,7 @@
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
   max-inline-size: var(--overview-max);
+  min-block-size: calc(var(--hit-min) + var(--space-2) + max(var(--space-2), env(safe-area-inset-bottom)));
   margin-inline: auto;
   padding: var(--space-2) max(var(--gutter), env(safe-area-inset-right)) max(var(--space-2), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
   overflow-wrap: anywhere;
@@ -25,20 +27,4 @@
 
 .context {
   color: var(--color-text);
-}
-
-.motion {
-  min-block-size: var(--hit-min);
-  padding-inline: var(--space-3);
-  border: var(--border-width) solid var(--color-control-border);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .motion:hover {
-    color: var(--color-accent);
-  }
 }

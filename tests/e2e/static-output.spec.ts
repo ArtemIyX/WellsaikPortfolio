@@ -7,7 +7,7 @@ const routes = [
   ['', 'Fixture Portfolio'],
   ['career/', 'Career'],
   ['projects/', 'Projects'],
-  ['links/', 'Links'],
+  ['links/', 'Around the web'],
   ['contacts/', 'Contacts'],
   ['projects/fixture-case-study/', 'Fixture case study'],
   ['projects/fixture-renderer/', 'Fixture renderer'],
@@ -15,6 +15,7 @@ const routes = [
   ['projects/fixture-visualizer/', 'Fixture visualizer'],
   ['career/studios/fixture-studio/', 'Fixture studio'],
   ['career/studios/fixture-undated-studio/', 'Fixture studio with undated work'],
+  ['career/studios/fixture-standalone-studio/', 'Standalone fixture studio'],
 ] as const
 
 test.describe('standalone static source', () => {
@@ -77,9 +78,9 @@ test('loads deep Vue routes on a real HTTP visit and reload', async ({ page }) =
 })
 
 test('redirects directory variants and publishes the exact sitemap routes', async ({ request }) => {
-  const slash = await request.get(base + 'projects?view=graph&q=C%2B%2B', { maxRedirects: 0 })
+  const slash = await request.get(base + 'projects?view=explorer&tech=cpp', { maxRedirects: 0 })
   expect(slash.status()).toBe(308)
-  expect(slash.headers()['location']).toBe(base + 'projects/?view=graph&q=C%2B%2B')
+  expect(slash.headers()['location']).toBe(base + 'projects/?view=explorer&tech=cpp')
   const siteRoot = await request.get(base.slice(0, -1) + '?q=sample', { maxRedirects: 0 })
   expect(siteRoot.status()).toBe(308)
   expect(siteRoot.headers()['location']).toBe(base + '?q=sample')

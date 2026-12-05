@@ -75,7 +75,6 @@ describe('project repository', () => {
     const markdown = {
       html: '<h2 id="toolkit-overview">Overview</h2>',
       headings: [{ id: 'toolkit-overview', label: 'Overview', level: 2 }],
-      searchText: 'Overview',
     }
     const loadProject = vi.fn<() => Promise<Project>>(async () => detail)
     const loadDocuments = vi
@@ -197,7 +196,7 @@ describe('project repository', () => {
         })
         .mockResolvedValueOnce({
           markdown: {
-            'overview.md': { html: '<p>Fixture</p>', headings: [], searchText: 'Fixture' },
+            'overview.md': { html: '<p>Fixture</p>', headings: [] },
           },
           snippets: {},
         })
@@ -213,8 +212,8 @@ describe('project repository', () => {
       expect(await attempts).toEqual([
         { status: 'rejected', reason: new Error('Timed out loading toolkit') },
       ])
-      expect((await repository.load('toolkit')).documents.markdown['overview.md']?.searchText).toBe(
-        'Fixture',
+      expect((await repository.load('toolkit')).documents.markdown['overview.md']?.html).toBe(
+        '<p>Fixture</p>',
       )
       stalled.reject(new Error('Late compiled module failure'))
       expect(loadProject).toHaveBeenCalledTimes(1)

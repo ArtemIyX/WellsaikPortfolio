@@ -79,7 +79,7 @@ describe('project documents', () => {
     })
     const header = mount(ProjectHeader, {
       global: { plugins: [router] },
-      props: { project: summary, technologies, categoryLabels: ['Developer tools'], returnTo: { name: 'projects', query: { view: 'graph' } }, onReturn },
+      props: { project: summary, technologies, categoryLabels: ['Developer tools'], returnTo: { name: 'projects', query: { view: 'explorer' } }, onReturn },
     })
     expect(header.findAll('h1')).toHaveLength(1)
     expect(header.get('h1').attributes('tabindex')).toBe('-1')
@@ -88,7 +88,7 @@ describe('project documents', () => {
     expect(header.text()).toContain('TypeScript')
     expect(header.text()).toContain('Maintained')
     expect(header.text()).toContain('Aug 2021 to present')
-    expect(header.get('a').attributes('href')).toBe('/portfolio-engine/projects/?view=graph')
+    expect(header.get('a').attributes('href')).toBe('/portfolio-engine/projects/?view=explorer')
     await header.get('a').trigger('click')
     expect(onReturn).toHaveBeenCalledOnce()
   })

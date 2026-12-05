@@ -1,4 +1,14 @@
-import type { DateMark, Period, ProjectStatus } from '@/domain/content/schema'
+import type { DateMark, Period, ProjectKind, ProjectStatus } from '@/domain/content/schema'
+
+export const projectKindLabels = {
+  'commercial-game': 'Commercial game',
+  'independent-game': 'Independent game',
+  'engine-technology': 'Engine technology',
+  application: 'Application',
+  library: 'Library',
+  research: 'Research',
+  'developer-tool': 'Developer tool',
+} as const satisfies Record<ProjectKind, string>
 
 const monthLabel = new Intl.DateTimeFormat('en', {
   month: 'short',

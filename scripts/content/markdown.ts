@@ -6,7 +6,6 @@ import type { Registry } from '../../src/domain/content/schema'
 type AssetRecord = Registry['assets'][number]
 export interface MarkdownDocument {
   html: string
-  searchText: string
   headings: readonly { id: string; label: string; level: number }[]
 }
 
@@ -18,7 +17,6 @@ interface MarkdownContext {
   routePaths: ReadonlySet<string>
 }
 
-export const searchBodyLimit = 20_000
 const parserOptions = { linkify: false, breaks: false, typographer: false }
 const renderer = new MarkdownIt({ ...parserOptions, html: false })
 // Detect raw HTML structurally without interpreting literal code samples as HTML.
@@ -141,12 +139,10 @@ export function compileMarkdown(source: string, context: MarkdownContext): Markd
   const prefix = context.projectId + '-' + createHash('sha256').update(context.source).digest('hex').slice(0, 10)
   const anchors = new Map<string, string>()
   const headings: MarkdownDocument['headings'][number][] = []
-  const textBlocks: string[] = []
   for (const [index, token] of tokens.entries()) {
     if (token.type === 'inline') {
       const text = visibleText(token.children ?? []).trim()
       requirePortfolioCopy(text)
-      if (text) textBlocks.push(text)
     }
     if (token.type !== 'heading_open') continue
     const level = Number(token.tag.slice(1))
@@ -180,5 +176,5 @@ export function compileMarkdown(source: string, context: MarkdownContext): Markd
     allowedSchemes: ['https'],
     allowProtocolRelative: false,
   })
-  return { html, headings, searchText: textBlocks.join(' ').slice(0, searchBodyLimit) }
+  return { html, headings }
 }

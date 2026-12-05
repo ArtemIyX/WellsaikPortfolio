@@ -1,0 +1,107 @@
+.project-tile {
+  --tile-height: 8rem;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  min-inline-size: 0;
+  min-block-size: var(--tile-height);
+  overflow: clip;
+  border: var(--border-width) solid var(--divider-subtle);
+  border-radius: var(--radius-media);
+  background: var(--background-project-tile);
+}
+
+.project-tile[data-importance="2"] {
+  --tile-height: 10rem;
+}
+
+.project-tile[data-importance="3"] {
+  --tile-height: 13rem;
+}
+
+.tile-link {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.tile-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.project-tile:focus-within {
+  border-color: var(--color-accent);
+}
+
+.tile-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0.52;
+}
+
+.tile-content {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding: var(--space-5);
+}
+
+.tile-art + .tile-content {
+  background: var(--background-project-tile-caption);
+  padding-block-start: var(--space-8);
+}
+
+.tile-content h3,
+.tile-content p {
+  margin: 0;
+}
+
+.tile-content h3 {
+  font-size: clamp(1.125rem, 0.95rem + 0.7vi, 1.5rem);
+  line-height: 1.15;
+}
+
+.tile-content p {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.project-tile[data-importance="3"] h3 {
+  font-size: clamp(1.35rem, 1rem + 1.3vi, 2.25rem);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-tile:hover {
+    border-color: var(--color-accent);
+  }
+
+  .tile-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-width);
+    text-underline-offset: 0.22em;
+  }
+}
+
+@media (40rem <= width < 64rem) {
+  .project-tile[data-importance="3"] {
+    grid-column: span 2;
+  }
+}
+
+@media (width >= 64rem) {
+  .project-tile[data-importance="2"],
+  .project-tile[data-importance="3"] {
+    grid-column: span 2;
+  }
+
+  .project-tile[data-importance="3"] {
+    grid-row: span 2;
+  }
+}

@@ -3,8 +3,6 @@ import { isGalaxyEvent, type GalaxyCommand, type GalaxySize } from './protocol'
 export interface GalaxyState {
   phase: 'fallback' | 'starting' | 'ready' | 'lost' | 'disposed'
   reducedMotion: boolean
-  paused: boolean
-  canPause: boolean
 }
 
 interface GalaxyControllerOptions {
@@ -21,7 +19,6 @@ type WorkerPort = Pick<Worker, 'onmessage' | 'onerror' | 'onmessageerror' | 'ter
 }
 type WorkerFactory = () => WorkerPort | undefined
 
-const pauseKey = 'portfolio-engine:galaxy-paused'
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 const defaultSeed = 0x706f7274
 let nextGeneration = 0
@@ -40,7 +37,7 @@ function sameSize(left: GalaxySize, right: GalaxySize) {
 }
 
 export class GalaxyController {
-  #state: GalaxyState = { phase: 'fallback', paused: false, reducedMotion: false, canPause: false }
+  #state: GalaxyState = { phase: 'fallback', reducedMotion: false }
   #generation = ++nextGeneration
   #exposure: number
   #started = false
@@ -67,13 +64,11 @@ export class GalaxyController {
     return this.#state
   }
 
-  #update(changes: Partial<Omit<GalaxyState, 'canPause'>>) {
+  #update(changes: Partial<GalaxyState>) {
     const updated = { ...this.#state, ...changes }
-    updated.canPause = updated.phase === 'ready' && !updated.reducedMotion
     if (
       updated.phase === this.#state.phase &&
-      updated.reducedMotion === this.#state.reducedMotion &&
-      updated.paused === this.#state.paused
+      updated.reducedMotion === this.#state.reducedMotion
     ) return
     this.#state = updated
     this.options.onStateChange(updated)
@@ -108,13 +103,7 @@ export class GalaxyController {
       const size = this.#measure()
       this.#size = size
       this.#observeDpr(size.devicePixelRatio)
-      let paused = this.#state.paused
-      try {
-        paused = sessionStorage.getItem(pauseKey) === '1'
-      } catch {
-        // Session persistence may be unavailable.
-      }
-      this.#update({ phase: 'starting', paused, reducedMotion: this.#motion.matches })
+      this.#update({ phase: 'starting', reducedMotion: this.#motion.matches })
       if (!this.#worker || this.state.phase !== 'starting') return
 
       const offscreen = canvas.transferControlToOffscreen()
@@ -148,17 +137,6 @@ export class GalaxyController {
     if (exposure === this.#exposure) return
     this.#exposure = exposure
     this.#send({ type: 'exposure', generation: this.#generation, value: exposure })
-  }
-
-  setPaused(paused: boolean) {
-    if (this.#state.phase === 'disposed' || paused === this.#state.paused) return
-    try {
-      sessionStorage.setItem(pauseKey, paused ? '1' : '0')
-    } catch {
-      // Pause remains available in memory.
-    }
-    this.#update({ paused })
-    this.#sendMotion()
   }
 
   dispose() {
@@ -210,7 +188,6 @@ export class GalaxyController {
     this.#send({
       type: 'motion',
       generation: this.#generation,
-      paused: this.#state.paused,
       reducedMotion: this.#state.reducedMotion,
     })
   }

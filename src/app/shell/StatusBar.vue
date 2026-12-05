@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { catalog } from '@/domain/content/catalog'
 
-defineProps<{ context: string; motionPaused?: boolean }>()
-defineEmits<{ toggleMotion: [] }>()
+defineProps<{ context: string }>()
 
 const location = [catalog.profile.location, catalog.profile.timezone].filter(Boolean).join(' · ')
 </script>
@@ -14,12 +13,6 @@ const location = [catalog.profile.location, catalog.profile.timezone].filter(Boo
         <span class="context">{{ context }}</span>
         <span v-if="location">{{ location }}</span>
       </div>
-      <button
-        v-if="motionPaused !== undefined"
-        class="motion"
-        type="button"
-        @click="$emit('toggleMotion')"
-      >{{ motionPaused ? 'Resume motion' : 'Pause motion' }}</button>
     </div>
   </footer>
 </template>

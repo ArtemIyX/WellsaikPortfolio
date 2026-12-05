@@ -19,10 +19,10 @@ const returnLink = computed(() => navigation.returnLink({ kind: 'studio', id: st
 </script>
 
 <template>
-  <WorkspacePage v-if="studio" :title="studio.name" :description="studio.description" document>
+  <WorkspacePage v-if="studio" class="studio-page" :title="studio.name" :description="studio.description" document>
     <template #before-title>
       <RouterLink :to="returnLink.to" custom v-slot="{ href }">
-        <a class="return-link" :href="href" @click="returnLink.onClick">Back to career</a>
+        <a class="career-link" :href="href" @click="returnLink.onClick">Back to career</a>
       </RouterLink>
     </template>
 
@@ -30,11 +30,11 @@ const returnLink = computed(() => navigation.returnLink({ kind: 'studio', id: st
       <div v-if="studio.logo || studio.website || disclosureLabel(studio.disclosure)" class="studio-facts">
         <StudioLogo v-if="studio.logo" :image="studio.logo" />
         <p v-if="disclosureLabel(studio.disclosure)" class="studio-disclosure">{{ disclosureLabel(studio.disclosure) }}</p>
-        <a v-if="studio.website" :href="studio.website" class="studio-website">Studio website</a>
+        <a v-if="studio.website" :href="studio.website" class="career-link">Studio website</a>
       </div>
       <ul v-if="roles.length" class="role-list" aria-label="Roles">
         <li v-for="role in roles" :key="role.role.id">
-          <CareerRoleDetail :entry="role" :heading-level="2" :studio-disclosure="studio.disclosure" :show-technologies="true" />
+          <CareerRoleDetail :entry="role" :studio-disclosure="studio.disclosure" />
         </li>
       </ul>
     </div>
@@ -42,3 +42,4 @@ const returnLink = computed(() => navigation.returnLink({ kind: 'studio', id: st
 </template>
 
 <style scoped src="./StudioPage.css"></style>
+<style scoped src="./career-link.css"></style>

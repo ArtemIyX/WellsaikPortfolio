@@ -1,0 +1,31 @@
+.platform-mark::before {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  background: currentcolor;
+  mask: var(--platform-icon) center / contain no-repeat;
+  content: "";
+}
+
+.platform-mark[data-platform="linkedin"] {
+  --platform-icon: url("../assets/platforms/linkedin.svg");
+}
+
+.platform-mark[data-platform="github"] {
+  --platform-icon: url("../assets/platforms/github.svg");
+}
+
+.platform-mark[data-platform="discord"] {
+  --platform-icon: url("../assets/platforms/discord.svg");
+}
+
+.platform-mark[data-platform="steam"] {
+  --platform-icon: url("../assets/platforms/steam.svg");
+}
+
+.platform-mark[data-platform="telegram"] {
+  --platform-icon: url("../assets/platforms/telegram.svg");
+}
+
+.platform-mark[data-platform="generic"] {
+  --platform-icon: url("../assets/platforms/link-45deg.svg");
+}

@@ -1,96 +1,82 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { catalog } from '@/domain/content/catalog'
-import { copyText } from '@/lib/clipboard'
-import ActionButton from '@/ui/ActionButton.vue'
-import TextLink from '@/ui/TextLink.vue'
-import WorkspacePage from './WorkspacePage.vue'
-import { curriculumVitaeUrl, directoryDate, emailLink } from './directory-content'
+import UiIcon from '@/ui/UiIcon.vue'
+import ContactTile from './ContactTile.vue'
+import { curriculumVitaeUrl, directoryDate, directoryIcon, emailLink } from './directory-content'
 
 const { contacts, profile } = catalog
-const { cv, email, professionalLinks, availability } = contacts
+const { cv, email, professionalLinks = [], availability } = contacts
 const cvUrl = curriculumVitaeUrl(cv)
 const location = [profile.location, profile.timezone].filter(Boolean).join(' · ')
-const hasChannels = Boolean(email || professionalLinks?.length)
-const hasDetails = Boolean(availability || location)
-const emailAnchor = useTemplateRef<HTMLAnchorElement>('email-anchor')
-const copying = ref(false)
-const feedback = ref('')
-let active = true
-
-onBeforeUnmount(() => { active = false })
-
-async function copyEmail() {
-  if (!email || copying.value) return
-
-  copying.value = true
-  feedback.value = ''
-  const copied = await copyText(email)
-  if (!active) return
-
-  copying.value = false
-  if (copied) {
-    feedback.value = 'Email copied.'
-    return
-  }
-
-  const selection = document.getSelection()
-  if (selection && emailAnchor.value) {
-    const range = document.createRange()
-    range.selectNodeContents(emailAnchor.value)
-    selection.removeAllRanges()
-    selection.addRange(range)
-    feedback.value = 'Clipboard access unavailable. Copy the selected address manually.'
-  } else {
-    feedback.value = 'Clipboard access unavailable. Select and copy the address manually.'
-  }
-}
+const hasActions = Boolean(email || professionalLinks.length || cvUrl)
+const firstProfileStep = email ? 3 : 2
 </script>
 
 <template>
-  <WorkspacePage title="Contacts" :description="contacts.intro">
-    <div v-if="hasChannels || hasDetails || cvUrl" class="workspace-content">
-      <section v-if="hasChannels" class="directory-row">
-        <h2>Professional inquiries</h2>
-        <div v-if="email" class="email-contact">
-          <div class="contact-actions">
-            <a ref="email-anchor" :href="emailLink(email)">{{ email }}</a>
-            <ActionButton variant="secondary" :busy="copying" @click="copyEmail">
-              Copy email
-            </ActionButton>
-          </div>
-          <p class="copy-feedback" role="status">{{ feedback }}</p>
+  <div class="contacts-page">
+    <div class="contacts-content">
+      <header class="contacts-identity">
+        <h1 class="contact-entrance" tabindex="-1" style="--contact-step: 0">{{ profile.name }}</h1>
+        <p class="contact-entrance" style="--contact-step: 1">{{ profile.title }}</p>
+      </header>
+
+      <div v-if="hasActions" class="contacts-panel">
+        <div v-if="email" class="contact-entrance" style="--contact-step: 2">
+          <ContactTile class="contact-email" :href="emailLink(email)">
+            <span class="contact-mark" aria-hidden="true"><UiIcon name="mail" /></span>
+            <span class="contact-copy">
+              <span class="contact-email-label">Email</span>
+              <strong class="contact-address">{{ email }}</strong>
+            </span>
+          </ContactTile>
         </div>
-        <ul v-if="professionalLinks?.length" class="directory-links">
-          <li v-for="link in professionalLinks" :key="link.url + link.label">
-            <a :href="link.url">{{ link.label }}</a>
-            <p v-if="link.description">{{ link.description }}</p>
+
+        <ul v-if="professionalLinks.length" class="contact-profiles" role="list">
+          <li
+            v-for="(link, index) in professionalLinks"
+            :key="link.url + link.label"
+            class="contact-entrance"
+            :style="{ '--contact-step': firstProfileStep + index }"
+          >
+            <ContactTile :href="link.url">
+              <span class="contact-mark platform-mark" :data-platform="directoryIcon(link.url)" aria-hidden="true"></span>
+              <span class="contact-copy">
+                <span>{{ link.label }}</span>
+                <span v-if="link.description" class="contact-note">{{ link.description }}</span>
+              </span>
+            </ContactTile>
           </li>
         </ul>
-      </section>
 
-      <section v-if="hasDetails" class="directory-row">
-        <h2>{{ availability?.label ?? 'Location' }}</h2>
+        <div
+          v-if="cv && cvUrl"
+          class="contact-entrance"
+          :style="{ '--contact-step': firstProfileStep + professionalLinks.length }"
+        >
+          <ContactTile :href="cvUrl" :title="cv.label" target="_blank" rel="noopener noreferrer">
+            <span class="contact-mark" aria-hidden="true"><UiIcon name="file" /></span>
+            <span>Open CV</span>
+            <span class="contact-format">PDF</span>
+          </ContactTile>
+        </div>
+      </div>
+      <p v-else class="contacts-details">No professional contact channels are listed.</p>
+
+      <div v-if="contacts.intro || availability || location || (cvUrl && cv?.updatedOn)" class="contacts-details">
+        <p v-if="contacts.intro">{{ contacts.intro }}</p>
+        <p v-if="availability"><strong>{{ availability.label }}</strong></p>
         <p v-if="availability?.detail">{{ availability.detail }}</p>
-        <p v-if="availability?.updatedOn" class="directory-date">
+        <p v-if="availability?.updatedOn">
           Updated <time :datetime="availability.updatedOn">{{ directoryDate(availability.updatedOn) }}</time>
         </p>
         <p v-if="location">{{ location }}</p>
-      </section>
-
-      <section v-if="cv && cvUrl" class="directory-row">
-        <h2>{{ cv.label }}</h2>
-        <p v-if="cv.updatedOn" class="directory-date">
-          Updated <time :datetime="cv.updatedOn">{{ directoryDate(cv.updatedOn) }}</time>
+        <p v-if="cvUrl && cv?.updatedOn">
+          CV updated <time :datetime="cv.updatedOn">{{ directoryDate(cv.updatedOn) }}</time>
         </p>
-        <div class="contact-actions">
-          <TextLink :href="cvUrl" variant="secondary" target="_blank" rel="noopener noreferrer">Open CV</TextLink>
-          <TextLink :href="cvUrl" variant="quiet" download>Download CV</TextLink>
-        </div>
-      </section>
+      </div>
     </div>
-    <p v-else class="directory-empty">No professional contact channels are listed.</p>
-  </WorkspacePage>
+  </div>
 </template>
 
-<style scoped src="./DirectoryPage.css"></style>
+<style scoped src="./ContactsPage.css"></style>
+<style scoped src="./directory-marks.css"></style>

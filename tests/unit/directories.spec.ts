@@ -1,7 +1,6 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AssetRecord, Contacts, LinksDirectory, Profile } from '@/domain/content/schema'
-import type { ClipboardWriter } from '@/lib/clipboard'
 import ContactsPage from '@/views/ContactsPage.vue'
 import LinksPage from '@/views/LinksPage.vue'
 
@@ -22,12 +21,6 @@ vi.mock('@/domain/content/catalog', () => ({
 
 const email = 'hello+portfolio@example.com'
 const documentId = 'profile/cv.pdf'
-let savedClipboard: PropertyDescriptor | undefined
-
-function useClipboard(writer: ClipboardWriter) {
-  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: writer })
-}
-
 beforeEach(() => {
   supplied.catalog.contacts = { schemaVersion: 1 }
   supplied.catalog.links = { schemaVersion: 1, groups: [] }
@@ -39,13 +32,6 @@ beforeEach(() => {
     featuredProjectIds: [],
   }
   supplied.assets.clear()
-  savedClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
-})
-
-afterEach(() => {
-  if (savedClipboard) Object.defineProperty(navigator, 'clipboard', savedClipboard)
-  else Reflect.deleteProperty(navigator, 'clipboard')
-  document.getSelection()?.removeAllRanges()
 })
 
 describe('Links directory', () => {
@@ -61,11 +47,34 @@ describe('Links directory', () => {
     }
 
     const wrapper = mount(LinksPage)
-    expect(wrapper.get('h1').text()).toBe('Links')
+    expect(wrapper.get('h1').text()).toBe('Around the web')
     expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['Community', 'Publications'])
     expect(wrapper.get('a').attributes('href')).toBe('https://example.com/group')
     expect(wrapper.text()).toContain('Community profile.')
     expect(supplied.catalog.links.groups[0]?.id).toBe('publications')
+    wrapper.unmount()
+  })
+
+  it('chooses a brand by URL even when the visible label uses different wording', () => {
+    supplied.catalog.links = {
+      schemaVersion: 1,
+      groups: [{
+        id: 'profiles',
+        title: 'Profiles',
+        order: 0,
+        links: [
+          { label: 'My repositories', url: 'https://github.com/account' },
+          { label: 'Other profile', url: 'https://github.com.example.com/account' },
+        ],
+      }],
+    }
+
+    const wrapper = mount(LinksPage)
+    expect(wrapper.findAll('.platform-mark').map((icon) => icon.attributes('data-platform'))).toEqual([
+      'github',
+      'generic',
+    ])
+    expect(wrapper.findAll('a').map((link) => link.text())).toEqual(['My repositories', 'Other profile'])
     wrapper.unmount()
   })
 
@@ -94,48 +103,17 @@ describe('Contacts directory', () => {
     const wrapper = mount(ContactsPage)
     expect(wrapper.get('a[href^="mailto:"]').attributes('href')).toBe('mailto:hello%2Bportfolio@example.com')
     expect(wrapper.get('a[href="https://example.com/profile"]').text()).toBe('Professional profile')
-    expect(wrapper.get('a[download]').attributes('href')).toBe('/portfolio-engine/media/profile/cv.pdf')
-    expect(wrapper.get('a[target="_blank"]').attributes('rel')).toBe('noopener noreferrer')
-    expect(wrapper.get('a[target="_blank"]').text()).toBe('Open CV')
+    expect(wrapper.get('h1').text()).toBe('Directory test')
+    expect(wrapper.get('.contacts-identity p').text()).toBe('Engineer')
+    const cv = wrapper.get('a[target="_blank"]')
+    expect(cv.attributes('href')).toBe('/portfolio-engine/media/profile/cv.pdf')
+    expect(cv.attributes('rel')).toBe('noopener noreferrer')
+    expect(cv.attributes('title')).toBe('Curriculum vitae')
+    expect(cv.text()).toContain('Open CV')
+    expect(wrapper.findAll('a[href$=".pdf"]')).toHaveLength(1)
+    expect(wrapper.find('a[download]').exists()).toBe(false)
     expect(wrapper.findAll('time').map((time) => time.attributes('datetime'))).toEqual(['2026-05-21', '2026-04-15'])
     expect(wrapper.text()).toContain('Riga · Europe/Riga')
-    wrapper.unmount()
-  })
-
-  it('announces success only after the clipboard write settles', async () => {
-    supplied.catalog.contacts.email = email
-    let finish: () => void = () => undefined
-    const writer = vi.fn<ClipboardWriter['writeText']>(() => new Promise((resolve) => {
-      finish = resolve
-    }))
-    useClipboard({ writeText: writer })
-
-    const wrapper = mount(ContactsPage)
-    await wrapper.get('button').trigger('click')
-    expect(writer).toHaveBeenCalledWith(email)
-    expect(wrapper.get('button').attributes('aria-busy')).toBe('true')
-    expect(wrapper.get('[role="status"]').text()).toBe('')
-
-    finish()
-    await flushPromises()
-    expect(wrapper.get('button').attributes('aria-busy')).toBeUndefined()
-    expect(wrapper.get('[role="status"]').text()).toBe('Email copied.')
-    wrapper.unmount()
-  })
-
-  it('selects the address for manual copying when clipboard permission is denied', async () => {
-    supplied.catalog.contacts.email = email
-    const writer = vi.fn<ClipboardWriter['writeText']>()
-      .mockRejectedValue(new DOMException('Denied', 'NotAllowedError'))
-    useClipboard({ writeText: writer })
-
-    const wrapper = mount(ContactsPage, { attachTo: document.body })
-    await wrapper.get('button').trigger('click')
-    await flushPromises()
-    expect(wrapper.get('[role="status"]').text()).toBe(
-      'Clipboard access unavailable. Copy the selected address manually.',
-    )
-    expect(document.getSelection()?.toString()).toBe(email)
     wrapper.unmount()
   })
 

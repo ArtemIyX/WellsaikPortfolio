@@ -12,6 +12,8 @@ describe('design source checks', () => {
     `
     expect(inspectDesignFile('src/ui/row.css', css)).toEqual([])
     expect(inspectDesignFile('src/styles/tokens.css', ':root { --ink: #101012; }')).toEqual([])
+    expect(inspectDesignFile('src/styles/tokens.css', ':root { --background-hero-wash: linear-gradient(transparent, var(--color-button)); }')).toEqual([])
+    expect(inspectDesignFile('src/styles/tokens.css', ':root { --arbitrary: linear-gradient(transparent, var(--color-button)); }')).toHaveLength(1)
   })
 
   it('reports forbidden styling in inline Vue styles with source lines', () => {
@@ -28,7 +30,7 @@ describe('design source checks', () => {
       'Use an adaptive CSS unit.',
       'Avoid blurred surfaces.',
       'Use a border or surface contrast.',
-      'Use flat, tokenized UI surfaces.',
+      'Use the approved gradient tokens.',
       'Use one or two editorial columns.',
       'Use approved type families.',
     ]))

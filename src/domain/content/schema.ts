@@ -387,7 +387,7 @@ export const projectPresentationSchema = z.discriminatedUnion('kind', [
     documents: z.array(z.strictObject({ path: markdownPathSchema, title: optionalText })).min(1),
   }),
   z.strictObject({ kind: z.literal('mixed'), blocks: z.array(projectBlockSchema).min(1) }),
-  z.strictObject({ kind: z.literal('custom'), key: presentationKeySchema, searchText: text }),
+  z.strictObject({ kind: z.literal('custom'), key: presentationKeySchema, searchText: optionalText }),
 ])
 
 export const projectRelationSchema = z.strictObject({
@@ -410,6 +410,7 @@ export const projectSchema = z
     status: projectStatusSchema.optional(),
     period: periodSchema.optional(),
     featuredOrder: order.optional(),
+    gridImportance: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
     cover: imageRefSchema.optional(),
     gallery: z.array(imageRefSchema).min(1).optional(),
     video: videoRefSchema.optional(),

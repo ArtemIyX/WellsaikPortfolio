@@ -1,64 +1,78 @@
-/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- Vue scopes the career workspace width override. */
+/* stylelint-disable selector-pseudo-class-no-unknown -- Vue deep selectors style the shared page shell. */
+.career-page {
+  --career-date-width: 10.5rem;
+  --career-date-gap: clamp(2.25rem, 6vi, 6rem);
+  --career-marker-size: 0.5rem;
+  --career-row-gap: clamp(3.25rem, 6vi, 5.5rem);
+
+  max-inline-size: var(--work-page-max);
+  padding-block-start: var(--work-page-inset);
+  background: var(--background-hero-wash);
+}
+
 .career-page :deep(.page-content) {
-  max-inline-size: var(--content-max);
+  max-inline-size: none;
 }
 
-.career-content {
-  display: grid;
-  gap: clamp(var(--space-8), 5vi, var(--space-16));
-  min-inline-size: 0;
+.career-page :deep(.page-heading) {
+  gap: var(--space-3);
+  margin-block-end: clamp(3.25rem, 6vi, 6rem);
 }
 
-.studios {
-  display: grid;
-  gap: var(--space-4);
-  max-inline-size: 68rem;
-}
+/* stylelint-enable selector-pseudo-class-no-unknown */
 
-.studio-row {
-  display: grid;
-  gap: var(--space-4);
-  min-inline-size: 0;
-  padding-block: var(--space-5);
-  border-block-start: var(--border-width) solid var(--color-border);
-}
-
-.studio-header {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-}
-
-.studio-identity {
-  flex: 1 1 19rem;
-  min-inline-size: 0;
-}
-
-.studio-identity p {
-  margin-block-start: var(--space-2);
-}
-
-.studio-description,
-.studio-disclosure,
-.career-empty {
-  color: var(--color-muted);
-}
-
-.studio-disclosure {
-  font-size: var(--text-sm);
-}
-
-.studio-link {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--hit-min);
-}
-
-.studio-roles {
-  display: grid;
-  gap: var(--space-2);
+.career-timeline,
+.career-standalone {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.career-timeline > li {
+  position: relative;
+  padding-block-end: var(--career-row-gap);
+}
+
+.career-timeline > li:not(:last-child)::after {
+  position: absolute;
+  inset-block: var(--career-marker-size) 0;
+  inset-inline-start: calc(var(--career-date-width) + var(--career-date-gap) / 2);
+  inline-size: var(--border-width);
+  background: var(--divider-subtle);
+  pointer-events: none;
+  content: "";
+}
+
+.career-section {
+  display: grid;
+  gap: clamp(var(--space-6), 4vi, var(--space-10));
+  padding-block-start: clamp(var(--space-6), 4vi, var(--space-12));
+  border-block-start: var(--border-width) solid var(--divider-subtle);
+}
+
+.career-section + .career-section {
+  margin-block-start: var(--career-row-gap);
+}
+
+.career-standalone {
+  display: grid;
+  gap: clamp(var(--space-6), 4vi, var(--space-10));
+}
+
+.career-disclosure {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+@media (width < 43rem) {
+  .career-page {
+    --career-date-width: 0rem;
+    --career-date-gap: 1.5rem;
+
+    background: var(--background-hero-wash-portrait);
+  }
+
+  .career-timeline > li:not(:last-child)::after {
+    inset-inline-start: calc(var(--career-marker-size) / 2);
+  }
 }

@@ -1,0 +1,38 @@
+.work-title {
+  position: relative;
+  margin: 0;
+  font-size: clamp(2.5rem, 1.8rem + 2.45vi, 4rem);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.work-title-previous {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-title-previous {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: block;
+    pointer-events: none;
+    animation: work-title-out var(--duration-normal) linear both;
+  }
+
+  .work-title-previous::before {
+    content: attr(data-title);
+  }
+
+  .work-title-previous + .work-title-current {
+    animation: work-title-in var(--duration-normal) linear both;
+  }
+}
+
+@keyframes work-title-in {
+  from { opacity: 0; }
+}
+
+@keyframes work-title-out {
+  to { opacity: 0; }
+}

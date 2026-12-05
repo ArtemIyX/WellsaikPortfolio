@@ -5,6 +5,8 @@ import { generateParticles, particleStride } from './particles'
 import { writeViewProjection, type GalaxyComposition } from './projection'
 import { framebufferSize, galaxyBudgets, type FramebufferCaps } from './quality'
 
+const particleOrbitSpeedMultiplier = 4
+
 function compileShader(gl: WebGL2RenderingContext, type: number, source: string) {
   const shader = gl.createShader(type)
   if (!shader) throw new Error('Unable to allocate a galaxy shader.')
@@ -167,7 +169,7 @@ export class GalaxyRenderer {
     gl.useProgram(this.program)
     gl.bindVertexArray(this.vertices)
     gl.uniformMatrix4fv(this.uniforms.viewProjection, false, this.projection)
-    gl.uniform1f(this.uniforms.timeSeconds, elapsedSeconds)
+    gl.uniform1f(this.uniforms.timeSeconds, elapsedSeconds * particleOrbitSpeedMultiplier)
     gl.uniform1f(this.uniforms.pointScale, pointScale)
     gl.uniform1f(this.uniforms.exposure, Math.max(0, Math.min(1, exposure)) * tierExposure)
     gl.drawArrays(gl.POINTS, 0, count)

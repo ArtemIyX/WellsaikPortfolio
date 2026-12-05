@@ -11,9 +11,6 @@ const workspace = (page: Page) => page.getByRole('navigation', { name: 'Workspac
 const documents = (page: Page) => page.getByRole('navigation', { name: 'Open documents' })
 const shellHeading = (page: Page, name?: string) =>
   page.getByRole('main').getByRole('heading', { level: 1, name, exact: true })
-const searchButton = (page: Page) => page.getByRole('button', { name: 'Search projects', exact: true })
-const searchDialog = (page: Page) => page.getByRole('dialog', { name: 'Search projects', exact: true })
-const graphFit = (page: Page) => page.getByRole('button', { name: 'Fit all', exact: true })
 
 async function open(page: Page, path: string, title: string) {
   const response = await page.goto(base + path)
@@ -63,7 +60,7 @@ test('reopens a closed active document through Back and restores unique tabs on 
   await keyboardActivate(main.getByRole('link', { name: visualizer, exact: true }))
   await expect(shellHeading(page, visualizer)).toBeFocused()
   await navigateWorkspace(page, 'Career')
-  await keyboardActivate(main.getByRole('link', { name: 'View studio: ' + studio, exact: true }))
+  await keyboardActivate(main.getByRole('link', { name: studio, exact: true }).first())
   await expect(shellHeading(page, studio)).toBeFocused()
 
   const tabs = documents(page)
@@ -90,7 +87,7 @@ test('reopens a closed active document through Back and restores unique tabs on 
   await expect(tabs.getByRole('link', { name: visualizer, exact: true })).toHaveAttribute('aria-current', 'page')
 })
 
-test('keeps in-memory tabs, search and background controls usable when Storage is denied', async ({ page }) => {
+test('keeps in-memory tabs and background controls usable when Storage is denied', async ({ page }) => {
   await page.addInitScript(() => {
     const rejectStorage = () => { throw new DOMException('Storage denied', 'SecurityError') }
     Object.defineProperties(Storage.prototype, {
@@ -102,23 +99,21 @@ test('keeps in-memory tabs, search and background controls usable when Storage i
   await keyboardActivate(page.getByRole('main').getByRole('link', { name: renderer, exact: true }))
   await expect(shellHeading(page, renderer)).toBeFocused()
 
-  await searchButton(page).click()
-  const dialog = searchDialog(page)
-  await dialog.getByRole('searchbox').fill('independently')
-  await keyboardActivate(dialog.getByRole('link', { name: 'Fixture case study', exact: true }))
-  await expect(shellHeading(page, 'Fixture case study')).toBeFocused()
+  await navigateWorkspace(page, 'Projects')
+  await keyboardActivate(page.getByRole('main').getByRole('link', { name: visualizer, exact: true }))
+  await expect(shellHeading(page, visualizer)).toBeFocused()
   const tabs = documents(page).getByRole('link')
-  await expect(tabs).toHaveText([renderer, 'Fixture case study'])
+  await expect(tabs).toHaveText([renderer, visualizer])
+  await page.goBack()
+  await expect(shellHeading(page, 'Projects')).toBeVisible()
   await page.goBack()
   await expect(shellHeading(page, renderer)).toBeFocused()
-  await expect(tabs).toHaveText([renderer, 'Fixture case study'])
+  await expect(tabs).toHaveText([renderer, visualizer])
 
   const galaxy = page.locator('[data-galaxy-state]')
   await expect(galaxy).toHaveAttribute('data-galaxy-state', /^(ready|fallback)$/)
-  const pause = page.getByRole('button', { name: 'Pause motion' })
-  if (await pause.isVisible()) await pause.click()
-  const usableBackground = page.getByRole('button', { name: 'Resume motion' }).or(galaxy.locator('.fallback:visible'))
-  await expect(usableBackground).toBeVisible()
+  await expect(galaxy.locator('.canvas:visible, .fallback:visible').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /^(Pause|Resume) motion$/ })).toHaveCount(0)
   expect((await page.reload())?.status()).toBe(200)
   await expect(shellHeading(page, renderer)).toBeVisible()
   await expect(tabs).toHaveText([renderer])
@@ -127,12 +122,12 @@ test('keeps in-memory tabs, search and background controls usable when Storage i
 test('fits intermediate aspect ratios and keeps deep controls reachable with enlarged text', async ({ page, browserName }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const cases = [
-    { size: [360, 800], path: 'contacts/', title: 'Contacts', target: () => page.getByRole('link', { name: 'Download CV' }) },
-    { size: [430, 932], path: 'links/', title: 'Links', target: () => page.getByRole('main').getByRole('link', { name: 'Community profile fixture' }) },
-    { size: [768, 1024], path: 'career/', title: 'Career', target: () => page.getByRole('link', { name: 'View studio: ' + studio, exact: true }) },
+    { size: [360, 800], path: 'contacts/', title: 'Fixture Portfolio', target: () => page.getByRole('link', { name: 'Open CV' }) },
+    { size: [430, 932], path: 'links/', title: 'Around the web', target: () => page.getByRole('main').getByRole('link', { name: 'Community profile fixture' }) },
+    { size: [768, 1024], path: 'career/', title: 'Career', target: () => page.getByRole('main').getByRole('link', { name: studio, exact: true }).first() },
     { size: [1280, 720], path: 'projects/?view=explorer', title: 'Projects', target: () => page.getByRole('main').getByRole('link', { name: visualizer, exact: true }) },
     { size: [1600, 1200], path: '', title: 'Fixture Portfolio', target: () => page.getByRole('main').getByRole('link', { name: renderer, exact: true }) },
-    { size: [2560, 1080], path: 'projects/?view=graph', title: 'Projects', target: () => graphFit(page) },
+    { size: [2560, 1080], path: 'projects/', title: 'Projects', target: () => page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: 'Explorer' }) },
     { size: [3840, 1080], path: 'projects/fixture-renderer/', title: renderer, target: () => page.getByRole('button', { name: galleryImage, exact: true }) },
   ] as const
 
@@ -155,7 +150,7 @@ test('fits intermediate aspect ratios and keeps deep controls reachable with enl
       await open(page, path, title)
       await page.evaluate((size) => { document.documentElement.style.fontSize = size }, fontSize)
       await expectBounded(page)
-      await expectReachable(searchButton(page))
+      await expectReachable(workspace(page).getByRole('link', { name: 'Projects', exact: true }))
     })
   }
 
@@ -163,36 +158,26 @@ test('fits intermediate aspect ratios and keeps deep controls reachable with enl
     await test.info().attach('mixed detail at 200 percent text', { body: await page.screenshot(), contentType: 'image/png' })
   }
 
-  await searchButton(page).click()
-  const dialog = searchDialog(page)
+  const image = page.getByRole('button', { name: galleryImage, exact: true })
+  await keyboardActivate(image)
+  const dialog = page.getByRole('dialog', { name: 'Pass gallery', exact: true })
   await page.setViewportSize({ width: 844, height: 390 })
-  await expect(dialog.getByRole('searchbox')).toBeFocused()
   await expectReachable(dialog.getByRole('button', { name: 'Close', exact: true }))
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
-  await expect(searchButton(page)).toBeFocused()
+  await expect(image).toBeFocused()
   await expectBounded(page)
 })
 
-test('fits the Graph at sampled pixel densities in separate browser contexts', async ({ browser, baseURL }) => {
+test('keeps Projects bounded at sampled pixel densities in separate browser contexts', async ({ browser, baseURL }) => {
   for (const deviceScaleFactor of [1, 2, 3]) {
     const context = await browser.newContext({
       baseURL, deviceScaleFactor, hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce',
     })
     try {
       const page = await context.newPage()
-      await open(page, 'projects/?view=graph', 'Projects')
-      await expect(graphFit(page)).toBeEnabled()
-      const graph = page.getByRole('region', { name: 'Project graph canvas' })
-      await expect(graph.locator('.node-control')).toHaveCount(8)
-      await expect.poll(() => graph.evaluate((element) => {
-        const area = element.getBoundingClientRect()
-        return [...element.querySelectorAll('.node-control')].every((node) => {
-          const box = node.getBoundingClientRect()
-          return box.width > 0 && box.height > 0 && box.left >= area.left - 2 && box.right <= area.right + 2 &&
-            box.top >= area.top - 2 && box.bottom <= area.bottom + 2
-        })
-      })).toBe(true)
+      await open(page, 'projects/?view=explorer', 'Projects')
+      await expectReachable(page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: 'Explorer' }))
       expect(await page.evaluate(() => window.devicePixelRatio)).toBe(deviceScaleFactor)
       const galaxy = page.locator('[data-galaxy-state]')
       await expect(galaxy).toHaveAttribute('data-galaxy-state', /^(ready|fallback)$/)
@@ -204,27 +189,37 @@ test('fits the Graph at sampled pixel densities in separate browser contexts', a
   }
 })
 
-test('meets serious and critical axe checks in workspaces, documents and modal states', async ({ page }) => {
+test('meets serious and critical axe checks on the Career timeline', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/assets/galaxy.worker-*.js', (route) => route.abort())
+  await open(page, 'career/', 'Career')
+  await expect(page.getByRole('main').getByRole('list', { name: 'Dated roles' })).toBeVisible()
+  await auditAccessibility(page)
+})
+
+test('meets serious and critical axe checks in Explorer Grid', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/assets/galaxy.worker-*.js', (route) => route.abort())
+  await open(page, 'projects/?view=explorer&layout=grid', 'Projects')
+  await expect(page.getByRole('main').getByRole('link', { name: renderer, exact: true })).toBeVisible()
+  await auditAccessibility(page)
+})
+
+test('meets serious and critical axe checks in Projects, documents and modal states', async ({ page }) => {
   test.setTimeout(60_000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.route('**/assets/galaxy.worker-*.js', (route) => route.abort())
   const main = page.getByRole('main')
-  await test.step('Career', async () => {
-    await open(page, 'career/', 'Career')
-    await expect(main.getByRole('heading', { name: 'Employment timeline' })).toBeVisible()
-    await auditAccessibility(page)
-  })
   await test.step('Showcase', async () => {
-    await navigateWorkspace(page, 'Projects')
+    await open(page, 'projects/', 'Projects')
     await expect(main.getByRole('heading', { name: 'Featured projects', exact: true })).toBeVisible()
     await auditAccessibility(page)
   })
 
   const modes = main.getByRole('navigation', { name: 'Project views' })
-  await test.step('Explorer with expanded filters', async () => {
+  await test.step('Explorer', async () => {
     await modes.getByRole('link', { name: 'Explorer', exact: true }).click()
-    await main.locator('summary').filter({ hasText: /^Filters\b/ }).click()
-    await expect(main.getByRole('group', { name: 'Categories' })).toBeVisible()
+    await expect(main.getByRole('heading', { name: 'All projects' })).toBeVisible()
     await auditAccessibility(page)
   })
   await test.step('Custom project presentation', async () => {
@@ -244,19 +239,6 @@ test('meets serious and critical axe checks in workspaces, documents and modal s
     await auditAccessibility(page)
     await page.keyboard.press('Escape')
     await expect(gallery).toHaveCount(0)
-    await expect(trigger).toBeFocused()
-  })
-  await test.step('Search modal with results', async () => {
-    const trigger = searchButton(page)
-    await keyboardActivate(trigger)
-    const dialog = searchDialog(page)
-    const input = dialog.getByRole('searchbox')
-    await expect(input).toBeFocused()
-    await input.fill('independently')
-    await expect(dialog.getByRole('link', { name: 'Fixture case study', exact: true })).toBeVisible()
-    await auditAccessibility(page)
-    await page.keyboard.press('Escape')
-    await expect(dialog).toHaveCount(0)
     await expect(trigger).toBeFocused()
   })
 })

@@ -11,6 +11,7 @@ const props = defineProps<{
   technologies: readonly Technology[]
   categoryLabels: readonly string[]
   returnTo: RouteLocationRaw
+  returnWorkspace?: 'career' | 'projects'
   onReturn: (event: MouseEvent) => Promise<void>
 }>()
 
@@ -20,7 +21,12 @@ const period = computed(() => formatProjectPeriod(props.project.period))
 <template>
   <header class="project-header">
     <RouterLink v-slot="{ href }" :to="returnTo" custom>
-      <a class="project-return" :href="href" @click="onReturn">Back to projects</a>
+      <a
+        class="project-return"
+        :class="{ 'project-return-career': returnWorkspace === 'career' }"
+        :href="href"
+        @click="onReturn"
+      >{{ returnWorkspace === 'career' ? 'Back to career' : 'Back to projects' }}</a>
     </RouterLink>
 
     <div class="project-intro">

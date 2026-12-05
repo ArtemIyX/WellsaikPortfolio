@@ -8,8 +8,12 @@
   },
   "professionalLinks": [
     {
-      "label": "Professional profile fixture",
-      "url": "https://example.com/profile"
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/"
+    },
+    {
+      "label": "Telegram",
+      "url": "https://telegram.org/"
     }
   ]
 }

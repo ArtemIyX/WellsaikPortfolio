@@ -5,7 +5,7 @@ import type { VideoRef } from '@/domain/content/schema'
 import ActionButton from '@/ui/ActionButton.vue'
 import Skeleton from '@/ui/Skeleton.vue'
 
-const props = defineProps<{ video: VideoRef }>()
+const props = defineProps<{ video: VideoRef; preview?: boolean }>()
 const source = computed(() => {
   const record = assetRecord(props.video.assetId)
   const url = assetUrl(props.video.assetId)
@@ -67,7 +67,7 @@ function retry() {
 
 <template>
   <section v-if="source" class="project-video">
-    <h2>{{ video.title }}</h2>
+    <h2 v-if="!preview">{{ video.title }}</h2>
     <div v-if="phase === 'error'" class="video-error">
       <p role="status">Video could not load.</p>
       <ActionButton @click="retry">Retry video</ActionButton>

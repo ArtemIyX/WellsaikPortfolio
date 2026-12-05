@@ -10,7 +10,6 @@ defineProps<{
 const modes = [
   { id: 'showcase', label: 'Showcase' },
   { id: 'explorer', label: 'Explorer' },
-  { id: 'graph', label: 'Graph' },
 ] as const
 </script>
 

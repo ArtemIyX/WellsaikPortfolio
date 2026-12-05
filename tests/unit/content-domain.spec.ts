@@ -84,7 +84,7 @@ describe('content schema', () => {
     { presentation: { kind: 'mixed', blocks: [{ type: 'gallery', images: [] }] } },
     { presentation: { kind: 'mixed', blocks: [{ type: 'unknown' }] } },
     { presentation: { kind: 'custom', key: 'other/presentation', searchText: 'Fixture' } },
-    { presentation: { kind: 'custom', key: 'alpha/presentation' } },
+    { presentation: { kind: 'custom', key: 'alpha/presentation', searchText: '' } },
     { video: { assetId: 'clip.mp4', title: 'Fixture video', audio: 'meaningful' } },
   ])('rejects invalid project input %j', (input) => {
     expect(projectSchema.safeParse({ ...minimalProject, ...input }).success).toBe(false)

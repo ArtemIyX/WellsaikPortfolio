@@ -1,0 +1,23 @@
+.project-preview {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+/* stylelint-disable selector-pseudo-class-no-unknown -- Vue scoped component selectors. */
+.project-preview > :deep(.media),
+.project-preview > :deep(.project-video) {
+  inline-size: 100%;
+}
+
+.project-preview :deep(.media-surface) {
+  overflow: clip;
+  border-radius: var(--radius-media);
+}
+
+.project-preview :deep(video) {
+  border-radius: var(--radius-media);
+}
+/* stylelint-enable selector-pseudo-class-no-unknown */

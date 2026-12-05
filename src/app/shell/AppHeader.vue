@@ -1,41 +1,29 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
-import { routeForWorkspace, workspaces, type Workspace } from '@/router/routes'
 import { catalog } from '@/domain/content/catalog'
-import ActionButton from '@/ui/ActionButton.vue'
-import UiIcon from '@/ui/UiIcon.vue'
-defineProps<{ workspace?: Workspace; searchAvailable: boolean }>()
-defineEmits<{ search: [event: MouseEvent] }>()
+import { workspaces, type Workspace } from '@/router/routes'
+import HeaderLink from './HeaderLink.vue'
+
+defineProps<{ workspace?: Workspace }>()
 </script>
 
 <template>
   <header class="header">
     <div class="header-inner">
-      <RouterLink class="identity" :to="routeForWorkspace('overview')">
+      <HeaderLink class="identity" destination="overview">
         {{ catalog.profile.name }}
-      </RouterLink>
+      </HeaderLink>
       <nav class="workspaces" aria-label="Workspaces">
-        <RouterLink v-for="item in workspaces" :key="item.id" :to="routeForWorkspace(item.id)" custom v-slot="{ href, navigate }">
-          <a
-            :href="href"
-            :aria-current="workspace === item.id ? 'page' : undefined"
-            @click="navigate"
-          >
+        <HeaderLink
+          v-for="item in workspaces"
+          :key="item.id"
+          :destination="item.id"
+          :active="workspace === item.id"
+        >
+          <span class="workspace-label">
             {{ item.label }}
-          </a>
-        </RouterLink>
+          </span>
+        </HeaderLink>
       </nav>
-      <ActionButton
-        v-if="searchAvailable"
-        class="search"
-        variant="quiet"
-        aria-label="Search projects"
-        aria-keyshortcuts="Control+K Meta+K"
-        @click="$emit('search', $event)"
-      >
-        <UiIcon name="search" />
-        <span class="search-text">Search projects</span>
-      </ActionButton>
     </div>
   </header>
 </template>

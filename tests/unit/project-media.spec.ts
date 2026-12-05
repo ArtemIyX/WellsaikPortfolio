@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import type { VideoRef } from '@/domain/content/schema'
 import ProjectVideo from '@/features/projects/media/ProjectVideo.vue'
 import { copyText, type ClipboardWriter } from '@/lib/clipboard'
+import CatalogProjectPreview from '@/views/CatalogProjectPreview.vue'
+import { resolveProjectPreview } from '@/views/project-preview'
 
 const fixtureVideo: VideoRef = {
   assetId: 'projects/fixture-renderer/pipeline.webm',
@@ -12,6 +14,21 @@ const fixtureVideo: VideoRef = {
 }
 
 describe('project media', () => {
+  it('only mounts an authored demo player after the visitor requests it', async () => {
+    const preview = resolveProjectPreview({ preview: { kind: 'video', video: fixtureVideo } })
+    if (!preview) throw new Error('Expected the authored fixture demo.')
+    const wrapper = mount(CatalogProjectPreview, { props: { preview } })
+    try {
+      expect(wrapper.find('video').exists()).toBe(false)
+      await wrapper.get('button').trigger('click')
+      expect(wrapper.get('video').attributes('src')).toContain('pipeline.webm')
+      expect(wrapper.get('video').attributes('autoplay')).toBeUndefined()
+      expect(wrapper.get('track').attributes('kind')).toBe('captions')
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   it('moves from metadata loading to a playable video and offers a genuine retry on error', async () => {
     const wrapper = mount(ProjectVideo, {
       props: { video: fixtureVideo },

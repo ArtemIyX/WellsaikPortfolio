@@ -1,4 +1,8 @@
 .control:where(:not([data-variant="text"])) {
+  --control-surface: var(--color-surface);
+  --control-hover: color-mix(in srgb, var(--color-accent) 15%, var(--control-surface));
+  --control-pressed: color-mix(in srgb, var(--color-button) 28%, var(--color-background));
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6,20 +10,25 @@
   min-block-size: var(--hit-min);
   padding: var(--space-2) var(--space-4);
   border: var(--border-width) solid var(--color-control-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   color: var(--color-text);
-  background: var(--color-surface);
+  background: var(--control-surface);
   font-size: var(--text-ui);
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
-  transition: border-color var(--duration-fast) var(--easing-standard);
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard),
+    translate var(--duration-fast) var(--easing-standard);
 }
 
 .control[data-variant="primary"] {
+  --control-surface: var(--color-button);
+  --control-pressed: color-mix(in srgb, var(--color-button) 70%, var(--color-background));
+
   color: var(--color-button-text);
-  background: var(--color-button);
 }
 
 .control[data-variant="quiet"] {
@@ -44,20 +53,44 @@
   cursor: default;
 }
 
-.control:active:not(:disabled, [aria-disabled="true"]) {
-  border-color: var(--color-accent);
-  text-decoration: underline;
+.control:where(:not([data-variant="text"])):focus-visible {
+  outline: var(--focus-width) solid var(--color-accent);
+  outline-offset: var(--focus-offset);
+}
+
+.control[aria-busy="true"] {
+  position: relative;
+}
+
+.control > .control-loading {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--border-width);
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  margin-block: auto;
+  pointer-events: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .control:hover:not(:disabled, [aria-disabled="true"]) {
+  .control:where(:not([data-variant="text"])):hover:not(:disabled, [aria-disabled="true"]) {
     border-color: var(--color-accent);
-    text-decoration: underline;
-    text-decoration-thickness: var(--border-width);
-    text-underline-offset: 0.18em;
+    background: var(--control-hover);
   }
 
   .control[data-variant="text"]:hover {
     text-decoration-thickness: var(--focus-width);
+  }
+}
+
+.control:where(:not([data-variant="text"])):is(:focus-visible:active, [data-pressed="true"], [aria-busy="true"]):not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--color-accent);
+  background: var(--control-pressed);
+  transition-duration: 0ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .control:where(:not([data-variant="text"])):is(:focus-visible:active, [data-pressed="true"]):not(:disabled, [aria-disabled="true"]) {
+    translate: 0 0.0625rem;
   }
 }

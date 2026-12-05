@@ -1,3 +1,5 @@
+import { barAngle, barHalfLength, sampleDiskRadius, sampleSpiralArm } from './milky-way'
+
 export const galaxySeed = 0x126e4b83
 export const particleStride = 11
 export const maximumParticles = 90_000
@@ -5,24 +7,24 @@ export const maximumParticles = 90_000
 const fullTurn = Math.PI * 2
 const populations = [
   'arm',
+  'disk',
+  'bar',
+  'disk',
+  'field',
   'arm',
-  'core',
+  'bulge',
+  'disk',
   'arm',
   'field',
   'arm',
-  'arm',
-  'core',
-  'arm',
+  'disk',
+  'bar',
+  'disk',
   'field',
   'arm',
+  'bulge',
+  'disk',
   'arm',
-  'arm',
-  'core',
-  'arm',
-  'field',
-  'arm',
-  'arm',
-  'core',
   'field',
 ] as const
 
@@ -36,7 +38,57 @@ function makeRandom(seed: number) {
   }
 }
 
-/** Each tier draws a prefix of this interleaved buffer. The strata keep the core and field visible. */
+type Population = (typeof populations)[number]
+type Random = () => number
+
+function samplePosition(population: Population, random: Random) {
+  switch (population) {
+    case 'bar': {
+      const distance = random() ** 0.64
+      const phase = fullTurn * random()
+      const along = barHalfLength * distance * Math.cos(phase)
+      const across = 0.083 * distance * Math.sin(phase)
+      return {
+        radius: Math.hypot(along, across),
+        angle: barAngle + Math.atan2(across, along),
+        structure: 1 - 0.53 * distance ** 2,
+      }
+    }
+    case 'bulge': {
+      const distance = random() ** 0.72
+      return { radius: 0.19 * distance, angle: fullTurn * random(), structure: 1 - 0.64 * distance }
+    }
+    case 'arm':
+      return sampleSpiralArm(random)
+    case 'disk': {
+      const radius = sampleDiskRadius(random)
+      const angle = fullTurn * random()
+      const clouds =
+        0.79 + 0.21 * Math.cos(3 * angle - 16 * radius) * Math.sin(26 * radius + 4 * angle)
+      const centralExposure = 0.23 + 0.77 * Math.min(1, radius / barHalfLength)
+      return { radius, angle, structure: centralExposure * clouds }
+    }
+    case 'field':
+      return { radius: 2.85 * Math.sqrt(random()), angle: fullTurn * random(), structure: 1 }
+  }
+}
+
+function stellarIntensity(population: Population, luminous: number) {
+  switch (population) {
+    case 'bar':
+      return 0.23 + 0.24 * luminous
+    case 'bulge':
+      return 0.16 + 0.19 * luminous
+    case 'arm':
+      return 0.21 + 0.37 * luminous
+    case 'disk':
+      return 0.185 + 0.23 * luminous
+    case 'field':
+      return 0.033 + 0.34 * luminous ** 3
+  }
+}
+
+/** Interleave the stellar populations so every draw tier shows the same structure. */
 export function generateParticles(seed: number, count = maximumParticles) {
   if (!Number.isInteger(count) || count < 0 || count > maximumParticles) {
     throw new RangeError('Galaxy particle count is outside the renderer budget.')
@@ -46,50 +98,35 @@ export function generateParticles(seed: number, count = maximumParticles) {
   const random = makeRandom(seed)
 
   for (let index = 0; index < count; index += 1) {
-    const field = populations[index % populations.length] === 'field'
-    const core = populations[index % populations.length] === 'core'
-    const arm = random() >= 0.57 ? 1 : 0
-    const radius = core
-      ? 0.002 + 0.245 * random() ** 2
-      : field
-        ? 0.3 + 2.55 * Math.sqrt(random())
-        : 0.043 + 1.06 * random() ** 1.12
-    const spread = random() + random() + random() - 1.5
-    const spine = (1.7 - 0.06 * arm) * Math.log(radius + 0.11) + arm * (Math.PI - 0.12)
-    const angle =
-      core || field ? fullTurn * random() : spine + spread * (0.29 + 0.67 * radius + 0.11 * arm)
+    const population = populations[index % populations.length] ?? 'field'
+    const field = population === 'field'
+    const center = population === 'bar' || population === 'bulge'
+    const { angle, radius, structure } = samplePosition(population, random)
 
-    // Choose the orbital phase that places each particle on its authored spiral at time zero.
-    const orientation = radius * 2.4 - 0.6
-    const eccentricity = field ? 0.96 : core ? 0.85 : 0.61 + 0.18 * random()
+    // Choose the orbital phase that places each particle on its sampled position at time zero.
+    const orientation = center ? barAngle : radius * 2.4 - 0.6
+    const axisRatio = field ? 0.96 : center ? 0.86 : 0.72 + 0.19 * random()
     const phase = Math.atan2(
-      Math.sin(angle - orientation) / eccentricity,
+      Math.sin(angle - orientation) / axisRatio,
       Math.cos(angle - orientation),
     )
     const major =
-      radius *
-      Math.hypot(Math.cos(angle - orientation), Math.sin(angle - orientation) / eccentricity)
+      radius * Math.hypot(Math.cos(angle - orientation), Math.sin(angle - orientation) / axisRatio)
     const luminous = random() ** 2.1
-    const size = field ? 0.86 + 1.38 * random() ** 5 : 1.15 + (core ? 0.95 : 1.9) * luminous
+    const size = field ? 0.86 + 1.38 * random() ** 5 : 1.55 + (center ? 0.78 : 1.52) * luminous
     const temperature = random()
-    const warm = temperature < (core ? 0.61 : 0.17)
-    const cool = !warm && temperature > 0.58
-    const armFade = 1 - 0.52 * Math.max(0, radius - 0.18)
-    const dust = spread < -0.23 && spread > -0.59 ? 0.39 : 1
-    const intensity = core
-      ? 0.071 + 0.16 * luminous
-      : field
-        ? 0.038 + 0.38 * luminous ** 3
-        : (0.16 + 0.65 * luminous) * armFade * dust * (1 - 0.12 * arm)
+    const warm = temperature < (center ? 0.72 : population === 'disk' ? 0.38 : 0.2)
+    const cool = !warm && temperature > (center ? 0.96 : 0.6)
+    const intensity = stellarIntensity(population, luminous) * structure
 
     const offset = index * particleStride
     buffer[offset] = major
-    buffer[offset + 1] = major * eccentricity
+    buffer[offset + 1] = major * axisRatio
     buffer[offset + 2] = orientation
     buffer[offset + 3] = phase
-    buffer[offset + 4] = field ? 0.00006 : Math.min(0.009, 0.0024 / (radius + 0.31))
+    buffer[offset + 4] = field ? 0.00006 : center ? 0.00018 : 0.00074 / (radius + 0.48)
     buffer[offset + 5] = size
-    const thickness = field ? 0.34 : core ? 0.021 : 0.045 + 0.027 * radius
+    const thickness = field ? 0.34 : population === 'bulge' ? 0.085 : 0.027 + 0.018 * radius
     buffer[offset + 6] = (random() + random() - 1) * thickness
     buffer[offset + 7] = intensity
     buffer[offset + 8] = warm ? 0.77 : cool ? 0.44 : 0.64

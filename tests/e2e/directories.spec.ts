@@ -5,8 +5,8 @@ const emailAddress = 'fixture@example.com'
 const expectedCv = '/portfolio-engine/media/profile/fixture-cv.pdf'
 const testedWorkspaces = [
   ['Overview', 'Fixture Portfolio'],
-  ['Links', 'Links'],
-  ['Contacts', 'Contacts'],
+  ['Links', 'Around the web'],
+  ['Contacts', 'Fixture Portfolio'],
 ] as const
 
 function openWorkspace(page: Page, name: string) {
@@ -58,18 +58,23 @@ test('recruiter follows Overview, Career and a selected project, then opens prof
   await expect(heading).toHaveText('Career')
   await page.goBack()
   await expect(heading).toHaveText('Fixture Portfolio')
+  await expect(heading).toBeFocused()
 
-  await main.getByRole('link', { name: 'Fixture renderer', exact: true }).click()
+  const project = main.getByRole('link', { name: 'Fixture renderer', exact: true })
+  await project.focus()
+  await expect(project).toBeFocused()
+  await expect(project).toBeInViewport()
+  await project.press('Enter')
   await expect(heading).toHaveText('Fixture renderer')
   await expect(heading).toBeFocused()
   await page.goBack()
   await expect(heading).toHaveText('Fixture Portfolio')
 
   await openWorkspace(page, 'Contacts').click()
-  await expect(heading).toHaveText('Contacts')
+  await expect(heading).toHaveText('Fixture Portfolio')
   await expect(page).toHaveURL(/\/portfolio-engine\/contacts\/$/)
   await expect(page).toHaveTitle('Contacts | Portfolio Engine browser fixture')
-  await expect(main.getByRole('link', { name: emailAddress, exact: true })).toHaveAttribute(
+  await expect(main.getByRole('link', { name: emailAddress })).toHaveAttribute(
     'href',
     'mailto:' + emailAddress,
   )
@@ -98,91 +103,98 @@ test('keeps community and professional routes distinct and requests only reposit
   await expect(page).toHaveTitle('Portfolio Engine browser fixture')
   await openWorkspace(page, 'Links').click()
   await expect(page).toHaveURL(/\/portfolio-engine\/links\/$/)
-  await expect(page).toHaveTitle('Links | Portfolio Engine browser fixture')
-  await expect(main.getByRole('heading', { name: 'Community' })).toBeVisible()
+  await expect(page).toHaveTitle('Around the web | Portfolio Engine browser fixture')
+  await expect(main.getByRole('heading', { name: 'Around the web', level: 1 })).toBeFocused()
+  await expect(main.getByRole('heading', { name: 'Community' })).toHaveCount(0)
   await expect(main.getByRole('heading', { name: 'Empty group' })).toHaveCount(0)
   await expect(main.getByRole('link', { name: 'Community profile fixture' })).toHaveAttribute(
     'href',
     'https://example.com/community',
   )
-  await expect(main.getByRole('link', { name: 'Professional profile fixture' })).toHaveCount(0)
+  await expect(main.getByRole('link', { name: 'Steam', exact: true })).toBeVisible()
 
   await openWorkspace(page, 'Contacts').click()
   await expect(page).toHaveTitle('Contacts | Portfolio Engine browser fixture')
-  await expect(main.getByRole('link', { name: 'Professional profile fixture' })).toHaveAttribute(
-    'href',
-    'https://example.com/profile',
-  )
+  await expect(main.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', 'https://www.linkedin.com/')
+  await expect(main.getByRole('link', { name: 'Telegram', exact: true })).toHaveAttribute('href', 'https://telegram.org/')
+  await expect(main.getByRole('link', { name: 'Steam', exact: true })).toHaveCount(0)
   await expect(main.getByRole('link', { name: 'Community profile fixture' })).toHaveCount(0)
 
-  const openCv = main.getByRole('link', { name: 'Open CV', exact: true })
-  const downloadCv = main.getByRole('link', { name: 'Download CV', exact: true })
+  const openCv = main.getByRole('link', { name: 'Open CV PDF', exact: true })
   await expect(openCv).toHaveAttribute('href', expectedCv)
-  await expect(downloadCv).toHaveAttribute('href', expectedCv)
-  await expect(downloadCv).toHaveAttribute('download', '')
+  await expect(openCv).toHaveAttribute('target', '_blank')
+  await expect(main.locator('a[href$=".pdf"]')).toHaveCount(1)
+  await expect(openCv).not.toHaveAttribute('download')
   const response = await request.get(expectedCv)
   expect(response.status()).toBe(200)
   expect(response.headers()['content-type']).toMatch(/^application\/pdf\b/)
   expect((await response.body()).subarray(0, 5).toString('ascii')).toBe('%PDF-')
-  const download = page.waitForEvent('download')
-  await downloadCv.click()
-  expect((await download).suggestedFilename()).toBe('fixture-cv.pdf')
-
   await page.goBack()
-  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Links')
-  await expect(page).toHaveTitle('Links | Portfolio Engine browser fixture')
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Around the web')
+  await expect(page).toHaveTitle('Around the web | Portfolio Engine browser fixture')
   expect(unexpected).toEqual([])
 })
 
-test('copies professional email only after release and selects manual copy on clipboard denial', async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    let finish: ((success: boolean) => void) | undefined
-    window.addEventListener('fixture-clipboard-release', () => {
-      finish?.(true)
-      finish = undefined
-    })
-    window.addEventListener('fixture-clipboard-deny', () => {
-      finish?.(false)
-      finish = undefined
-    })
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText(value: string) {
-          document.documentElement.dataset.fixtureClipboard = value
-          return new Promise<void>((resolve, reject) => {
-            finish = (success) =>
-              success ? resolve() : reject(new Error('Fixture clipboard denial'))
-          })
-        },
-      },
-    })
-  })
+test('centers the authored links and staggers their entrance with platform icons', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./links/')
 
-  await page.goto('./')
-  await openWorkspace(page, 'Contacts').click()
   const main = page.getByRole('main')
-  await expect(main.getByRole('heading', { name: 'Contacts', level: 1 })).toBeFocused()
-  const copy = main.getByRole('button', { name: 'Copy email', exact: true })
-  await copy.focus()
-  await expect(copy).toBeFocused()
-  await page.keyboard.press('Enter')
-  await expect(page.locator('html')).toHaveAttribute('data-fixture-clipboard', emailAddress)
-  await expect(copy).toHaveAttribute('aria-busy', 'true')
-  await expect(main.getByText('Email copied.', { exact: true })).toHaveCount(0)
+  await expect(main.getByRole('heading', { name: 'Around the web', level: 1 })).toBeVisible()
+  const stack = main.getByRole('list')
+  const rows = stack.getByRole('listitem')
+  await expect(rows).toHaveCount(6)
+  await expect(stack.getByRole('link')).toHaveText([
+    'LinkedIn', 'GitHub', 'Discord', 'Steam', 'Telegram', 'Community profile fixture',
+  ])
+  const presentation = await rows.evaluateAll((items) => items.map((row) => {
+    const { left, width } = row.getBoundingClientRect()
+    const icon = row.querySelector('.platform-mark')
+    return {
+      center: left + width / 2,
+      viewportCenter: document.documentElement.clientWidth / 2,
+      delay: Number.parseFloat(getComputedStyle(row).animationDelay),
+      mask: icon ? getComputedStyle(icon, '::before').maskImage : '',
+    }
+  }))
+  const firstDelay = presentation[0]?.delay ?? 0
+  expect(firstDelay).toBeGreaterThan(0)
+  expect(new Set(presentation.map(({ mask }) => mask)).size).toBe(6)
+  for (const [index, row] of presentation.entries()) {
+    expect(row.mask).toMatch(/^url\(/)
+    expect(row.center).toBeCloseTo(row.viewportCenter, 0)
+    expect(row.delay).toBeCloseTo(firstDelay + index * 0.078)
+  }
 
-  await page.evaluate(() => window.dispatchEvent(new Event('fixture-clipboard-release')))
-  await expect(main.getByRole('status')).toHaveText('Email copied.')
-  await expect(copy).not.toHaveAttribute('aria-busy', 'true')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(rows.first()).toHaveCSS('animation-name', 'none')
+  await expect(rows.last()).toHaveCSS('opacity', '1')
+})
 
-  await copy.click()
-  await expect(copy).toHaveAttribute('aria-busy', 'true')
-  await page.evaluate(() => window.dispatchEvent(new Event('fixture-clipboard-deny')))
-  await expect(main.getByRole('status')).toContainText('Clipboard access unavailable.')
-  await expect(main.getByRole('status')).not.toContainText('Email copied.')
-  await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe(emailAddress)
+test('staggers the identity and four contact tiles on a direct visit', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./contacts/')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('heading', { name: 'Fixture Portfolio', level: 1 })).toBeVisible()
+  const items = main.locator('.contact-entrance')
+  await expect(items).toHaveCount(6)
+  const timings = await items.evaluateAll((elements) => elements.map((element) => {
+    const { animationDelay, animationName } = getComputedStyle(element)
+    return { delay: Number.parseFloat(animationDelay), name: animationName }
+  }))
+  expect(timings.map(({ delay }) => delay)).toEqual([0, 0.07, 0.14, 0.21, 0.28, 0.35])
+  expect(timings.every(({ name }) => name.includes('contact-arrive'))).toBe(true)
+  const tiles = main.getByRole('link')
+  await expect(tiles).toHaveCount(4)
+  for (const [index, name] of ['Email ' + emailAddress, 'LinkedIn', 'Telegram', 'Open CV PDF'].entries()) {
+    await expect(tiles.nth(index)).toHaveAccessibleName(name)
+    await expect(tiles.nth(index)).toHaveCSS('text-decoration-line', 'none')
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(items.last()).toHaveCSS('animation-name', 'none')
+  await expect(items.last()).toHaveCSS('opacity', '1')
 })
 
 test('keeps the Overview and directories in bounds at mobile, 4:3 and ultrawide sizes', async ({
@@ -242,10 +254,10 @@ test.describe('portrait touch directory journey', () => {
   test('uses the touch workspace links and reaches the local CV action', async ({ page }) => {
     await page.goto('./')
     await openWorkspace(page, 'Links').tap()
-    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText('Links')
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText('Around the web')
     await openWorkspace(page, 'Contacts').tap()
     await expect(
-      page.getByRole('main').getByRole('link', { name: 'Open CV', exact: true }),
+      page.getByRole('main').getByRole('link', { name: 'Open CV PDF', exact: true }),
     ).toBeVisible()
   })
 })

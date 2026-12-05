@@ -51,7 +51,7 @@ describe('generated workspace metadata', () => {
         },
         {
           path: '/links/',
-          title: 'Links | Portfolio Engine browser fixture',
+          title: 'Around the web | Portfolio Engine browser fixture',
           description: 'A link directory fixture.',
           canonical: canonicalRoot + 'links/',
         },

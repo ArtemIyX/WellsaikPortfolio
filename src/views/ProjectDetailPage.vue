@@ -63,6 +63,7 @@ function openProject(id: string) {
       :technologies="context.technologies"
       :category-labels="categoryLabels"
       :return-to="returnLink.to"
+      :return-workspace="returnLink.workspace"
       :on-return="returnLink.onClick"
     />
 

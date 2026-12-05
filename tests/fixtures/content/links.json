@@ -7,6 +7,11 @@
       "title": "Community",
       "order": 0,
       "links": [
+        { "label": "LinkedIn", "url": "https://www.linkedin.com/" },
+        { "label": "GitHub", "url": "https://github.com/" },
+        { "label": "Discord", "url": "https://discord.com/" },
+        { "label": "Steam", "url": "https://store.steampowered.com/" },
+        { "label": "Telegram", "url": "https://telegram.org/" },
         {
           "label": "Community profile fixture",
           "url": "https://example.com/community"

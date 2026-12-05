@@ -94,7 +94,20 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
   const tabOrigins = new Map<string, ReturnOrigin>()
   let scroller: HTMLElement | null = null
   let activeEntry = ''
-  let pendingPath: string | undefined
+  const pendingPath = ref<string>()
+  const actionRequest = shallowRef<{ path: string; cancel: () => void }>()
+  const actionNavigationPending = computed(() =>
+    navigationPending.value && actionRequest.value?.path === pendingPath.value,
+  )
+
+  function trackActionNavigation(target: RouteLocationRaw, cancel: () => void) {
+    const request = { path: router.resolve(target).fullPath, cancel }
+    actionRequest.value?.cancel()
+    actionRequest.value = request
+    return () => {
+      if (actionRequest.value === request) actionRequest.value = undefined
+    }
+  }
   let persistTimer: ReturnType<typeof setTimeout> | undefined
   let restoreFrame: number | undefined
   let documentRestoreFrame: number | undefined
@@ -340,21 +353,22 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
 
     const unregisterStart = router.beforeEach((to, from) => {
       if (!navigationPending.value && !navigationError.value) capture(from.path)
-      pendingPath = to.fullPath
+      pendingPath.value = to.fullPath
+      if (actionRequest.value?.path !== to.fullPath) actionRequest.value?.cancel()
       clearNavigationError()
       navigationPending.value = from === START_LOCATION || to.path !== from.path
     })
     const unregisterFinish = router.afterEach((to, from, failure) => {
-      if (!failure || pendingPath === to.fullPath) {
+      if (!failure || pendingPath.value === to.fullPath) {
         navigationPending.value = false
-        pendingPath = undefined
+        pendingPath.value = undefined
       }
       if (!failure) settle(to, from)
     })
     const unregisterError = router.onError((_error, to) => {
-      if (pendingPath !== to.fullPath) return
+      if (pendingPath.value !== to.fullPath) return
       navigationPending.value = false
-      pendingPath = undefined
+      pendingPath.value = undefined
       failedTarget.value = to.fullPath
     })
 
@@ -422,12 +436,18 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
 
   function returnLink(document: DocumentRef): {
     to: RouteLocationRaw
+    workspace: ReturnType<typeof documentWorkspace>
     onClick: (event: MouseEvent) => Promise<void>
   } {
-    const saved = origin.value?.workspace === documentWorkspace(document) ? origin.value : undefined
-    const to = saved ? startWithSnapshot(saved) : routeForWorkspace(documentWorkspace(document))
+    const from = origin.value
+    const workspace = document.kind === 'project' && from?.workspace === 'career'
+      ? 'career'
+      : documentWorkspace(document)
+    const saved = from?.workspace === workspace ? from : undefined
+    const to = saved ? startWithSnapshot(saved) : routeForWorkspace(workspace)
     return {
       to,
+      workspace,
       async onClick(event) {
         if (!plainClick(event)) return
         event.preventDefault()
@@ -461,6 +481,8 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
     activeDocument,
     tabs,
     navigationPending,
+    actionNavigationPending,
+    trackActionNavigation,
     navigationError,
     viewState,
     setViewState,

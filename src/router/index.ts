@@ -6,7 +6,7 @@ import {
   type RouterHistory,
 } from 'vue-router'
 import { catalog, routeMetadata } from '@/domain/content/catalog'
-import { parseProjectQuery, serializeProjectQuery } from './project-query'
+import { parseExplorerLayout, parseProjectMode, serializeProjectMode } from './project-query'
 import { updateRouteHead } from './route-head'
 import { documentFromRoute, routeForDocument, routeForWorkspace, workspaces } from './routes'
 
@@ -86,13 +86,6 @@ export function createPortfolioRouter(
     project: new Set(content.projects.map(({ id }) => id)),
     studio: new Set(content.studios.map(({ id }) => id)),
   }
-  const filters = {
-    categoryIds: new Set(content.categories.map(({ id }) => id)),
-    technologyIds: new Set(content.technologies.map(({ id }) => id)),
-    kinds: new Set(content.projects.map(({ kind }) => kind)),
-    statuses: new Set(content.projects.flatMap(({ status }) => (status ? [status] : []))),
-  }
-
   router.beforeEach((to) => {
     const doc = documentFromRoute(to)
     let target: RouteLocationRaw
@@ -109,7 +102,7 @@ export function createPortfolioRouter(
     } else if (to.meta.workspace) {
       const query =
         to.name === 'projects'
-          ? serializeProjectQuery(parseProjectQuery(to.query, filters))
+          ? serializeProjectMode(parseProjectMode(to.query), parseExplorerLayout(to.query))
           : to.query
       target = { ...routeForWorkspace(to.meta.workspace, query), hash: to.hash }
     } else {

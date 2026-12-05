@@ -4,6 +4,7 @@ import { createMemoryHistory } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useNavigation } from '../../src/app/navigation'
 import {
+  normalizeView,
   readNavigationSession,
   rememberSnapshot,
   visitTab,
@@ -11,7 +12,7 @@ import {
   type SessionTab,
 } from '../../src/app/navigation/session'
 import { createPortfolioRouter } from '../../src/router'
-import { parseProjectQuery, serializeProjectQuery } from '../../src/router/project-query'
+import { parseExplorerLayout, parseProjectMode, serializeProjectMode } from '../../src/router/project-query'
 import {
   documentKey,
   routeForProject,
@@ -65,53 +66,28 @@ async function setup(path: string) {
 }
 
 describe('project URL state', () => {
-  it('deduplicates, validates, sorts and bounds repeated values', () => {
-    const query = parseProjectQuery(
-      {
-        view: 'graph',
-        category: ['rendering', 'unknown', 'application', 'rendering', null],
-        tech: ['unsupported', 'cpp'],
-        kind: ['engine-technology', 'business'],
-        status: ['released', 'maintained'],
-        sort: 'recent',
-        q: '  ' + 'ă'.repeat(125) + '  ',
-        other: 'ignored',
-      },
-      {
-        categoryIds: new Set(['application', 'rendering']),
-        technologyIds: new Set(['cpp']),
-        statuses: new Set(['released']),
-      },
-    )
-    expect(query).toEqual({
-      categoryIds: ['application', 'rendering'],
-      technologyIds: ['cpp'],
-      kinds: ['engine-technology'],
-      statuses: ['released'],
-      view: 'graph',
+  it('keeps only a supported singleton view and omits the default', () => {
+    expect(serializeProjectMode(parseProjectMode({
+      view: 'explorer',
+      tech: 'cpp',
       sort: 'recent',
-      query: 'ă'.repeat(120),
-    })
-    expect(serializeProjectQuery(query)).toEqual({
-      view: 'graph',
-      category: ['application', 'rendering'],
-      tech: ['cpp'],
-      kind: ['engine-technology'],
-      status: ['released'],
-      sort: 'recent',
-      q: 'ă'.repeat(120),
-    })
+    }))).toEqual({ view: 'explorer' })
+    expect(serializeProjectMode(parseProjectMode({ view: 'graph' }))).toEqual({})
+    expect(serializeProjectMode(parseProjectMode({ view: ['showcase', 'explorer'] }))).toEqual({})
   })
+})
 
-  it('omits defaults and discards malformed singleton options', () => {
-    const query = parseProjectQuery(
-      { view: ['showcase', 'graph'], sort: 'bad', q: null },
-      {
-        categoryIds: new Set(),
-        technologyIds: new Set(),
-      },
-    )
-    expect(serializeProjectQuery(query)).toEqual({})
+
+describe('Explorer layout URL state', () => {
+  it('only serializes Grid with a supported Explorer view', async () => {
+    const router = createTestRouter()
+    await router.push('/projects/?view=explorer&layout=grid&tech=cpp')
+    expect(router.currentRoute.value.fullPath).toBe('/projects/?view=explorer&layout=grid')
+    await router.push('/projects/?layout=grid')
+    expect(router.currentRoute.value.fullPath).toBe('/projects/')
+    await router.push('/projects/?view=explorer&layout=grid&layout=list')
+    expect(router.currentRoute.value.fullPath).toBe('/projects/?view=explorer')
+    expect(parseExplorerLayout(router.currentRoute.value.query)).toBe('list')
   })
 })
 
@@ -125,8 +101,8 @@ describe('route entry', () => {
       base + 'career/studios/fixture-studio/',
     )
     expect(router.resolve(routeForWorkspace('overview')).href).toBe(base)
-    await router.push('/Projects?view=graph&tech=cpp&tech=cpp&tech=unknown&tracking=discard')
-    expect(router.currentRoute.value.fullPath).toBe('/projects/?view=graph&tech=cpp')
+    await router.push('/Projects?view=graph&tech=cpp&tech=cpp&tech=unknown&q=old&sort=recent&tracking=discard')
+    expect(router.currentRoute.value.fullPath).toBe('/projects/')
     expect(router.currentRoute.value.meta.workspace).toBe('projects')
     await router.push('/career/studios/fixture-studio')
     expect(router.currentRoute.value.path).toBe('/career/studios/fixture-studio/')
@@ -212,6 +188,16 @@ describe('tab and scroll session', () => {
     })
   })
 
+  it('ignores retired project controls and chart state when reading saved views', () => {
+    expect(normalizeView({
+      selectedRoleId: 'fixture-engineer',
+      timeline: { zoom: 2, scrollLeft: 130 },
+      graphViewport: { x: 120, y: -25, zoom: 1.5 },
+      graphSelectedNodeId: 'project:fixture-renderer',
+      projectFiltersOpen: true,
+    })).toEqual({})
+  })
+
   it('bounds snapshots to most recent entries', () => {
     let snapshots: ScrollSnapshot[] = []
     for (let index = 0; index < 31; index += 1) {
@@ -244,24 +230,39 @@ describe('tab and scroll session', () => {
     expect(router.currentRoute.value.name).toBe('project')
   })
 
-  it('restores explicit return with the project query, saved scroll, focus and graph camera', async () => {
+  it('restores explicit return with the Explorer view, saved scroll and focus', async () => {
     const { navigation, router, main, result, heading } = await setup(
-      '/projects/?view=graph&tech=cpp',
+      '/projects/?view=explorer&tech=cpp',
     )
     main.scrollTop = 320
     result.focus()
-    navigation.setViewState({ graphViewport: { x: 120, y: -25, zoom: 2 } })
     await navigation.openDocument(renderer)
     await vi.waitFor(() => expect(document.activeElement).toBe(heading))
     expect(main.scrollTop).toBe(0)
     const link = navigation.returnLink(renderer)
-    expect(router.resolve(link.to).fullPath).toBe('/projects/?view=graph&tech=cpp')
+    expect(router.resolve(link.to).fullPath).toBe('/projects/?view=explorer')
     const event = new MouseEvent('click', { button: 0, cancelable: true })
     await link.onClick(event)
     expect(event.defaultPrevented).toBe(true)
     await vi.waitFor(() => expect(document.activeElement).toBe(result))
     expect(main.scrollTop).toBe(320)
-    expect(navigation.viewState.graphViewport).toEqual({ x: 120, y: -25, zoom: 2 })
+  })
+
+  it('returns a project opened from Career to the focused link and saved scroll position', async () => {
+    const { navigation, router, main, result, heading } = await setup('/career/')
+    main.scrollTop = 216
+    result.focus()
+
+    await navigation.openDocument(renderer)
+    await vi.waitFor(() => expect(document.activeElement).toBe(heading))
+
+    const link = navigation.returnLink(renderer)
+    expect(link.workspace).toBe('career')
+    expect(router.resolve(link.to).fullPath).toBe('/career/')
+    await link.onClick(new MouseEvent('click', { button: 0, cancelable: true }))
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(result))
+    expect(main.scrollTop).toBe(216)
   })
 
   it('waits for the matching document body before moving to a direct anchor', async () => {

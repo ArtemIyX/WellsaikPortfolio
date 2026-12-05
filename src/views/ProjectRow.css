@@ -3,7 +3,7 @@
   gap: var(--space-6);
   min-inline-size: 0;
   padding-block: clamp(1.25rem, 2.5vw, 2rem);
-  border-block-start: var(--border-width) solid var(--color-border);
+  border-block-start: var(--border-width) solid var(--divider-subtle);
 }
 
 .details {
@@ -25,6 +25,7 @@
 .details h3 a {
   color: var(--color-text);
   text-decoration-color: var(--color-control-border);
+  text-decoration-thickness: var(--border-width);
   text-underline-offset: 0.22em;
 }
 
@@ -47,9 +48,44 @@
   list-style: none;
 }
 
-.row[data-display="showcase"] h3 {
-  font-size: clamp(1.35rem, 1.05rem + 1vi, 2rem);
+.row[data-display="showcase"] {
+  align-items: center;
+  gap: clamp(var(--space-6), 3.5vi, var(--space-12));
+  padding: clamp(var(--space-5), 3.6vi, var(--space-12));
+  border: 0;
+  border-radius: var(--radius-media);
+  background: var(--surface-feature);
 }
+
+.row[data-display="showcase"] .details {
+  gap: var(--space-3);
+}
+
+.row[data-display="showcase"] h3 {
+  font-size: clamp(1.65rem, 1.15rem + 2.2vi, 3rem);
+  line-height: 1.1;
+}
+
+.row[data-display="showcase"] .details > p:not(.eyebrow) {
+  font-size: clamp(var(--text-body), 1rem + 0.35vi, 1.22rem);
+}
+
+/* stylelint-disable selector-pseudo-class-no-unknown -- Vue scoped component selectors. */
+.row[data-display="showcase"] :deep(.tag) {
+  border-color: transparent;
+  background: transparent;
+  padding-inline: 0;
+}
+
+.row[data-display="showcase"] .tags {
+  gap: var(--space-3);
+}
+
+.row-cover :deep(.media-surface) {
+  overflow: clip;
+  border-radius: var(--radius-media);
+}
+/* stylelint-enable selector-pseudo-class-no-unknown */
 
 .row[data-display="explorer"] {
   gap: var(--space-4);
@@ -86,15 +122,15 @@
   font-size: var(--text-sm);
 }
 
-@media (width >= 45rem) {
-  .row-with-media {
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-    gap: clamp(1.5rem, 3vw, 3rem);
+@media (width < 45rem) {
+  .showcase-preview[data-preview-kind="image"] {
+    grid-row: 1;
   }
+}
 
+@media (width >= 45rem) {
   .row-with-media[data-display="showcase"] {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: clamp(var(--space-6), 4vi, var(--space-12));
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
   }
 
   .row-with-media[data-display="explorer"] {

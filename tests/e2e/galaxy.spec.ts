@@ -71,6 +71,39 @@ test('keeps the fixed galaxy available when canvas transfer is unsupported', asy
   await expect(galaxy.locator('.fallback')).toBeVisible()
 })
 
+test('keeps the fixed image under the canvas until the first frame settles', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLCanvasElement.prototype, 'transferControlToOffscreen', {
+      configurable: true,
+      value: undefined,
+    })
+  })
+  await page.goto('./')
+  const galaxy = page.locator(galaxySelector)
+  const fallback = galaxy.locator('.fallback')
+  await expect(galaxy).toHaveClass(/galaxy-prominent/)
+  await expect(fallback).toBeVisible()
+
+  const firstFrame = await galaxy.evaluate((element) => {
+    const canvas = element.querySelector('canvas')!
+    const image = element.querySelector('.fallback')!
+    element.classList.add('galaxy-ready')
+    const opacity = Number(getComputedStyle(canvas).opacity)
+    const visibility = getComputedStyle(image).visibility
+    return { opacity, visibility }
+  })
+
+  expect(firstFrame.opacity).toBeLessThan(1)
+  expect(firstFrame.visibility).toBe('visible')
+  await expect(galaxy.locator('canvas')).toHaveCSS('opacity', '1')
+  await expect(fallback).toBeHidden()
+
+  await galaxy.evaluate((element) => element.classList.remove('galaxy-ready'))
+  await expect(fallback).toBeVisible()
+  await expect(galaxy.locator('canvas')).toBeHidden()
+})
+
 test('keeps navigation usable during worker startup and after a worker fetch failure', async ({ page }) => {
   let allowFailure: () => void = () => undefined
   const awaitingResponse = new Promise<void>((resolve) => { allowFailure = resolve })
@@ -103,7 +136,7 @@ test('keeps navigation usable during worker startup and after a worker fetch fai
   }
 })
 
-test('honors reduced motion, preserves canvas across routes and persists manual pause', async ({ page }) => {
+test('keeps the footer free of motion controls and preserves the galaxy across routes', async ({ page }) => {
   const rendererWorkers: string[] = []
   page.on('worker', (worker) => {
     if (worker.url().includes('galaxy.worker')) rendererWorkers.push(worker.url())
@@ -113,12 +146,11 @@ test('honors reduced motion, preserves canvas across routes and persists manual 
 
   const galaxy = page.locator(galaxySelector)
   const canvas = galaxy.locator('canvas')
-  const pause = page.getByRole('button', { name: 'Pause motion' })
-  const resume = page.getByRole('button', { name: 'Resume motion' })
+  const motionControl = page.getByRole('button', { name: /^(Pause|Resume) motion$/ })
   const webGl = await supportsWorkerWebGl(page)
 
   await expect(galaxy).toHaveAttribute('data-galaxy-state', webGl ? 'ready' : 'fallback', { timeout: 8000 })
-  await expect(pause.or(resume)).toHaveCount(0)
+  await expect(motionControl).toHaveCount(0)
 
   if (!webGl) {
     await expect(galaxy.locator('.fallback')).toBeVisible()
@@ -135,8 +167,7 @@ test('honors reduced motion, preserves canvas across routes and persists manual 
   expect(rendererWorkers).toHaveLength(1)
 
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await pause.click()
-  await expect(resume).toBeVisible()
+  await expect(motionControl).toHaveCount(0)
 
   const workspaces = page.getByRole('navigation', { name: 'Workspaces' })
   await workspaces.getByRole('link', { name: 'Projects' }).click()
@@ -145,19 +176,18 @@ test('honors reduced motion, preserves canvas across routes and persists manual 
   await expect(canvas).toHaveAttribute('data-persistence-probe', 'first-renderer')
   await expect(canvas).toBeVisible()
   await expect(galaxy).not.toHaveClass(/galaxy-prominent/)
-  await expect(resume).toBeVisible()
+  await expect(motionControl).toHaveCount(0)
   expect(rendererWorkers).toHaveLength(1)
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(pause.or(resume)).toHaveCount(0)
+  await expect(motionControl).toHaveCount(0)
   await expect(canvas).toBeVisible()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await expect(resume).toBeVisible()
+  await expect(motionControl).toHaveCount(0)
 
   await workspaces.getByRole('link', { name: 'Overview' }).click()
   await expect(galaxy).toHaveClass(/galaxy-prominent/)
   await page.reload()
-  await expect(resume).toBeVisible({ timeout: 8000 })
-  await resume.click()
-  await expect(pause).toBeVisible()
+  await expect(galaxy).toHaveAttribute('data-galaxy-state', 'ready', { timeout: 8000 })
+  await expect(motionControl).toHaveCount(0)
 })

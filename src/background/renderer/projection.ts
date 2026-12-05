@@ -9,11 +9,11 @@ export function writeViewProjection(
   composition: GalaxyComposition = 'viewport',
 ) {
   const aspect = cssWidth / cssHeight
-  const portrait = Math.min(1, Math.max(0, (1.2 - aspect) / 0.45))
-  const scaleY = 1.26 * Math.min(1, aspect / 1.36)
+  // Keep the framing in sync with the centered WebP placement in GalaxyBackground.css.
+  const scaleY = Math.min(1.17, 0.91 * aspect)
   const scaleX = scaleY / aspect
-  const inclination = 0.55
-  const tilt = 0.11
+  const inclination = 0.72
+  const tilt = 0.17
   const cosTilt = Math.cos(tilt)
   const sinTilt = Math.sin(tilt)
   const rotation = elapsedSeconds * 0.0016
@@ -28,8 +28,9 @@ export function writeViewProjection(
   matrix[8] = -scaleX * sinTilt
   matrix[9] = scaleY * cosTilt
   if (composition === 'viewport') {
-    matrix[12] = 0.43 - 0.16 * portrait
-    matrix[13] = -0.035 + 0.115 * portrait
+    matrix[12] = 2 * Math.max(0.06, Math.min(0.17, 0.38 - 0.29 / aspect))
+    const portraitRise = Math.max(0, Math.min(0.375, 1.5 * (1 - aspect)))
+    matrix[13] = Math.max(-0.11, Math.min(0.12, 0.28 * aspect - 0.27)) + 2 * portraitRise
   }
   matrix[15] = 1
 }

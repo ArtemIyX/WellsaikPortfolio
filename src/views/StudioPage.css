@@ -1,7 +1,13 @@
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- Vue deep selector for the Studio workspace heading. */
+.studio-page :deep(.page-heading h1) {
+  font-size: clamp(2.75rem, 1.65rem + 4.25vi, 6rem);
+  letter-spacing: -0.05em;
+}
+
 .studio-document,
 .role-list {
   display: grid;
-  gap: var(--space-3);
+  gap: clamp(var(--space-8), 5vi, var(--space-16));
   min-inline-size: 0;
 }
 
@@ -15,12 +21,6 @@
 .studio-disclosure {
   color: var(--color-muted);
   font-size: var(--text-sm);
-}
-
-.studio-website {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--hit-min);
 }
 
 .role-list {

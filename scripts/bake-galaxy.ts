@@ -46,7 +46,7 @@ try {
 
     const renderer = new GalaxyRenderer(gl, galaxySeed, 'centered')
     try {
-      if (!renderer.resize({ cssWidth: 1800, cssHeight: 1250, devicePixelRatio: 1 }, 'high')) {
+      if (!renderer.resize({ cssWidth: 1080, cssHeight: 750, devicePixelRatio: 1 }, 'medium')) {
         throw new Error('Could not allocate the fallback framebuffer')
       }
       renderer.draw(0, 1)

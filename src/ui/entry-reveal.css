@@ -1,0 +1,16 @@
+@media (prefers-reduced-motion: no-preference) {
+  [data-entry-reveal="waiting"]:not(:focus-within) {
+    opacity: 0;
+  }
+
+  [data-entry-reveal="appearing"]:not(:focus-within) {
+    animation: entry-appear 420ms var(--easing-standard) var(--entry-reveal-delay) backwards;
+  }
+}
+
+@keyframes entry-appear {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
+  }
+}

@@ -1,4 +1,8 @@
-import type { Project, Registry } from './schema'
+import type { ImageRef, Project, Registry, VideoRef } from './schema'
+
+export type ProjectPreview =
+  | { kind: 'image'; image: ImageRef }
+  | { kind: 'video'; video: VideoRef }
 
 export type ProjectSummary = Pick<
   Project,
@@ -12,11 +16,13 @@ export type ProjectSummary = Pick<
   | 'status'
   | 'period'
   | 'featuredOrder'
+  | 'gridImportance'
   | 'cover'
 > & {
   tags: NonNullable<Project['tags']>
   related: NonNullable<Project['related']>
   roleIds: readonly string[]
+  preview?: ProjectPreview
 }
 
 export type PortfolioCatalog = Omit<Registry, 'assets' | 'projects'> & {

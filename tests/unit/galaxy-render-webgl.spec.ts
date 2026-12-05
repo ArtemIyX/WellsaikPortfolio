@@ -43,7 +43,7 @@ function mockWebGl() {
     linkProgram: vi.fn<WebGL2RenderingContext['linkProgram']>(),
     getProgramParameter: vi.fn<() => boolean>(() => true),
     getProgramInfoLog: vi.fn<() => string>(() => 'link example'),
-    getUniformLocation: vi.fn<() => object>(() => ({})),
+    getUniformLocation: vi.fn<(_program: WebGLProgram, name: string) => object>((_program, name) => ({ name })),
     getParameter: vi.fn<(name: number) => Float32Array | Int32Array | number>((name: number) => {
       if (name === maxViewportDims) return new Int32Array([4096, 4096])
       if (name === maxRenderbufferSize) return 4096
@@ -92,6 +92,7 @@ describe('galaxy WebGL resources', () => {
 
     expect(renderer.resize(size, 'high')).toBe(true)
     renderer.draw(1, 0.6)
+    expect(api.uniform1f).toHaveBeenCalledWith({ name: 'timeSeconds' }, 4)
     expect(api.drawArrays).toHaveBeenLastCalledWith(api.POINTS, 0, galaxyBudgets.high.particles)
     expect(api.bufferData).toHaveBeenCalledTimes(1)
 

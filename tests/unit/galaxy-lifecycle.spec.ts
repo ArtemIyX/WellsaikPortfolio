@@ -98,7 +98,7 @@ describe('galaxy controller', () => {
     port.receive({ type: 'first-frame', generation: port.generation + 1 })
     expect(instance.state.phase).toBe('starting')
     port.receive({ type: 'first-frame', generation: port.generation })
-    expect(instance.state).toMatchObject({ phase: 'ready', canPause: true })
+    expect(instance.state.phase).toBe('ready')
   })
 
   it('keeps the fixed image when worker capability is unavailable', () => {
@@ -160,21 +160,19 @@ describe('galaxy controller', () => {
     expect(port.messages.at(-1)).toMatchObject({ type: 'resize', size: { devicePixelRatio: 3 } })
   })
 
-  it('persists manual pause without overriding reduced motion', () => {
+  it('follows the reduced-motion preference even when an old pause setting exists', () => {
     const { instance, port } = setup()
     sessionStorage.setItem('portfolio-engine:galaxy-paused', '1')
     motion.matches = true
     instance.start()
     port.receive({ type: 'first-frame', generation: port.generation })
-    expect(instance.state).toMatchObject({ phase: 'ready', paused: true, reducedMotion: true, canPause: false })
-    instance.setPaused(false)
-    expect(port.messages.at(-1)).toMatchObject({ type: 'motion', paused: false, reducedMotion: true })
-    expect(instance.state.canPause).toBe(false)
-    expect(sessionStorage.getItem('portfolio-engine:galaxy-paused')).toBe('0')
+    const motionCommand = port.messages.find(({ type }) => type === 'motion')
+    expect(motionCommand).toEqual({ type: 'motion', generation: port.generation, reducedMotion: true })
+    expect(instance.state).toEqual({ phase: 'ready', reducedMotion: true })
+
     motion.change(false)
-    expect(instance.state).toMatchObject({ reducedMotion: false, canPause: true })
-    instance.setPaused(true)
-    expect(port.messages.at(-1)).toMatchObject({ type: 'motion', paused: true, reducedMotion: false })
+    expect(instance.state.reducedMotion).toBe(false)
+    expect(port.messages.at(-1)).toEqual({ type: 'motion', generation: port.generation, reducedMotion: false })
   })
 
   it('holds fallback through context recovery until the replacement frame', () => {
@@ -183,7 +181,7 @@ describe('galaxy controller', () => {
     const generation = port.generation
     port.receive({ type: 'first-frame', generation })
     port.receive({ type: 'context-lost', generation })
-    expect(instance.state).toMatchObject({ phase: 'lost', canPause: false })
+    expect(instance.state.phase).toBe('lost')
     visibility = 'hidden'
     document.dispatchEvent(new Event('visibilitychange'))
     port.receive({ type: 'context-restored', generation })
@@ -300,17 +298,18 @@ describe('galaxy worker session', () => {
     expect(hasFrame()).toBe(false)
   })
 
-  it('halts at zero size and preserves phase through pause and hidden time', () => {
+  it('halts at zero size and preserves phase through reduced motion and hidden time', () => {
     const { session, renderer, tick, hasFrame } = workerTest()
     session.receive({ type: 'visibility', generation: 1, visible: true })
     tick(16)
     tick(34)
     expect(renderer.draw).toHaveBeenLastCalledWith(0.034, 1)
-    session.receive({ type: 'motion', generation: 1, paused: true, reducedMotion: false })
-    session.receive({ type: 'visibility', generation: 1, visible: false })
+    session.receive({ type: 'motion', generation: 1, reducedMotion: true })
     expect(hasFrame()).toBe(false)
     tick(5_000)
-    session.receive({ type: 'motion', generation: 1, paused: false, reducedMotion: false })
+    expect(renderer.draw).toHaveBeenLastCalledWith(0.034, 1)
+    session.receive({ type: 'visibility', generation: 1, visible: false })
+    session.receive({ type: 'motion', generation: 1, reducedMotion: false })
     expect(hasFrame()).toBe(false)
     session.receive({ type: 'visibility', generation: 1, visible: true })
     tick(16)
