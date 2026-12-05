@@ -1,0 +1,4 @@
+.studio-logo {
+  flex: 0 0 auto;
+  inline-size: min(var(--space-16), 100%);
+}

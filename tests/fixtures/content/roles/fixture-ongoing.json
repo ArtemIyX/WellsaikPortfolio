@@ -15,5 +15,6 @@
   },
   "projectIds": [
     "fixture-case-study"
-  ]
+  ],
+  "technologyIds": ["webgl"]
 }

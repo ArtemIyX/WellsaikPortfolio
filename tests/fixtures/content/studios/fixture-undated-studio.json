@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-undated-studio",
+  "name": "Fixture studio with undated work",
+  "description": "A studio fixture whose approved role has no supplied dates.",
+  "disclosure": "restricted",
+  "roleIds": ["fixture-undated"]
+}

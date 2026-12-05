@@ -24,7 +24,7 @@ describe('content build', () => {
   const readOutput = (name: string) => readFile(path.join(paths.output, name), 'utf8')
 
   it('produces deterministic, disjoint catalog, loaders, assets, routes and search documents', async () => {
-    expect(await buildContent(checkout, 'fixture', 'validate')).toMatchObject({ projects: 4, assets: 5 })
+    expect(await buildContent(checkout, 'fixture', 'validate')).toMatchObject({ projects: 4, assets: 6 })
     expect(await readdir(path.dirname(paths.output)).catch(() => [])).toEqual([])
     await buildContent(checkout, 'fixture', 'generate')
     const catalog = await readOutput('catalog.json')
@@ -141,7 +141,7 @@ describe('content build', () => {
       'GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQRChYECGFOAZwEAAAAAAAGjEU2bdLlNu4tTq4QVSalmU6yBbk27i1OrhBZUrmtTrIGTTbuLU6uEH0O2dVOsgdRNu4xTq4QcU7trU6yCAZHsrgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmoCrXsYMPQkBEiYRC5JmaTYCGQ2hyb21lV0GGQ2hyb21lFlSua7yuuteBAXPFhw2mdFWIPceDgQFV7oEBhoVWX1ZQOOCdsIEQuoEQU8CBAVWwkFWxgQFVuYECVbqBDVW7gQEfQ7Z1AQAAAAAAALHngQCg2qGvgQAAADACAJ0BKhAAEAAABwiFhYiZhIgBJBATp6N4QP7/ncgcjsIbsOXXFzZDeAB1oaampO6BAaWfEAIAnQEqEAAQAAAHCIWFiJmEiAEkEABgawD+/7qDAKDQoa+BAHIAcQIAABAJIADAOwD+AP4Ag1P/LNQAAP76uT//fQC3Ofv+TD/3+q8X8D/1wHWhmaaX7oEBpZLRAQAAEAkgAMAAwsF/oABAAAD7gQAcU7trjbuLs4EAt4b3gQHxgdQ='
     const clip = path.join(paths.media, 'clip.webm')
     await writeFile(clip, Buffer.from(webm, 'base64'))
-    expect(await buildContent(checkout, 'fixture', 'generate')).toMatchObject({ assets: 6 })
+    expect(await buildContent(checkout, 'fixture', 'generate')).toMatchObject({ assets: 7 })
     const assets = await readOutput('asset-manifest.json')
     expect(assets).toContain('"mime": "video/webm"')
     expect(assets).toContain('"width": 16')

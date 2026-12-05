@@ -1,0 +1,64 @@
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- Vue scopes the career workspace width override. */
+.career-page :deep(.page-content) {
+  max-inline-size: var(--content-max);
+}
+
+.career-content {
+  display: grid;
+  gap: clamp(var(--space-8), 5vi, var(--space-16));
+  min-inline-size: 0;
+}
+
+.studios {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 68rem;
+}
+
+.studio-row {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding-block: var(--space-5);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.studio-header {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.studio-identity {
+  flex: 1 1 19rem;
+  min-inline-size: 0;
+}
+
+.studio-identity p {
+  margin-block-start: var(--space-2);
+}
+
+.studio-description,
+.studio-disclosure,
+.career-empty {
+  color: var(--color-muted);
+}
+
+.studio-disclosure {
+  font-size: var(--text-sm);
+}
+
+.studio-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit-min);
+}
+
+.studio-roles {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

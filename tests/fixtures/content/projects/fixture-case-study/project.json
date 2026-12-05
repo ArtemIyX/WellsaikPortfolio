@@ -3,8 +3,12 @@
   "id": "fixture-case-study",
   "title": "Fixture case study",
   "summary": "A Markdown presentation fixture.",
-  "kind": "research",
+  "kind": "commercial-game",
   "disclosure": "restricted",
+  "period": {
+    "start": { "precision": "month", "value": "2022-10" },
+    "end": { "kind": "ended", "date": { "precision": "month", "value": "2023-08" } }
+  },
   "categoryIds": [
     "tools"
   ],

@@ -4,6 +4,9 @@
   "studioId": "fixture-studio",
   "title": "Rendering fixture role",
   "disclosure": "anonymized",
+  "summary": "Prepared the rendering fixture used in the document tests.",
+  "responsibilities": ["Maintained geometry and lighting examples."],
+  "achievements": ["Created the two-pass diagram used in the fixture gallery."],
   "period": {
     "start": {
       "precision": "year",

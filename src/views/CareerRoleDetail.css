@@ -1,0 +1,65 @@
+.career-role {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.career-role.role-selected {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+}
+
+.role-title {
+  color: var(--color-text);
+  margin: 0;
+}
+
+.role-meta,
+.role-technologies,
+.role-projects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-meta {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.role-meta dd {
+  margin: 0;
+}
+
+.role-summary {
+  max-inline-size: var(--reading-max);
+}
+
+.role-detail {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: var(--reading-max);
+}
+
+.role-detail h3,
+.role-detail h5 {
+  margin: 0;
+  font-size: var(--text-ui);
+}
+
+.role-detail ul {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+
+.role-projects a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit-min);
+}

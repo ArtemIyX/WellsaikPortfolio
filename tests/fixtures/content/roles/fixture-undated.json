@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-undated",
+  "studioId": "fixture-undated-studio",
+  "title": "Undated fixture role",
+  "disclosure": "restricted",
+  "summary": "Documented the interface used by the local fixture."
+}

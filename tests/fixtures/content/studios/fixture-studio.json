@@ -4,6 +4,10 @@
   "name": "Fixture studio",
   "description": "A studio fixture used to test career routes.",
   "disclosure": "anonymized",
+  "logo": {
+    "assetId": "studios/fixture-studio/mark.svg",
+    "alt": "Fixture studio mark"
+  },
   "roleIds": [
     "fixture-engineer",
     "fixture-ongoing"
