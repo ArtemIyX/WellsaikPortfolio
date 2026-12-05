@@ -1,0 +1,107 @@
+name: Build, test, and deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  checks:
+    name: Build and unit tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies and build
+        id: build
+        run: |
+          reports="$RUNNER_TEMP/portfolio-ci"
+          mkdir -p "$reports"
+          { npm ci && npm run build; } 2>&1 | tee "$reports/build.log"
+
+      - name: Upload failed build log
+        if: ${{ failure() && steps.build.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log
+          path: ${{ runner.temp }}/portfolio-ci/build.log
+          if-no-files-found: error
+
+      - name: Run unit tests
+        id: unit_tests
+        run: |
+          reports="$RUNNER_TEMP/portfolio-ci"
+          npm test -- --reporter=default --reporter=json "--outputFile.json=$reports/unit-results.json" 2>&1 |
+            tee "$reports/unit-tests.log"
+
+      - name: Write unit test summary
+        if: ${{ !cancelled() && (steps.unit_tests.outcome == 'success' || steps.unit_tests.outcome == 'failure') }}
+        env:
+          UNIT_TEST_OUTCOME: ${{ steps.unit_tests.outcome }}
+        run: |
+          reports="$RUNNER_TEMP/portfolio-ci"
+          report_status=0
+          node .github/scripts/unit-test-summary.mjs "$reports/unit-results.json" "$UNIT_TEST_OUTCOME" > "$reports/unit-tests.md" || report_status=$?
+          cat "$reports/unit-tests.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "$report_status"
+
+      - name: Upload unit test summary
+        if: ${{ !cancelled() && (steps.unit_tests.outcome == 'success' || steps.unit_tests.outcome == 'failure') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-summary
+          path: ${{ runner.temp }}/portfolio-ci/unit-tests.md
+          if-no-files-found: error
+
+      - name: Upload failed unit test log
+        if: ${{ failure() && steps.unit_tests.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-log
+          path: ${{ runner.temp }}/portfolio-ci/unit-tests.log
+          if-no-files-found: error
+
+      - name: Upload GitHub Pages site
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: checks
+    if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
