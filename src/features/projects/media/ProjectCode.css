@@ -1,0 +1,28 @@
+.project-code {
+  min-inline-size: 0;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.description,
+.feedback {
+  margin-block-start: var(--space-2);
+  color: var(--color-muted);
+}
+
+.project-code pre {
+  max-inline-size: 100%;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-4);
+  overflow: auto;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  white-space: pre;
+}

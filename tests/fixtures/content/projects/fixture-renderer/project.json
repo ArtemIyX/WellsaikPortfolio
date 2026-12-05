@@ -51,12 +51,30 @@
       },
       {
         "type": "gallery",
+        "title": "Pass gallery",
         "images": [
           {
             "assetId": "projects/fixture-renderer/diagram.svg",
-            "alt": "Two rendering stages"
+            "alt": "Two rendering stages",
+            "caption": "Geometry and lighting pass sequence."
+          },
+          {
+            "assetId": "projects/fixture-renderer/target-layout.svg",
+            "alt": "Geometry and lighting targets",
+            "caption": "Separate targets store the results of each pass."
           }
         ]
+      },
+      {
+        "type": "video",
+        "video": {
+          "assetId": "projects/fixture-renderer/pipeline.webm",
+          "title": "Pipeline preview",
+          "poster": "projects/fixture-renderer/target-layout.svg",
+          "captions": "projects/fixture-renderer/pipeline.en.vtt",
+          "transcript": "transcript.md",
+          "audio": "meaningful"
+        }
       },
       {
         "type": "code",

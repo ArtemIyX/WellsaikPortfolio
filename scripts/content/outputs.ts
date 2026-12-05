@@ -1,9 +1,10 @@
 import path from 'node:path'
 import type { ProjectSummary, RouteMetadata } from '../../src/domain/content/catalog-types'
+import { projectResources, type MarkdownDocument } from '../../src/domain/content/document-types'
 import type { Registry } from '../../src/domain/content/schema'
 import { projectRoleIds } from '../../src/domain/content/relationships'
 import { codePointOrder, displayPath, errorMessage, inspectPath, readProjectText } from './files'
-import { compileMarkdown, searchBodyLimit, type MarkdownDocument } from './markdown'
+import { compileMarkdown, searchBodyLimit } from './markdown'
 import { ContentErrors } from './registry'
 
 type Project = Registry['projects'][number]
@@ -86,35 +87,6 @@ function searchDocument(project: Project, documents: Documents, registry: Regist
   return { id, title, summary, categoryIds, technologyIds, categories, technologies, tags: project.tags?.join(' ') ?? '', body }
 }
 
-function contentReferences(project: Project) {
-  const markdown = new Set<string>()
-  const snippets = new Set<string>()
-  const custom = new Set<string>()
-  const { presentation } = project
-  const transcript = (reference: Project['video']) => {
-    if (reference?.transcript) markdown.add(reference.transcript)
-  }
-
-  transcript(project.video)
-  switch (presentation.kind) {
-    case 'markdown':
-      presentation.documents.forEach((document) => markdown.add(document.path))
-      break
-    case 'mixed':
-      for (const block of presentation.blocks) {
-        if (block.type === 'markdown') markdown.add(block.path)
-        if (block.type === 'video') transcript(block.video)
-        if (block.type === 'code') snippets.add(block.path)
-        if (block.type === 'custom') custom.add(block.key)
-      }
-      break
-    case 'custom':
-      custom.add(presentation.key)
-      break
-  }
-  return { markdown, snippets, custom }
-}
-
 const presentationKey = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 function loaderSource(name: string, imports: ReadonlyMap<string, string>, returnsDefault: boolean) {
@@ -147,7 +119,7 @@ export async function prepareOutputs(
 
   for (const project of projects) {
     const directory = path.join(paths.source, 'projects', project.id)
-    const references = contentReferences(project)
+    const references = projectResources(project)
     const documents: Documents = { markdown: {}, snippets: {} }
     for (const source of references.markdown) {
       try {

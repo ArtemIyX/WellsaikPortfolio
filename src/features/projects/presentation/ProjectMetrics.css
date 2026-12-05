@@ -1,0 +1,58 @@
+.metric-section {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: var(--reading-max);
+  container-type: inline-size;
+}
+
+.metric-list {
+  margin: 0;
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.metric-row {
+  display: grid;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-4);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.metric-row dt {
+  font-weight: 600;
+}
+
+.metric-value,
+.metric-details {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.metric-value {
+  color: var(--color-warm);
+  font-family: var(--font-mono);
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.4rem);
+  font-weight: 500;
+}
+
+.metric-details {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.metric-method,
+.metric-measured {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+@container (min-width: 24rem) {
+  .metric-row {
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .metric-row dt {
+    grid-column: 1 / -1;
+  }
+}

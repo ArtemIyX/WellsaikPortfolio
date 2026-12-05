@@ -23,6 +23,23 @@ const mimeTypes = new Map([
   ['.vtt', 'text/vtt; charset=utf-8'],
 ])
 
+function byteRange(header: string | undefined, size: number) {
+  const match = header && /^bytes=(\d*)-(\d*)$/.exec(header.trim())
+  if (!match) return undefined
+
+  const [, from = '', to = ''] = match
+  if (size === 0 || (!from && !to)) return 'invalid'
+
+  const requested = to ? Number(to) : size - 1
+  const start = from ? Number(from) : Math.max(0, size - requested)
+  const end = from ? Math.min(requested, size - 1) : size - 1
+  if (start > end || !Number.isSafeInteger(start) || !Number.isSafeInteger(requested)) {
+    return 'invalid'
+  }
+
+  return { start, end }
+}
+
 createServer(async (request, response) => {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end()
@@ -50,12 +67,24 @@ createServer(async (request, response) => {
     const info = await stat(file)
     if (!info.isFile()) throw new Error('Expected file')
 
+    const range = byteRange(request.headers.range, info.size)
+    response.setHeader('Accept-Ranges', 'bytes')
+    if (range === 'invalid') {
+      response.writeHead(416, { 'Content-Range': `bytes */${info.size}` }).end()
+      return
+    }
+
     response.setHeader('Content-Type', mimeTypes.get(extname(file)) ?? 'application/octet-stream')
-    response.setHeader('Content-Length', info.size)
+    response.setHeader('Content-Length', range ? range.end - range.start + 1 : info.size)
+    if (range) {
+      response.statusCode = 206
+      response.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${info.size}`)
+    }
+
     if (request.method === 'HEAD') {
       response.end()
     } else {
-      createReadStream(file)
+      createReadStream(file, range)
         .on('error', () => response.destroy())
         .pipe(response)
     }

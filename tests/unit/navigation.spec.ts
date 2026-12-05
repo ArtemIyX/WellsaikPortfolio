@@ -264,6 +264,35 @@ describe('tab and scroll session', () => {
     expect(navigation.viewState.graphViewport).toEqual({ x: 120, y: -25, zoom: 2 })
   })
 
+  it('waits for the matching document body before moving to a direct anchor', async () => {
+    const { navigation, main } = await setup('/projects/fixture-renderer/#compiled-section')
+    const target = document.createElement('h2')
+    target.id = 'compiled-section'
+    const scrollIntoView = vi.fn<() => void>()
+    target.scrollIntoView = scrollIntoView
+    main.append(target)
+
+    navigation.projectRendered('/projects/other/')
+    expect(scrollIntoView).not.toHaveBeenCalled()
+    navigation.projectRendered('/projects/fixture-renderer/')
+    await vi.waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1))
+  })
+
+  it('restores a revisited project snapshot after its document body renders', async () => {
+    const { navigation, router, main, result } = await setup('/projects/fixture-renderer/')
+    main.scrollTop = 320
+    result.focus()
+
+    await router.push('/projects/')
+    await vi.waitFor(() => expect(main.scrollTop).toBe(0))
+    router.back()
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('project'))
+    expect(main.scrollTop).toBe(0)
+    navigation.projectRendered('/projects/fixture-renderer/')
+    await vi.waitFor(() => expect(main.scrollTop).toBe(320))
+    expect(document.activeElement).toBe(result)
+  })
+
   it('keeps native history independent of open tabs', async () => {
     const { navigation, router } = await setup('/career/')
     await navigation.openDocument(studio)

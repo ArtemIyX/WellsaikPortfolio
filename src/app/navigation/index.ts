@@ -37,6 +37,13 @@ interface ReturnOrigin {
   url: string
 }
 
+interface DocumentRestore {
+  entryKey: string
+  path: string
+  snapshot?: ScrollSnapshot
+  hash: string
+}
+
 const catalogTitles = {
   project: new Map(catalog.projects.map(({ id, title }) => [id, title])),
   studio: new Map(catalog.studios.map(({ id, name }) => [id, name])),
@@ -84,6 +91,8 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
   let pendingPath: string | undefined
   let persistTimer: ReturnType<typeof setTimeout> | undefined
   let restoreFrame: number | undefined
+  let documentRestoreFrame: number | undefined
+  let pendingDocumentRestore: DocumentRestore | undefined
   let restoreVersion = 0
   let stopNavigation: (() => void) | undefined
 
@@ -120,7 +129,12 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
   }
 
   function capture(routePath: string) {
-    if (!activeEntry || !validSnapshotPath(routePath)) return
+    if (
+      !activeEntry ||
+      !validSnapshotPath(routePath) ||
+      pendingDocumentRestore?.entryKey === activeEntry
+    )
+      return
     const focused = document.activeElement?.closest<HTMLElement>('[data-focus-key]')
     const focusKey = focused && scroller?.contains(focused) ? focused.dataset.focusKey : undefined
     snapshots = rememberSnapshot(snapshots, {
@@ -131,6 +145,56 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
       view: viewState.value,
     })
     requestFlush()
+  }
+
+  function focusContent(key?: string) {
+    if (!scroller) return
+    const target = key
+      ? Array.from(scroller.querySelectorAll<HTMLElement>('[data-focus-key]')).find(
+          (element) => element.dataset.focusKey === key,
+        )
+      : undefined
+    const heading = scroller.querySelector<HTMLElement>('h1')
+    if (heading && !heading.hasAttribute('tabindex')) heading.tabIndex = -1
+    const focusTarget = target ?? heading
+    focusTarget?.focus({ preventScroll: true })
+  }
+
+  function cancelDocumentRestore() {
+    if (documentRestoreFrame !== undefined) window.cancelAnimationFrame(documentRestoreFrame)
+    documentRestoreFrame = undefined
+    pendingDocumentRestore = undefined
+  }
+
+  function projectRendered(path: string) {
+    const pending = pendingDocumentRestore
+    if (
+      !pending ||
+      pending.path !== path ||
+      pending.entryKey !== activeEntry ||
+      documentRestoreFrame !== undefined
+    )
+      return
+    void nextTick(() => {
+      if (pending !== pendingDocumentRestore || documentRestoreFrame !== undefined) return
+      documentRestoreFrame = window.requestAnimationFrame(() => {
+        if (pending !== pendingDocumentRestore || pending.entryKey !== activeEntry) return
+        cancelDocumentRestore()
+        const { snapshot, hash } = pending
+        if (snapshot) {
+          const active = document.activeElement
+          if (
+            snapshot.focusKey &&
+            (active === document.body || active === scroller?.querySelector('h1'))
+          ) {
+            focusContent(snapshot.focusKey)
+          }
+          scrollTarget().scrollTop = snapshot.scrollTop
+        } else if (hash) {
+          document.getElementById(hash.slice(1))?.scrollIntoView()
+        }
+      })
+    })
   }
 
   function restore(
@@ -146,18 +210,7 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
       restoreFrame = window.requestAnimationFrame(() => {
         if (sequence !== restoreVersion) return
         restoreFrame = undefined
-        if (focus && scroller) {
-          const key = snapshot?.focusKey
-          const target = key
-            ? Array.from(scroller.querySelectorAll<HTMLElement>('[data-focus-key]')).find(
-                (element) => element.dataset.focusKey === key,
-              )
-            : undefined
-          const heading = scroller.querySelector<HTMLElement>('h1')
-          if (heading && !heading.hasAttribute('tabindex')) heading.tabIndex = -1
-          const focusTarget = target ?? heading
-          focusTarget?.focus({ preventScroll: true })
-        }
+        if (focus) focusContent(snapshot?.focusKey)
         if (snapshot) scrollTarget().scrollTop = snapshot.scrollTop
         else if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
         else if (reset) scrollTarget().scrollTop = 0
@@ -253,7 +306,14 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
     const newPage = to.path !== from.path || initial
     if (snapshot || newPage) viewState.value = snapshot?.view ?? {}
     const focus = (!initial || Boolean(destination)) && (newPage || Boolean(snapshot))
-    restore(snapshot, focus, newPage, to.hash !== from.hash || newPage ? to.hash : '')
+    const hash = to.hash !== from.hash || newPage ? to.hash : ''
+    cancelDocumentRestore()
+    if (destination?.kind === 'project' && (snapshot || hash)) {
+      pendingDocumentRestore = { entryKey: activeEntry, path: to.path, snapshot, hash }
+      restore(undefined, focus, newPage, '')
+    } else {
+      restore(snapshot, focus, newPage, hash)
+    }
   }
 
   function clearNavigationError() {
@@ -308,6 +368,7 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
       unregisterError()
       window.removeEventListener('pagehide', pageHide)
       restoreVersion += 1
+      cancelDocumentRestore()
       if (restoreFrame !== undefined) window.cancelAnimationFrame(restoreFrame)
       restoreFrame = undefined
       stopNavigation = undefined
@@ -383,6 +444,7 @@ export const useNavigation = defineStore('portfolio-navigation', () => {
     viewState,
     setViewState,
     setScroller,
+    projectRendered,
     openDocument,
     closeDocument,
     returnLink,

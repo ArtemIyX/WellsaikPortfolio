@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <title>Geometry and lighting targets</title>
+  <rect x="60" y="58" width="520" height="244" fill="#141920" stroke="#667280"/>
+  <rect x="101" y="107" width="182" height="145" fill="#1C222B" stroke="#78A8D0"/>
+  <rect x="357" y="107" width="182" height="145" fill="#1C222B" stroke="#C49A65"/>
+  <path d="M283 180h74M131 150h122M131 179h122M387 192h122" stroke="#667280"/>
+</svg>

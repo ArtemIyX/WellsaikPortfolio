@@ -14,3 +14,15 @@ declare module '@content/route-manifest.json' {
   const routes: ReadonlyArray<import('./src/domain/content/catalog-types').RouteMetadata>
   export default routes
 }
+
+declare module '@content/project-loaders' {
+  export const projectLoaders: Readonly<Record<string, () => Promise<unknown>>>
+}
+
+declare module '@content/markdown-loaders' {
+  export const markdownLoaders: Readonly<Record<string, () => Promise<unknown>>>
+}
+
+declare module '@content/presentation-loaders' {
+  export const presentationLoaders: Readonly<Record<string, () => Promise<unknown>>>
+}

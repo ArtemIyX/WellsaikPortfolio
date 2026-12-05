@@ -24,3 +24,13 @@ test('returns HTTP 404 for missing routes without an SPA rewrite', async ({ requ
 
   expect(response.status()).toBe(404)
 })
+
+test('serves byte ranges for local media under the repository base', async ({ request }) => {
+  const response = await request.get('./media/profile/fixture-cv.pdf', {
+    headers: { Range: 'bytes=0-4' },
+  })
+
+  expect(response.status()).toBe(206)
+  expect(response.headers()['content-range']).toMatch(/^bytes 0-4\/\d+$/)
+  expect((await response.body()).toString('ascii')).toBe('%PDF-')
+})

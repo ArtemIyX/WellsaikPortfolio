@@ -1,0 +1,29 @@
+.links-section {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: var(--reading-max);
+}
+
+.links-list {
+  padding: 0;
+  margin: 0;
+  border-block-start: var(--border-width) solid var(--color-border);
+  list-style: none;
+}
+
+.links-list li {
+  padding-block: var(--space-2);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.links-list a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit-min);
+  font-weight: 600;
+}
+
+.links-list p {
+  padding-block-end: var(--space-2);
+  color: var(--color-muted);
+}

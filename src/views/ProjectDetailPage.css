@@ -1,13 +1,16 @@
-.workspace-content {
+.project-detail {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-8);
+  box-sizing: content-box;
+  min-inline-size: 0;
+  max-inline-size: 58rem;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 6vw, 6rem) var(--gutter) clamp(3rem, 10vw, 8rem);
+  overflow-wrap: anywhere;
 }
 
-.detail-tags {
+.recovery-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding-inline: 0;
-  list-style: none;
+  gap: var(--space-3);
 }

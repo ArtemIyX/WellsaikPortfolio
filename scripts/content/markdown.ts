@@ -114,6 +114,24 @@ renderer.renderer.rules.table_open = (tokens, index, options, _env, instance) =>
     instance.renderToken(tokens, index, options)
 renderer.renderer.rules.table_close = () => '</table></div>\n'
 
+const renderImage = renderer.renderer.rules.image
+if (renderImage) {
+  renderer.renderer.rules.image = (...args) =>
+    '<span class="markdown-image-frame" aria-busy="true">' +
+    renderImage(...args) +
+    '<span class="markdown-image-status" role="status" hidden="hidden">Image could not load.</span></span>'
+}
+
+for (const rule of ['fence', 'code_block'] as const) {
+  const renderCode = renderer.renderer.rules[rule]
+  if (renderCode) {
+    renderer.renderer.rules[rule] = (...args) => renderCode(...args).replace(
+      /^<pre>/,
+      '<pre tabindex="0" role="region" aria-label="Code sample">',
+    )
+  }
+}
+
 export function compileMarkdown(source: string, context: MarkdownContext): MarkdownDocument {
   const tokens = excludeHtml(sourceParser.parse(source, {}))
   if (context.source === 'overview.md' && tokens[0]?.tag !== 'h2') {
@@ -151,11 +169,13 @@ export function compileMarkdown(source: string, context: MarkdownContext): Markd
   const html = sanitizeHtml(output, {
     allowedTags: [
       'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'p', 'br', 'hr', 'ul', 'ol', 'li', 'a', 'img',
-      'strong', 'em', 's', 'blockquote', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
+      'strong', 'em', 's', 'blockquote', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'span',
     ],
     allowedAttributes: {
       '*': ['id'], a: ['href', 'title'], img: ['src', 'alt', 'title', 'loading', 'decoding', 'width', 'height'],
       code: ['class'], ol: ['start'], div: ['class', 'tabindex', 'role', 'aria-label'],
+      pre: ['tabindex', 'role', 'aria-label'],
+      span: ['class', 'aria-busy', 'role', 'hidden'],
     },
     allowedSchemes: ['https'],
     allowProtocolRelative: false,
