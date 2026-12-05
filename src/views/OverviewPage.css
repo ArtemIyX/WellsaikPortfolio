@@ -7,26 +7,27 @@
 }
 
 .hero {
-  display: flex;
-  align-items: center;
-  min-block-size: clamp(23rem, 61svh, 45rem);
-  padding-block: clamp(3rem, 8vw, 8rem);
+  display: grid;
+  place-items: center start;
+  padding-block: clamp(1.75rem, 5vw, 4.75rem);
 }
 
 .identity {
   display: grid;
-  align-content: center;
   gap: var(--space-3);
-  inline-size: min(100%, 41rem);
+  inline-size: min(100%, 43rem);
   min-inline-size: 0;
+  padding: clamp(1rem, 3vi, 2.75rem);
+  background: var(--surface-panel);
 }
 
 .identity h1 {
   margin: 0;
-  font-size: clamp(2.25rem, 1.2rem + 4.65vi, 5.3rem);
+  font-size: clamp(2rem, 1.2rem + 4.65vi, 5.3rem);
   line-height: 1.1;
   letter-spacing: -0.045em;
   font-weight: 650;
+  text-wrap: balance;
 }
 
 .role {
@@ -34,6 +35,7 @@
   color: var(--color-accent);
   font-size: clamp(1.125rem, 0.95rem + 1vi, 1.72rem);
   line-height: 1.35;
+  text-wrap: pretty;
 }
 
 .biography {
@@ -43,17 +45,22 @@
   font-size: clamp(1.0625rem, 0.94rem + 0.38vi, 1.25rem);
 }
 
-.specialization {
+.profile-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding: 0;
   margin: 0;
   color: var(--color-muted);
   font-size: var(--text-sm);
+  list-style: none;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-block-start: var(--space-4);
+  margin-block-start: var(--space-3);
 }
 
 .portfolio-sections {
@@ -65,7 +72,7 @@
 .selection {
   min-inline-size: 0;
   padding: clamp(1rem, 3vi, 2.75rem);
-  border: var(--border-width) solid var(--color-border);
+  border-block-start: var(--border-width) solid var(--color-border);
   background: var(--surface-panel);
 }
 
@@ -79,9 +86,14 @@
   list-style: none;
 }
 
-.highlight {
+.highlight,
+.highlight-copy {
   display: grid;
   gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.highlight {
   padding-block: var(--space-4);
   border-block-start: var(--border-width) solid var(--color-border);
 }
@@ -91,19 +103,46 @@
   margin: 0;
 }
 
+.highlight h3 {
+  font-size: clamp(1.0625rem, 0.95rem + 0.55vi, 1.38rem);
+}
+
 .highlight p {
+  max-inline-size: 62ch;
   color: var(--color-muted);
 }
 
 .highlight-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-1) var(--space-3);
 }
 
-@media (width < 40rem) {
+.highlight-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit-min);
+  font-size: var(--text-ui);
+}
+
+@media (width >= 48rem) and (height >= 36rem) {
   .hero {
-    min-block-size: auto;
-    padding-block: clamp(2.5rem, 12vw, 4rem);
+    min-block-size: clamp(24rem, 64svh, 44rem);
+  }
+
+  .identity {
+    max-inline-size: min(43rem, 65vi);
+  }
+}
+
+@media (width >= 56rem) {
+  .highlight {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .highlight-links {
+    justify-content: flex-end;
   }
 }
