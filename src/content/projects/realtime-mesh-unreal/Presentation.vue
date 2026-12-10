@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { assetUrl } from '@/domain/content/catalog'
 import type { CustomPresentationProps } from '@/domain/content/document-types'
 import ProjectRepositoryTitle from '@/features/projects/ProjectRepositoryTitle.vue'
 import TechnicalProjectLayout from '@/features/projects/TechnicalProjectLayout.vue'
 
 defineOptions({ name: 'RealtimeMeshUnrealPresentation' })
-defineProps<CustomPresentationProps>()
+const props = defineProps<CustomPresentationProps>()
+const coverUrl = computed(() => assetUrl(props.project.catalogCovers?.list))
 
 const facts = ['Unreal Engine 5', 'C++', 'Mesh Streams', 'Runtime Geometry', 'Collision']
 const steps = [
@@ -27,7 +30,7 @@ const steps = [
 </script>
 
 <template>
-  <TechnicalProjectLayout class="rpm" :placeholder-color="project.placeholderColor">
+  <TechnicalProjectLayout class="rpm">
     <header class="hero">
       <div>
         <ProjectRepositoryTitle :project="project" />
@@ -39,7 +42,14 @@ const steps = [
           <li v-for="fact in facts" :key="fact">{{ fact }}</li>
         </ul>
       </div>
-      <div class="placeholder hero-cover" aria-hidden="true" />
+      <img
+        v-if="coverUrl"
+        class="hero-cover"
+        :src="coverUrl"
+        alt="Wireframe illustration of a triangulated surface"
+        width="720"
+        height="360"
+      />
     </header>
 
     <section class="workflow" aria-labelledby="mesh-workflow">

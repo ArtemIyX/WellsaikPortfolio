@@ -42,10 +42,10 @@
 }
 
 .rpm .hero-cover {
-  min-height: 5rem;
-  aspect-ratio: 3;
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
   border-radius: 1rem;
-  background: var(--technical-placeholder);
 }
 
 .rpm .workflow {
@@ -115,10 +115,6 @@
 @media (width >= 58rem) {
   .rpm .hero {
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  }
-
-  .rpm .hero-cover {
-    aspect-ratio: 2;
   }
 
   .rpm .workflow {
